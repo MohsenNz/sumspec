@@ -4,25 +4,18 @@ Gaps found while auditing the Parvaz specs against `sumspec-spec-v1.md` (2026-11
 names the problem it solves, a sketch of the syntax, and what the checker would gain.
 Ordered by value to the Parvaz specs.
 
-## 1. Keyed projections
+## 1. Keyed projections using a key from base state
 
-**Problem.** A `__from` path has no element key, so a view of "the selected mission" or
-"the run's mission" can't be projected. Today the workaround is to project the whole keyed
-list and let a sibling `core.At` pick the element, which the checker can't verify.
+Keyed projections in v1 read a key from a sibling factor in the layer
+(see "Projections" in `spec-v1.md`). The run's mission needs a key from
+the base's state.
 
-**Sketch.** An element step in a `__from` path takes its key from the factor of the key's
-type beside the projection. Products are keyed by type, so there is at most one:
+**Sketch.** Allow a path into a variant to supply the key, for example
+`core.Missions[core.Run.Active / core.At]`. Define when the projection
+is available if the run is idle or the key has no matching element.
 
-```
-MissionPanel = List MissionRows | Selected (core.At * SelectedMission)
-SelectedMission __from core.Core / core.Missions[core.At]   -- key: the sibling core.At
-```
-
-A key read from base state (the run's mission) would need a path into a variant:
-`core.Missions[core.Run.Active / core.At]`.
-
-**Checker gains.** It knows which element is shown, checks the shown fields against it, and
-can warn when the key's type doesn't match the list's.
+**Checker gains.** It checks the path to the key, its type against the
+list's declared key type, and the projection body against the element.
 
 ## 2. Computed values
 

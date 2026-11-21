@@ -94,11 +94,15 @@ define kind n = Occurrence n kind True (Just n)
 use :: Kind -> Name -> Maybe Name -> Occurrence
 use kind n = Occurrence n kind False
 
+-- | The names in a projection's path step: its type and its key's.
+stepNames :: TypeStep -> [Name]
+stepNames (TypeStep n key) = n : toList key
+
 definition :: Model -> Definition -> [Occurrence]
 definition env = \case
   DefType (TypeDef n dflt annotations body from) ->
     define KType n
-      : map (typeUse env) (foldMap toList from)
+      : map (typeUse env) (foldMap (concatMap stepNames) from)
         <> foldMap (defaultOcc env n) dflt
         <> map (annotation env) annotations
         <> typeExpr env body

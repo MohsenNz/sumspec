@@ -1,0 +1,33 @@
+-- The rules of a projection of one element (a key in the __from path):
+-- the key's type is the keyed list's, the step is a keyed list, and each
+-- use is a factor of a product with a factor of the key's type, in the
+-- layer's own state.
+__imports {
+  core "base-todo.sumspec"
+}
+
+__atomics { }
+__events { }
+
+__init :: App(Page.List)
+
+App = Page * Bad * core.Core
+
+Page
+  = List
+  | Alone SelectedTodo
+  | NoKey (core.Title * SelectedTodo)
+
+Bad = core.TodoId * NotList * WrongKey * WrongFactor * Holder
+
+SelectedTodo __from core.Core / core.Todos[core.TodoId] = core.Title
+
+NotList __from core.Core / core.Link[core.TodoId] = Up | Down
+
+WrongKey __from core.Core / core.Todos[core.Title] = core.Title
+
+WrongFactor __from core.Core / core.Todos[core.TodoId] = core.Link
+
+-- Inside another projection, even beside its key.
+Holder __from core.Core = core.Link * Inner
+Inner __from core.Core / core.Todos[core.TodoId] = core.Title

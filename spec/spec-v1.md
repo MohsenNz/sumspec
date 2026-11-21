@@ -1138,11 +1138,21 @@ HomeIndicators      __from core.AircraftStatus
 
 A projection is part of the layer's state like any other type, and it carries its own annotations, so presentation lives in the layer, not on the base's types. Its value is always the base part's, seen through its structure: no transition writes it.
 
-**The path** is a chain of the base's types, joined by `/`, each holding the next: `core.Core / core.AircraftLink`. It has no variant or element key. Where it starts:
+**The path** is a chain of steps joined by `/`, such as `core.Core / core.AircraftLink`. Each step names a base type and may supply a key type in brackets for a keyed list. Where it starts:
 
 - A projection outside any other reads from the base's root: its path starts with it (`core.Core`).
 - A projection inside another reads from where its parent reads. Its path starts with the type of the parent's source part there, or with one of that type's factors. Inside `HomeAircraft.Connected`, the source is the connected `core.Aircraft`, so `HomeIndicators` reads `core.AircraftStatus`, one of its factors. For a list's element, the path starts with the element's type: `DeviceRow __from core.Device` inside `DeviceRows __from core.Core / core.Devices = [DeviceRow by core.DeviceId]`.
-- Each type after the first is a factor of the type before it. The type at the end is the projection's **source**.
+- Each type after the first is a factor of the preceding step's result. The result of the last step is the projection's **source**.
+
+**Keyed projections.** A step `L[K]` selects one element of the keyed list type `L`. The list must have a named element type, and `K` must be the list's declared key type. The result of the step is the element type, so a later step can select a factor of that element. A keyed projection goes in a product in the layer's own state, with a sibling factor of every key type its path needs. The value of that sibling supplies the key.
+
+```
+MissionPanel = Hidden | Selected (core.At * SelectedMission)
+SelectedMission __from core.Core / core.Missions[core.At]
+  = core.MissionName * core.Plot
+```
+
+Here `core.At` in `MissionPanel.Selected` supplies the key, and `SelectedMission` reads the name and plot of the corresponding `core.Mission`. A nested projection in `SelectedMission` can read from that same mission.
 
 **The body fits the source**, through newtypes:
 
@@ -1159,6 +1169,8 @@ The checker reports:
 
 - a path that names a type that isn't a base's;
 - a path that starts elsewhere than it should, or a step that isn't a factor of the type before it;
+- a keyed step on a type that isn't a keyed list of a named type, or a key type that differs from the list's;
+- a keyed projection used outside a layer-state product with the required sibling key factors;
 - a factor, a variant, a key or an element that doesn't fit the source, or a missing variant;
 - a target or an `__init` that names a projection;
 - `__from` in a spec without `__imports`, or written after the annotations (where it would read as their arguments).

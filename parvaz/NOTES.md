@@ -90,7 +90,7 @@ follows its occurrences with reactions.
 | `@control` on a type (`Zoom`, `LogLevelFilter`, `LinkKind`, `Battery_`, the form fields) | a transition carrying the control (`zoomMap`, `setLogLevel`, `setLinkKind`, `switchBatteryFigure`, `setDeviceName`, ...) |
 | `@unless` | guards, mostly through the patterns `Armed`, `Connected(x)` and the core's `core.ReadyToFly` |
 | `PMode.Plot = PlotOrigin * Plot * ...` | `PlotEditor = PlotOrigin * core.Plot * ...`, the draft beside its origin; `Editing` holds the mission's `At` |
-| `PMode.ShowMission.Selected = MissionName * ... * RouteSummary` | `MissionPanel.Selected(core.At)`: the selection only; what it shows is that mission's row |
+| `PMode.ShowMission.Selected = MissionName * ... * RouteSummary` | `MissionPanel.Selected(core.At * SelectedMission)` reads the mission at the selected key. The route summary is computed from its plot. |
 | `PMode.MissionRun = MissionRun * MissionRun_ * ...` | `RunView = RunPanel * AircraftPanel * AircraftCanvas * BatteryFigure`; the run is the core's |
 | a UI transition writing domain state (`savePlot`, `startMission`, `saveDevice`, ...) | the UI event, same name, firing the core's (`>> core.addMission(...)`); a new mission's or device's key is the time now, the event's input |
 | an occurrence changing the view (`landedEvent`, `gpsLostEvent`, ...) | a reaction, `core.landedEvent :: Running(core.At#at) -> Selected(at)` |
@@ -106,11 +106,10 @@ transitions'), `DeviceEditor`, `AcCan`.
 
 ## Open points
 
-- **What a projection can't show yet.** A projection's path has no key,
-  so the mission the UI selected, or the one the run flies, is described
-  as "that mission's row of MissionRows", in comments. Values the old
-  spec computed (RouteSummary's RouteLength, SprayLength, EstimatedTime,
-  Passes) and the log through its filters aren't projections either.
+- **The run's mission.** The run panel describes the mission it flies in
+  comments. A projection of that mission needs a key read from
+  `core.Run.Active`. RouteSummary's RouteLength, SprayLength,
+  EstimatedTime and Passes, and the filtered log, need computed values.
 - **Presentation on core types.** `@status`, `@view tiles` and `@region`
   sit on core types (StopReason, Feed, MissionFlight, GroundMeasurements,
   Plot's Drawn, BreakPoint). They belong in the UI: with `__from`, the UI

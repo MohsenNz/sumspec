@@ -1,0 +1,14 @@
+__atomics { FolderId FileId Text = __text }
+__events { }
+
+__init :: Core
+
+Core = WorkspaceName * Folders
+WorkspaceName = Text
+Folders = [Folder by FolderId]
+Folder = FolderName * Files
+FolderName = Text
+Files = [File by FileId]
+File = FileName * Contents
+FileName = Text
+Contents = Text

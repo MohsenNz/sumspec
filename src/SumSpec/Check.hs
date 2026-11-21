@@ -43,6 +43,7 @@ import SumSpec.Model
   , isType
   , modelWith
   , step
+  , projectionSource
   , typeDefault
   , underlying
   , variantOwnerPath
@@ -593,7 +594,7 @@ checkDispatchSource env (Flat _ _ from _ guard _) (Dispatch e _) =
     throughProjection = \case
       h : vs
         | Just p <- Map.lookup h (modelTypeDefs env) >>= typeDefFrom ->
-            nameText (NE.last p) : vs
+            projectionSource env p : vs
       pos -> pos
     -- Whether every state with these variants matches a source. A state
     -- the clause rules out is covered.
@@ -710,7 +711,8 @@ warnDispatches env events =
 -- a product's factors, every variant of a sum, a keyed list's element.
 -- No target and no @__init@ names one. See "Projections" in spec-v1.md.
 checkProjections :: Model -> [Pattern] -> [Pattern] -> [CheckError]
-checkProjections env inits targets = misplaced <> checkProjectionTypes env inits targets
+checkProjections env inits targets =
+  misplaced <> checkProjectionTypes env inits targets <> checkProjectionKeys env
   where
     -- After an annotation, __from would be read as its arguments.
     misplaced =
@@ -732,7 +734,7 @@ checkProjectionTypes :: Model -> [Pattern] -> [Pattern] -> [CheckError]
 checkProjectionTypes env inits targets
   | Map.null projections = []
   | Map.null (modelImports env) =
-      [ errorAt (NE.head path) $
+      [ errorAt (typeStepName (NE.head path)) $
           "a projection reads a base spec's state, and this spec imports none; "
             <> "list the base in __imports"
       | TypeDef _ _ _ _ (Just path) <- Map.elems projections
@@ -741,8 +743,8 @@ checkProjectionTypes env inits targets
       concat
         [ case path of
             names
-              | Left e <- traverse baseType names -> [e]
-            names@(h :| _)
+              | Left e <- traverse baseType (concatMap stepNames names) -> [e]
+            names@(TypeStep h _ :| _)
               | isRoot h -> case resolveFrom Nothing names of
                   Left e -> [e]
                   Right src -> project (Set.singleton (nameText d)) d body (sourceOf src)
@@ -815,7 +817,7 @@ checkProjectionTypes env inits targets
       TermList t _ -> termTypes t
     -- The type at the end of a path, read from the base's root (no parent)
     -- or from the parent's source part.
-    resolveFrom parent (h :| rest) = do
+    resolveFrom parent (TypeStep h hkey :| rest) = do
       _ <- baseType h
       case parent of
         Nothing
@@ -835,12 +837,31 @@ checkProjectionTypes env inits targets
                     <> " is not "
                     <> srcName src
                     <> " or one of its factors, where the enclosing projection reads"
-      foldM stepTo (nameText h) rest
-    stepTo prev n = do
+      start <- element (TypeStep h hkey)
+      foldM stepTo start rest
+    stepTo prev (TypeStep n key) = do
       _ <- baseType n
       if nameText n `elem` factorsOf prev
-        then pure (nameText n)
+        then element (TypeStep n key)
         else Left (errorAt n (nameText n <> " is not a factor of " <> prev))
+    -- The type a step reads: the step's own, or with a key, the element of
+    -- the keyed list.
+    element = \case
+      TypeStep n Nothing -> pure (nameText n)
+      TypeStep n (Just k) -> do
+        _ <- baseType k
+        case typeInfoShape <$> underlying env (nameText n) of
+          Just (ShapeList (TermName e) (Just lk))
+            | nameText lk == nameText k -> pure (nameText e)
+            | otherwise ->
+                Left $
+                  errorAt k $
+                    nameText n <> " is keyed by " <> nameText lk <> ", not by " <> nameText k
+          _ ->
+            Left $
+              errorAt k $
+                nameText n
+                  <> " is not a keyed list of a named type, so it takes no key"
     baseType n = case nameQualifier n of
       Just q
         | Map.member q (modelImports env)
@@ -934,6 +955,9 @@ checkProjectionTypes env inits targets
           case Map.lookup (nameText n) projections of
             Just (TypeDef d _ _ body (Just path))
               | Set.member (nameText d) seen -> []
+              -- One element's projection goes in the layer's state, not in
+              -- another projection ('checkProjectionKeys').
+              | any (isJust . typeStepKey) path -> []
               | otherwise -> case resolveFrom (Just src) path of
                   Left e -> [e]
                   Right t -> project (Set.insert (nameText d) seen) d body (sourceOf t)
@@ -951,6 +975,78 @@ checkProjectionTypes env inits targets
 
 -- | Where a projection reads: a name for messages, and the body there.
 data ProjSource = ProjSource Text (Maybe TypeExpr)
+
+-- | The names in a projection's path step: its type and its key's.
+stepNames :: TypeStep -> [Name]
+stepNames (TypeStep n key) = n : maybeToList key
+
+-- | A projection of one element (@T __from core.Core / core.Missions[core.At]@)
+-- takes its key from the factor of the key's type beside it, so each of its
+-- uses is a factor of a product that holds one, in the layer's own state.
+checkProjectionKeys :: Model -> [CheckError]
+checkProjectionKeys env =
+  concat
+    [ inExpr (nameText (typeDefName t) <$ typeDefFrom t) (typeDefBody t)
+    | t <- Map.elems (modelTypeDefs env)
+    , isNothing (nameQualifier (typeDefName t))
+    ]
+  where
+    -- The keys each keyed projection of this spec needs, outermost first.
+    keyed =
+      Map.fromList
+        [ (nameText (typeDefName t), map (nameText . fst) keys)
+        | t <- Map.elems (modelTypeDefs env)
+        , isNothing (nameQualifier (typeDefName t))
+        , Just path <- [typeDefFrom t]
+        , let keys = [(k, n) | TypeStep n (Just k) <- NE.toList path, fits n k]
+        , not (null keys)
+        ]
+    -- A key that isn't the list's is reported on the path, not at the uses.
+    fits n k = case typeInfoShape <$> underlying env (nameText n) of
+      Just (ShapeList _ (Just lk)) -> nameText lk == nameText k
+      _ -> False
+    -- The list a key picks from, for messages.
+    listOf p k =
+      case [ nameText n
+           | Just path <- [Map.lookup p (modelTypeDefs env) >>= typeDefFrom]
+           , TypeStep n (Just k') <- NE.toList path
+           , nameText k' == k
+           ] of
+        n : _ -> n
+        [] -> "a list"
+    -- @inside@: the projection whose body this is, if any.
+    inExpr inside = \case
+      TypeSum vs -> concat [foldMap (inExpr inside) p | Variant _ p _ <- vs]
+      TypeProduct fs ->
+        concat
+          [ inTerm inside siblings (factorTerm f)
+          | f <- fs
+          , let siblings = [termKey (factorTerm g) | g <- fs, g /= f]
+          ]
+      TypeTerm t -> inTerm inside [] t
+    inTerm inside siblings = \case
+      TermList t _ -> inTerm inside [] t
+      TermName n
+        | Just keys <- Map.lookup (nameText n) keyed -> case inside of
+            Just d ->
+              [ errorAt n $
+                  nameText n
+                    <> " shows one element of a base's list, at a key the layer holds, "
+                    <> "so it goes in the layer's state, not inside projection "
+                    <> d
+              ]
+            Nothing ->
+              [ errorAt n $
+                  nameText n
+                    <> " shows the "
+                    <> listOf (nameText n) k
+                    <> " element at a "
+                    <> k
+                    <> ", so it goes in a product beside a "
+                    <> k
+              | k <- take 1 (filter (`notElem` siblings) keys)
+              ]
+        | otherwise -> []
 
 -- ---------- Environment ----------
 

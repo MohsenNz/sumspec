@@ -1,0 +1,19 @@
+__imports {
+  core "base-nested-keyed-lists.sumspec"
+}
+
+__atomics { }
+__events { }
+
+__init :: App
+
+App = FolderOnly * FileOnly * Both * core.Core
+FolderOnly = core.FolderId * SelectedFile
+FileOnly = core.FileId * SelectedFile
+Both = core.FolderId * core.FileId * WrongInnerKey
+
+SelectedFile __from core.Core / core.Folders[core.FolderId] / core.Files[core.FileId]
+  = core.FileName * core.Contents
+
+WrongInnerKey __from core.Core / core.Folders[core.FolderId] / core.Files[core.FolderId]
+  = core.FileName * core.Contents

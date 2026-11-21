@@ -1,0 +1,33 @@
+-- A projection of one element (a key in the __from path) over
+-- base-todo.sumspec: the todo at the core.TodoId beside it, in an inline
+-- payload and in a named product. A nested projection reads inside it.
+__imports {
+  core "base-todo.sumspec"
+}
+
+__atomics { }
+__events { select back }
+
+__init :: App(Page.List)
+
+App = Page * Side * core.Core
+
+Page
+  = List
+  | Selected (core.TodoId * SelectedTodo)
+
+-- The same todo, in a named product.
+Side = core.TodoId * TodoTitle
+
+SelectedTodo __from core.Core / core.Todos[core.TodoId]
+  = core.Title * State
+
+-- Nested: read inside the todo SelectedTodo reads.
+State __from core.Completion
+  = Active
+  | Completed
+
+TodoTitle __from core.Core / core.Todos[core.TodoId] = core.Title
+
+select core.TodoId#id :: App(Page.List) -> App(Page.Selected(id))
+back :: App(Page.Selected(SelectedTodo(State.Completed))) -> App(Page.List)

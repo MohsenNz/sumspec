@@ -10,6 +10,11 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- Keyed projections let `__from core.Core / core.Missions[core.At]`
+  read one mission using the `core.At` factor beside the projection.
+  The checker validates the key type, the sibling factor, and the
+  projection body against the list's element type. Parvaz uses this
+  for the selected-mission view.
 - Defaults: `About __default Closed = Closed | Open Panel` and
   `Zoom = Int __default 16` give the value a part of a type takes when
   `__init` or a new state leaves it out, or writes it bare. Without a
@@ -56,8 +61,7 @@ release" in `VERSIONING.md`).
   reported at the use, pointing into it.
 - A projection's path joins its types with `/`:
   `__from core.Core / core.AircraftLink`, instead of
-  `__from core.Core(core.AircraftLink)`. A path with a variant, a key or
-  anything but types is a syntax error.
+  `__from core.Core(core.AircraftLink)`.
 - Projections: `HomeAircraft __from core.Core(core.AircraftLink) = Disconnected | Connected (core.BatteryReserve * Battery)`
   makes a layer's type read a part of a base's state instead of holding
   its own value. The path is a chain of the base's types, from the base's

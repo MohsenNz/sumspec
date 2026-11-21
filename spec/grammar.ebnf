@@ -103,8 +103,9 @@ type_body     = sum
               | product
               | type_term , [ default ] , { annotation } ;
 
-(* Types, outermost first, each holding the next. *)
-type_path     = type_name , { "/" , type_name } ;
+(* Types, outermost first. A keyed step reads the list's element. *)
+type_path     = type_step , { "/" , type_step } ;
+type_step     = type_name , [ "[" , type_name , "]" ] ;
 
 (* A named constant: a fixed value with a name, used as a side of a
    comparison in a guard or as a value in a target (see "Named
@@ -440,8 +441,12 @@ character     = ? any Unicode character ? ;
      spec with __imports; its path's types are a base's; outside any
      projection it starts with a
      base's root, inside one with the type of the parent's source part
-     or one of its factors, and each later type is a factor of the one
-     before. Its body fits the type at the end, through newtypes: a
+     or one of its factors. Each later type is a factor of the preceding
+     step's result. A keyed step names a keyed list of a named element
+     type and its declared key type, and resolves to the element type.
+     Each use of a keyed projection is in a layer-state product with
+     a sibling factor of each key type. Its body fits the type at the
+     end, through newtypes: a
      product's factors are factors of the source or projections read
      inside it; a sum has every variant of the source, and each payload
      fits the source variant's; a keyed list has the source's key and

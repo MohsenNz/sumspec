@@ -475,14 +475,16 @@ MissionPanel            @view browsing
                         @size (1/4*screen)
                         @placement right
   = List MissionRows
-  | Selected core.At    @view summary
-                        -- read-only: the mission at this At, its row of
-                        -- MissionRows with its RouteSettings; its name
-                        -- heads the panel. The canvas draws only its Plot,
-                        -- its Boundary marked and measured as a selected
-                        -- shape is. RouteSummary, worked out from its Plot
-                        -- (RouteLength, SprayLength, EstimatedTime, Passes),
-                        -- isn't in the state: it is computed
+  | Selected (core.At * SelectedMission) @view summary
+
+-- The mission's name heads the panel. The canvas draws its Plot and
+-- marks and measures its Boundary. RouteSummary (RouteLength,
+-- SprayLength, EstimatedTime, Passes) is computed from the Plot.
+SelectedMission __from core.Core / core.Missions[core.At]
+  = core.MissionName
+  * core.MissionState
+  * core.GroundMeasurements
+  * core.Plot
 
 -- One row per mission. No mission yet: @status empty, prompting to create
 -- one.

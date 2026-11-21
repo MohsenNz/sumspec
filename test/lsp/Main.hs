@@ -375,6 +375,28 @@ layerTests =
           assertBool "in todo-core.sumspec" ("todo-core.sumspec" `T.isSuffixOf` getUri uri)
           r @?= range 29 0 4
         _ -> assertBool "one location" False
+  , testCase "a keyed projection's key goes to its base declaration" $ do
+      defs <- withServer $ do
+        doc <- openDoc "test/check/projection-keyed.sumspec" "sumspec"
+        _ <- waitForDiagnostics
+        getDefinitions doc (Position 21 49)
+      case defs of
+        InL (Definition (InL (Location uri r))) -> do
+          assertBool "in base-todo.sumspec" ("base-todo.sumspec" `T.isSuffixOf` getUri uri)
+          r @?= range 2 42 48
+        _ -> assertBool "one location" False
+  , testCase "a keyed projection's key is highlighted as a qualified type" $ do
+      tokens <- withServer $ do
+        doc <- openDoc "test/check/projection-keyed.sumspec" "sumspec"
+        _ <- waitForDiagnostics
+        getSemanticTokens doc
+      case tokens of
+        InL t ->
+          filter
+            (\(line, column, _, _, _) -> line == 21 && column >= 43 && column < 54)
+            (decode t)
+            @?= [(21, 43, 4, "namespace", []), (21, 48, 6, "type", [])]
+        InR _ -> assertBool "no tokens" False
   , testCase "the definition of a base's pattern, in the base's file" $ do
       defs <- withServer $ do
         doc <- openDoc "test/check/pattern-base.sumspec" "sumspec"

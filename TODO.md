@@ -1,5 +1,10 @@
 # TODO
 
+## Current
+
+- [x] Keyed projections using a sibling key held by the layer (see
+      "Projections" in `spec/spec-v1.md`).
+
 ## Remaining
 
 ### Open questions
@@ -102,14 +107,12 @@ update before any code:
       `parvaz.sumspec` as a base spec (see `parvaz/NOTES.md`).
 - [x] Parvaz UI: `parvaz/parvaz-ui.sumspec`, a layer over the core (see
       `parvaz/NOTES.md`).
-- [ ] A projection of one element at a key the layer holds: the mission
-      `MissionPanel.Selected(at)` shows, or the one the run flies
-      (`core.Run.Active(core.At ...)`). Parvaz describes it in comments.
+- [ ] Keyed projections using a key read from base state, such as the
+      mission the run flies (see `spec/proposals2.md`).
 - [x] `__from`: projections, a layer's types that read a part of a base's
       state and are never written (see "Projections" in
       `spec/spec-v1.md`). Presentation goes on them, in the layer.
-- [x] `__from` takes its own rule, `type_path = type_name , { "/" ,
-      type_name }`, instead of a `type_pattern` the checker narrowed down.
+- [x] `__from` takes its own `type_path` rule.
 - [x] `__path`: named shared paths, `__path Editor = App / Page.Plan /
       PlanPage.Plot`; a pattern is no longer a shared path.
 - [ ] Element keys in a `__path`, through parameters

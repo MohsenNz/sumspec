@@ -1,0 +1,48 @@
+test/check/error-projection-keyed.sumspec:18:5:
+   |
+18 |   | Alone SelectedTodo
+   |     ^
+warning: Page.Alone is never reached: neither __init nor any transition that can happen puts the app there
+
+test/check/error-projection-keyed.sumspec:18:11:
+   |
+18 |   | Alone SelectedTodo
+   |           ^
+SelectedTodo shows the core.Todos element at a core.TodoId, so it goes in a product beside a core.TodoId
+
+test/check/error-projection-keyed.sumspec:19:5:
+   |
+19 |   | NoKey (core.Title * SelectedTodo)
+   |     ^
+warning: Page.NoKey is never reached: neither __init nor any transition that can happen puts the app there
+
+test/check/error-projection-keyed.sumspec:19:25:
+   |
+19 |   | NoKey (core.Title * SelectedTodo)
+   |                         ^
+SelectedTodo shows the core.Todos element at a core.TodoId, so it goes in a product beside a core.TodoId
+
+test/check/error-projection-keyed.sumspec:25:38:
+   |
+25 | NotList __from core.Core / core.Link[core.TodoId] = Up | Down
+   |                                      ^
+core.Link is not a keyed list of a named type, so it takes no key
+
+test/check/error-projection-keyed.sumspec:27:40:
+   |
+27 | WrongKey __from core.Core / core.Todos[core.Title] = core.Title
+   |                                        ^
+core.Todos is keyed by core.TodoId, not by core.Title
+
+test/check/error-projection-keyed.sumspec:29:58:
+   |
+29 | WrongFactor __from core.Core / core.Todos[core.TodoId] = core.Link
+   |                                                          ^
+core.Link is not a part of core.Todo; a projection shows its source's parts, or projections of them
+
+test/check/error-projection-keyed.sumspec:32:39:
+   |
+32 | Holder __from core.Core = core.Link * Inner
+   |                                       ^
+Inner shows one element of a base's list, at a key the layer holds, so it goes in the layer's state, not inside projection Holder
+

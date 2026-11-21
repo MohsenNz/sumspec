@@ -122,9 +122,11 @@ renderDefinition = \case
       <> " = "
       <> renderPattern body
 
--- | A path of types, @core.Core / core.AircraftLink@.
-renderTypePath :: NonEmpty Name -> Text
-renderTypePath = T.intercalate " / " . map nameText . NE.toList
+-- | A path of types, @core.Core / core.Missions[core.At]@.
+renderTypePath :: NonEmpty TypeStep -> Text
+renderTypePath = T.intercalate " / " . map step . NE.toList
+  where
+    step (TypeStep n key) = nameText n <> maybe "" (\k -> "[" <> nameText k <> "]") key
 
 -- | The brackets of an element path: @[x]@, @[each]@, @[each #x]@,
 -- @[each in xs]@ or @[each #x in xs]@.

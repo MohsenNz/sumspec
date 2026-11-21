@@ -1,0 +1,18 @@
+test/check/error-projection-multiple-keys.sumspec:11:30:
+   |
+11 | FolderOnly = core.FolderId * SelectedFile
+   |                              ^
+SelectedFile shows the core.Files element at a core.FileId, so it goes in a product beside a core.FileId
+
+test/check/error-projection-multiple-keys.sumspec:12:26:
+   |
+12 | FileOnly = core.FileId * SelectedFile
+   |                          ^
+SelectedFile shows the core.Folders element at a core.FolderId, so it goes in a product beside a core.FolderId
+
+test/check/error-projection-multiple-keys.sumspec:18:75:
+   |
+18 | WrongInnerKey __from core.Core / core.Folders[core.FolderId] / core.Files[core.FolderId]
+   |                                                                           ^
+core.Files is keyed by core.FileId, not by core.FolderId
+

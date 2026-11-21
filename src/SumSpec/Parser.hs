@@ -257,9 +257,13 @@ pathDef = do
   equals
   PathDef name <$> ((:|) <$> path <*> many (slash *> path))
 
--- type_path = type_name , { "/" , type_name } ;
-typePath :: Parser (NonEmpty Name)
-typePath = (:|) <$> typeName <*> many (slash *> typeName)
+-- type_path = type_step , { "/" , type_step } ;
+typePath :: Parser (NonEmpty TypeStep)
+typePath = (:|) <$> typeStep <*> many (slash *> typeStep)
+
+-- type_step = type_name , [ "[" , type_name , "]" ] ;
+typeStep :: Parser TypeStep
+typeStep = TypeStep <$> typeName <*> optional (brackets typeName)
 
 -- const_def = "__const" , UPPER , "=" , type_name ,
 --             ( "(" , literal , ")" | "." , UPPER ) ;

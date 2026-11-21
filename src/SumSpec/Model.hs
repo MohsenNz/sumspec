@@ -33,6 +33,7 @@ module SumSpec.Model
   , typeDefault
   , isType
   , underlying
+  , projectionSource
   , step
   , steps
   , variantsAt
@@ -47,6 +48,7 @@ module SumSpec.Model
 import Data.Foldable (toList)
 import Data.List (find)
 import Data.List.NonEmpty (NonEmpty (..))
+import Data.List.NonEmpty qualified as NE
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as M
 import Data.Maybe (fromMaybe, listToMaybe)
@@ -310,7 +312,13 @@ qualifySpec q raw =
     definition = \case
       DefType (TypeDef n dflt notes body from) ->
         DefType
-          (TypeDef (qn n) (defaultValue <$> dflt) notes (typeExpr body) (fmap qn <$> from))
+          ( TypeDef
+              (qn n)
+              (defaultValue <$> dflt)
+              notes
+              (typeExpr body)
+              (fmap (\(TypeStep t k) -> TypeStep (qn t) (qn <$> k)) <$> from)
+          )
       DefConst (ConstDef n ty v) -> DefConst (ConstDef (qn n) (qn ty) v)
       DefInit k p -> DefInit k (pat p)
       DefPattern (PatternDef n params body) -> DefPattern (PatternDef (qn n) params (pat body))
@@ -390,6 +398,16 @@ typeDefault m t = typeDefDefault =<< M.lookup t (modelTypeDefs m)
 -- a type.
 isType :: Model -> Text -> Bool
 isType m n = M.member n (modelTypes m)
+
+-- | The type a projection's path ends at: its last type, or the element
+-- type of the keyed list when the last step takes a key
+-- (@core.Missions[core.At]@ ends at @core.Mission@).
+projectionSource :: Model -> NonEmpty TypeStep -> Text
+projectionSource m path = case NE.last path of
+  TypeStep n (Just _)
+    | Just TypeInfo {typeInfoShape = ShapeList (TermName e) _} <- underlying m (nameText n) ->
+        nameText e
+  TypeStep n _ -> nameText n
 
 -- | The type a name stands for once newtypes (@T = A@) are followed: the
 -- first type on the way that isn't a newtype. 'Nothing' for an unknown

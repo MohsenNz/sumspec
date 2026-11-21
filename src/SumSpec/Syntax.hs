@@ -11,6 +11,7 @@ module SumSpec.Syntax
   , Import (..)
   , Definition (..)
   , TypeDef (..)
+  , TypeStep (..)
   , Default (..)
   , DefaultValue (..)
   , ConstDef (..)
@@ -111,10 +112,19 @@ data TypeDef = TypeDef
   -- ^ The annotations of the type: after its name (@T \@a = ...@), or
   -- after the body of a newtype or a list (@T = A \@a@).
   , typeDefBody :: TypeExpr
-  , typeDefFrom :: Maybe (NonEmpty Name)
+  , typeDefFrom :: Maybe (NonEmpty TypeStep)
   -- ^ @T __from A / B = ...@: the base part a projection reads, a path of
   -- type names, outermost first (@core.Core / core.AircraftLink@). A
   -- projection is read from the base's state and never written.
+  }
+  deriving stock (Eq, Show)
+
+-- | A step of a projection's path: a type, and for a keyed list the type
+-- of the key that picks one element (@core.Missions[core.At]@). The key's
+-- value is the factor of that type beside the projection.
+data TypeStep = TypeStep
+  { typeStepName :: Name
+  , typeStepKey :: Maybe Name
   }
   deriving stock (Eq, Show)
 
