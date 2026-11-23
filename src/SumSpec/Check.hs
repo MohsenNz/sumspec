@@ -370,6 +370,7 @@ patternHeads = \case
   PatternApply ns gs -> patternHeads (PatternPath ns (concat gs))
   PatternPath (h :| _) args -> h : concatMap patternHeads args
   PatternElement (h :| _) _ args -> h : concatMap patternHeads args
+  PatternListUpdate _ _ p -> patternHeads p
   PatternAlts (h :| _) alts -> h : concatMap patternHeads alts
   PatternNamed p _ -> patternHeads p
   PatternPrimed _ p -> patternHeads p
@@ -513,6 +514,7 @@ checkDispatch env f (Dispatch e args) = case baseEvent env e of
              | PatternNamed _ x <- concatMap subPatterns args
              ]
           <> concatMap misplacedEmptyLists args
+          <> concatMap misplacedListUpdates args
           <> checkPattern env names value
           <> [ errorAt e $
                  nameText e
@@ -543,6 +545,7 @@ subPatterns :: Pattern -> [Pattern]
 subPatterns p =
   p : case p of
     PatternApply _ groups -> concatMap (concatMap subPatterns) groups
+    PatternListUpdate _ _ q -> subPatterns q
     PatternPath _ args -> concatMap subPatterns args
     PatternElement _ _ args -> concatMap subPatterns args
     PatternAlts _ alts -> concatMap subPatterns alts
@@ -1126,6 +1129,7 @@ checkInit file env inits = case inits of
     plain p = case bare p of
       PatternName _ -> []
       PatternElement {} -> []
+      PatternListUpdate {} -> []
       PatternExpr e | not (null (exprNames e)) -> []
       q -> checkPattern env Map.empty (withoutValues q)
     initValues = \case
@@ -1158,6 +1162,7 @@ checkInit file env inits = case inits of
               <> "write "
               <> nameText h
         ]
+      PatternListUpdate _ pos _ -> [listUpdatePlacement pos]
       PatternPath _ args -> concatMap initValues args
       PatternList _ _ -> []
       PatternEmptyList _ -> []
@@ -1177,6 +1182,7 @@ checkInit file env inits = case inits of
     keep = \case
       PatternName _ -> False
       PatternElement {} -> False
+      PatternListUpdate {} -> False
       PatternExpr e -> null (exprNames e)
       _ -> True
 
@@ -1426,6 +1432,7 @@ expandAlts = \case
     [(PatternElement names key qs, picked) | (qs, picked) <- each args]
   PatternNamed p n -> [(PatternNamed q n, picked) | (q, picked) <- expandAlts p]
   PatternPrimed pos p -> [(PatternPrimed pos q, picked) | (q, picked) <- expandAlts p]
+  PatternListUpdate op pos p -> [(PatternListUpdate op pos q, picked) | (q, picked) <- expandAlts p]
   p -> [(p, [])]
   where
     each args = [(map fst combo, concatMap snd combo) | combo <- traverse expandAlts args]
@@ -1439,6 +1446,7 @@ expandAlts = \case
       PatternElement names key args -> PatternElement names key (map unbind args)
       PatternAlts names alts -> PatternAlts names (fmap unbind alts)
       PatternPrimed pos p -> PatternPrimed pos (unbind p)
+      PatternListUpdate op pos p -> PatternListUpdate op pos (unbind p)
       p -> p
     -- An alternative is written from the prefix: @Flying(...)@ in
     -- @MissionFlight.{...}@ is @MissionFlight.Flying(...)@.
@@ -1477,6 +1485,7 @@ checkAlternatives inits events =
       PatternAlts prefix _ -> [prefix]
       PatternPath _ args -> concatMap outermost args
       PatternElement _ _ args -> concatMap outermost args
+      PatternListUpdate _ _ p -> outermost p
       PatternNamed p _ -> outermost p
       PatternPrimed _ p -> outermost p
       _ -> []
@@ -1504,6 +1513,7 @@ checkAlternatives inits events =
         (prefix, alts) : concatMap groups (NE.toList alts)
       PatternPath _ args -> concatMap groups args
       PatternElement _ _ args -> concatMap groups args
+      PatternListUpdate _ _ p -> groups p
       PatternNamed p _ -> groups p
       PatternPrimed _ p -> groups p
       _ -> []
@@ -1512,6 +1522,7 @@ checkAlternatives inits events =
       PatternBound n -> [n]
       PatternPath _ args -> concatMap bindings args
       PatternElement _ _ args -> concatMap bindings args
+      PatternListUpdate _ _ p -> bindings p
       PatternPrimed _ p -> bindings p
       PatternAlts _ alts -> concatMap bindings alts
       _ -> []
@@ -1593,7 +1604,7 @@ checkEvents env spec events =
 checkTransitions :: Model -> [Flat] -> [CheckError]
 checkTransitions env = concatMap checkTransition
   where
-    checkTransition (Flat _ input from to _ _) =
+    checkTransition (Flat _ input from to guard _) =
       checkPrimes Source from
         <> checkPrimes Target to
         <> misplacedValues from
@@ -1602,7 +1613,8 @@ checkTransitions env = concatMap checkTransition
         <> checkPattern env names from
         <> checkPattern env names to
         <> checkSides env names from to
-        <> checkNewStatePrimes from to
+        <> checkNewStateWrites from to
+        <> checkListUpdates env names from guard to
       where
         names = Map.fromList [(nameText n, k) | (n, k) <- transitionNames env input from]
 
@@ -1710,6 +1722,7 @@ warnSuffixSpaces source patterns =
       PatternNamed inner n -> (hashPos n, namingMessage inner n) : suffixes inner
       PatternPath _ args -> concatMap suffixes args
       PatternElement _ _ args -> concatMap suffixes args
+      PatternListUpdate _ _ p -> suffixes p
       PatternList _ _ -> []
       PatternEmptyList _ -> []
       PatternName _ -> []
@@ -1760,8 +1773,8 @@ type Position = [Text]
 -- source doesn't fix. Nothing there has an old value to change. Other
 -- misplaced primes are reported by 'checkPrimes', and sides of different
 -- types by 'checkSides'. See "Source and target" in spec-v1.md.
-checkNewStatePrimes :: Pattern -> Pattern -> [CheckError]
-checkNewStatePrimes from to
+checkNewStateWrites :: Pattern -> Pattern -> [CheckError]
+checkNewStateWrites from to
   | patternKey from /= patternKey to = []
   | otherwise = go [] Nothing to
   where
@@ -1791,6 +1804,18 @@ checkNewStatePrimes from to
             Nothing -> snd <$> find ((`Set.notMember` fixed) . fst) steps
         in
           concatMap (go (lastPosition at h steps) new') args
+      PatternListUpdate op pos p ->
+        [ errorAtPos pos $
+            "a keyed list update needs an existing list; " <> label <> " is a new state here"
+        | Just label <- [new]
+        ]
+          <> go
+            at
+            ( case op of
+                InsertElement -> Just (patternKey p <> " at its inserted key")
+                DeleteElement -> new
+            )
+            p
       PatternElement (h :| _) key args ->
         concatMap (go (at <> [elementSegment h key]) new) args
       PatternList _ _ -> []
@@ -1798,6 +1823,72 @@ checkNewStatePrimes from to
       PatternName _ -> []
       PatternBound _ -> []
       PatternExpr _ -> []
+
+-- | A list location includes the enclosing types, variants and element keys.
+-- Transition bindings are unique, so a key name identifies that binding
+-- throughout the flattened source, guard and target.
+listElements :: Pattern -> [(Position, Pattern)]
+listElements = go []
+  where
+    go at p = case p of
+      PatternPath (h :| path) args ->
+        descend (lastPosition at h (variantSteps at h path)) args
+      PatternElement (h :| _) key args ->
+        (at, p) : descend (at <> [elementSegment h key]) args
+      PatternListUpdate _ _ (PatternElement (h :| _) key args) ->
+        (at, p) : descend (at <> [elementSegment h key]) args
+      PatternNamed q _ -> go at q
+      PatternPrimed _ q -> go at q
+      _ -> []
+    descend at = concatMap (go at)
+
+-- | In each alternative of the guard, the source and positive tests can
+-- establish presence. To establish absence, a negated test must end in a
+-- bare element path. Any enclosing variant and element must already match,
+-- since otherwise failure of the enclosing pattern explains the negation.
+checkListUpdates
+  :: Model -> Names -> Pattern -> Maybe Guard -> Pattern -> [CheckError]
+checkListUpdates env names from guard to =
+  [ errorAtPos pos $
+      "to "
+        <> verb op
+        <> " "
+        <> elementSegmentIn h (KeyOne key)
+        <> ", the source or guard must require that key to be "
+        <> (case op of InsertElement -> "absent"; DeleteElement -> "present")
+  | (at, PatternListUpdate op pos (PatternElement (h :| []) (KeyOne key) _)) <-
+      listElements to
+  , Just (TypeTerm (TermList _ (Just keyType))) <- [typeBody env (nameText h)]
+  , Map.lookup (nameText key) names == Just (nameText keyType)
+  , let wanted = at <> [elementSegment h (KeyOne key)]
+  , not (all (proves op wanted) alternatives)
+  ]
+  where
+    verb InsertElement = "insert"
+    verb DeleteElement = "delete"
+    alternatives = maybe [([], [])] patternClauses guard
+    present p =
+      [ at <> [elementSegment h key]
+      | (at, PatternElement (h :| []) key@(KeyOne _) _) <- listElements p
+      ]
+    proves op wanted (positive, negative) =
+      let known = Set.fromList (concatMap present (from : positive))
+      in  case op of
+            DeleteElement -> wanted `Set.member` known
+            InsertElement ->
+              let variants = foldMap fixedVariants (from : positive)
+              in  any (absent variants known [] wanted) negative
+    absent variants known at wanted = \case
+      PatternPath (h :| path) [p]
+        | let steps = variantSteps at h path
+        , all ((`Set.member` variants) . fst) steps ->
+            absent variants known (lastPosition at h steps) wanted p
+      PatternElement (h :| []) key@(KeyOne _) args
+        | let here = at <> [elementSegment h key] -> case args of
+            [] -> here == wanted
+            [p] | here `Set.member` known -> absent variants known here wanted p
+            _ -> False
+      _ -> False
 
 -- | The variant positions a pattern writes: each variant of a dotted path,
 -- at every depth.
@@ -1813,6 +1904,7 @@ fixedVariants = go []
         in  Set.fromList (map fst steps)
               <> foldMap (go (lastPosition at h steps)) args
       PatternElement (h :| _) key args -> foldMap (go (at <> [elementSegment h key])) args
+      PatternListUpdate _ _ p -> go at p
       PatternPrimed _ p -> go at p
       PatternNamed p _ -> go at p
       PatternList _ _ -> Set.empty
@@ -1889,6 +1981,7 @@ checkListPlaces defs inits transitions =
       PatternEmptyList _ -> []
       PatternPath _ args -> concatMap patternLists args
       PatternElement _ _ args -> concatMap patternLists args
+      PatternListUpdate _ _ p -> patternLists p
       PatternNamed p _ -> patternLists p
       PatternPrimed _ p -> patternLists p
       PatternName _ -> []
@@ -1919,6 +2012,9 @@ manyKeys = \case
   -- Expanded before checking (see "SumSpec.Expand").
   PatternApply ns gs -> manyKeys (PatternPath ns (concat gs))
   PatternAlts _ alts -> concatMap manyKeys alts
+  PatternListUpdate _ _ p -> case p of
+    PatternElement _ _ args -> concatMap manyKeys args
+    _ -> []
   PatternElement (h :| _) k args ->
     [(h, k) | many k] <> concatMap manyKeys args
   PatternPath _ args -> concatMap manyKeys args
@@ -1949,6 +2045,7 @@ namings = \case
   PatternNamed p n -> (n, patternKey p) : namings p
   PatternPath _ args -> concatMap namings args
   PatternElement _ _ args -> concatMap namings args
+  PatternListUpdate _ _ p -> namings p
   PatternPrimed _ p -> namings p
   PatternList _ _ -> []
   PatternEmptyList _ -> []
@@ -1963,6 +2060,7 @@ elementKeys = \case
   PatternApply ns gs -> elementKeys (PatternPath ns (concat gs))
   PatternAlts _ alts -> concatMap elementKeys alts
   PatternElement _ k args -> keyName k : concatMap elementKeys args
+  PatternListUpdate _ _ p -> elementKeys p
   PatternPath _ args -> concatMap elementKeys args
   PatternNamed p _ -> elementKeys p
   PatternPrimed _ p -> elementKeys p
@@ -1979,6 +2077,7 @@ elementPaths = \case
   PatternApply ns gs -> elementPaths (PatternPath ns (concat gs))
   PatternAlts _ alts -> concatMap elementPaths alts
   PatternElement (h :| _) k args -> (nameText h, keyName k) : concatMap elementPaths args
+  PatternListUpdate _ _ p -> elementPaths p
   PatternPath _ args -> concatMap elementPaths args
   PatternNamed p _ -> elementPaths p
   PatternPrimed _ p -> elementPaths p
@@ -2020,6 +2119,7 @@ named = \case
   PatternNamed p n -> (p, n) : named p
   PatternPath _ args -> concatMap named args
   PatternElement _ _ args -> concatMap named args
+  PatternListUpdate _ _ p -> named p
   PatternPrimed _ p -> named p
   PatternList _ _ -> []
   PatternEmptyList _ -> []
@@ -2060,6 +2160,7 @@ checkPrimes side = \case
       <> checkPrimes side inner
   PatternPath _ args -> concatMap (checkPrimes side) args
   PatternElement _ _ args -> concatMap (checkPrimes side) args
+  PatternListUpdate _ _ p -> checkPrimes side p
   PatternNamed p _ -> checkPrimes side p
   PatternList _ _ -> []
   PatternEmptyList _ -> []
@@ -2176,6 +2277,7 @@ elaborate env = \case
         PatternElement names key [PatternExpr e]
     | otherwise -> PatternElement names key (map (elaborate env) args)
   PatternNamed p n -> PatternNamed (elaborate env p) n
+  PatternListUpdate op pos p -> PatternListUpdate op pos (elaborate env p)
   PatternPrimed pos p -> PatternPrimed pos (elaborate env p)
   -- A binding inside alternatives is an error ('checkAlternatives'), so
   -- they hold no @#n@ to read.
@@ -2217,6 +2319,7 @@ throughProduct env base args = case typeBody env (nameText base) of
     typeHead = \case
       PatternPath (h :| _) _ | isType env (nameText h) -> Just h
       PatternElement (h :| _) _ _ -> Just h
+      PatternListUpdate _ _ p -> typeHead p
       PatternAlts (h :| _) _ -> Just h
       _ -> Nothing
     argsPos = \case
@@ -2229,6 +2332,7 @@ elaborateValues :: Model -> Pattern -> Pattern
 elaborateValues env = \case
   PatternPath names args -> PatternPath names (map (valueArg env) args)
   PatternElement names key args -> PatternElement names key (map (valueArg env) args)
+  PatternListUpdate op pos p -> PatternListUpdate op pos (elaborateValues env p)
   PatternNamed p n -> PatternNamed (elaborateValues env p) n
   PatternPrimed pos p -> PatternPrimed pos (elaborateValues env p)
   p -> p
@@ -2301,6 +2405,7 @@ checkBoundHeads env = \case
   PatternElement names key [PatternBound n] -> report n (elementBound env names (keyName key))
   PatternPath _ args -> concatMap (checkBoundHeads env) args
   PatternElement _ _ args -> concatMap (checkBoundHeads env) args
+  PatternListUpdate _ _ p -> checkBoundHeads env p
   PatternNamed p _ -> checkBoundHeads env p
   PatternPrimed _ p -> checkBoundHeads env p
   _ -> []
@@ -2330,6 +2435,15 @@ checkPattern env names = \case
   PatternExpr e -> [notInHead e "a whole state"]
   PatternList term key -> checkTerm env (TermList term key)
   PatternEmptyList pos -> [emptyListWithoutType pos]
+  PatternListUpdate op pos p ->
+    [ errorAtPos pos "a keyed list update requires a single key, such as L[k]"
+    | PatternElement _ KeyEach {} _ <- [p]
+    ]
+      <> [ errorAtPos pos "a keyed list deletion takes no payload"
+         | DeleteElement <- [op]
+         , PatternElement _ _ (_ : _) <- [p]
+         ]
+      <> checkPattern env names p
   PatternPath (h :| path) args -> case typeNode env (nameText h) of
     Nothing -> [unknownType env h]
     Just node -> walk env names node h path args
@@ -2584,6 +2698,8 @@ checkArg :: Model -> Names -> TypeTerm -> Pattern -> [CheckError]
 checkArg env names term arg = case (term, arg) of
   (_, PatternPrimed _ inner) -> checkArg env names term inner
   (_, PatternNamed inner _) -> checkArg env names term inner
+  (TermName expected, p@(PatternListUpdate _ _ inner))
+    | nameText expected == patternKey inner -> checkPattern env names p
   (_, PatternEmptyList pos) -> [emptyListWithoutType pos]
   (TermName expected, PatternExpr e) -> checkExpr env names (nameText expected) e
   (TermList _ _, PatternExpr e) ->
@@ -2626,12 +2742,20 @@ misplacedValues p =
   | e <- patternExprs p
   ]
     <> misplacedEmptyLists p
+    <> misplacedListUpdates p
 
 misplacedEmptyLists :: Pattern -> [CheckError]
 misplacedEmptyLists p =
   [ errorAtPos pos "an empty list ([]) goes only on the target side or in __init"
   | PatternEmptyList pos <- subPatterns p
   ]
+
+misplacedListUpdates :: Pattern -> [CheckError]
+misplacedListUpdates p =
+  [listUpdatePlacement pos | PatternListUpdate _ pos _ <- subPatterns p]
+
+listUpdatePlacement :: SourcePos -> CheckError
+listUpdatePlacement pos = errorAtPos pos "a keyed list update goes only on the target side"
 
 emptyListWithoutType :: SourcePos -> CheckError
 emptyListWithoutType pos =
@@ -2647,6 +2771,7 @@ patternExprs = \case
   PatternExpr e -> [e]
   PatternPath _ args -> concatMap patternExprs args
   PatternElement _ _ args -> concatMap patternExprs args
+  PatternListUpdate _ _ p -> patternExprs p
   PatternAlts _ alts -> concatMap patternExprs alts
   PatternNamed p _ -> patternExprs p
   PatternPrimed _ p -> patternExprs p
@@ -2876,6 +3001,7 @@ nameUses = \case
   PatternNamed p _ -> nameUses p
   PatternPath _ args -> concatMap nameUses args
   PatternElement _ k args -> keyUses k <> concatMap nameUses args
+  PatternListUpdate _ _ p -> nameUses p
   PatternPrimed _ p -> nameUses p
   PatternList _ _ -> []
   PatternEmptyList _ -> []
@@ -3012,6 +3138,13 @@ reach
 reach env names fixed = goPattern []
   where
     goPattern at fill = \case
+      PatternListUpdate InsertElement _ p@(PatternElement (h :| _) _ args) ->
+        case typeBody env (nameText h) of
+          Just (TypeTerm (TermList (TermName e) _))
+            | null args -> typeOnly (nameText h) <> freshType env (nameText e)
+            | otherwise -> typeOnly (nameText e) <> goPattern at AnyValue p
+          _ -> mempty
+      PatternListUpdate _ _ p -> typeOnly (patternKey p)
       -- Expanded before checking (see "SumSpec.Expand").
       PatternApply ns gs -> goPattern at fill (PatternPath ns (concat gs))
       PatternAlts {} -> mempty -- expanded before this check (see 'expandAlts')
@@ -3826,6 +3959,7 @@ patternHead = \case
   PatternAlts (h :| _) _ -> h
   PatternPath (h :| _) _ -> h
   PatternElement (h :| _) _ _ -> h
+  PatternListUpdate _ _ p -> patternHead p
   PatternList t _ -> termName t
   PatternEmptyList pos -> Name pos "[]"
   PatternPrimed _ p -> patternHead p
@@ -3844,6 +3978,7 @@ patternKey = \case
   PatternAlts (h :| _) _ -> nameText h
   PatternPath (h :| _) _ -> nameText h
   PatternElement (h :| _) _ _ -> nameText h
+  PatternListUpdate _ _ p -> patternKey p
   PatternList t key -> termKey (TermList t key)
   PatternEmptyList _ -> "[]"
   PatternPrimed _ p -> patternKey p

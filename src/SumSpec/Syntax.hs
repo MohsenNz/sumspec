@@ -43,6 +43,7 @@ module SumSpec.Syntax
   , keyName
   , keyList
   , keyBinder
+  , ListUpdate (..)
   , Pattern (..)
   , Name (..)
   , nameQualifier
@@ -401,6 +402,9 @@ keyList = \case
   KeyEach _ _ xs -> xs
   KeyOne _ -> Nothing
 
+data ListUpdate = InsertElement | DeleteElement
+  deriving (Eq, Show)
+
 data Pattern
   = -- | A path such as @Page.Plan@, with the arguments written in
     -- parentheses after it. No parentheses means no arguments.
@@ -411,6 +415,8 @@ data Pattern
     -- element that matches. The path is the list type; the checker
     -- allows only one name.
     PatternElement (NonEmpty Name) ElementKey [Pattern]
+  | -- | A prefix operation on an element path.
+    PatternListUpdate ListUpdate SourcePos Pattern
   | -- | @[T]@ or @[T by K]@: any list of that type. The parser reads it;
     -- the checker reports it, since a list is written by its type name.
     PatternList TypeTerm (Maybe Name)

@@ -1,0 +1,6 @@
+__atomics { Key Item }
+__events {}
+
+__init :: Items(+Items[k])
+
+Items = [Item by Key]

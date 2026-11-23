@@ -29,5 +29,5 @@ toggleTodo TodoId#id :: Core
                      => Todos[id](Completion.Completed) * ItemsLeft(#n) -> Todos[id](Completion.Active) * ItemsLeft(n + 1)
 toggleAll :: Core -> Core(Todos' * ItemsLeft')
 rename Rename(TodoId#id * Title#t) :: Todos[id] => Title // t != "" -> t
-deleteTodo TodoId#id :: Core => Todos[id] -> Todos' * ItemsLeft'
+deleteTodo TodoId#id :: Core => Todos[id] -> -Todos[id] * ItemsLeft'
 clearCompleted :: Core -> Core(Todos')

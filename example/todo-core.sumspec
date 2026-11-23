@@ -67,7 +67,7 @@ rename Rename(TodoId#id * Title#t)
   :: Todos[id] => Title // t != "" -> t
 
 deleteTodo TodoId#id
-  :: Core => Todos[id] -> Todos' * ItemsLeft'
+  :: Core => Todos[id] -> -Todos[id] * ItemsLeft'
 
 -- Only completed todos go, so the count of items left stays.
 clearCompleted :: Core -> Core(Todos')

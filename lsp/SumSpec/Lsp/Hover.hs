@@ -184,6 +184,7 @@ patternUse spec n = find ((== Just n) . useHead) (concatMap definition (specDefi
         PatternPath _ args -> concatMap pattern args
         PatternApply _ groups -> concatMap (concatMap pattern) groups
         PatternElement _ _ args -> concatMap pattern args
+        PatternListUpdate _ _ q -> pattern q
         PatternAlts _ alts -> concatMap pattern alts
         PatternNamed q _ -> pattern q
         PatternPrimed _ q -> pattern q
@@ -211,6 +212,7 @@ eventValues (Event _ input transitions) =
     pattern = \case
       PatternPath _ args -> concatMap pattern args
       PatternElement _ _ args -> concatMap pattern args
+      PatternListUpdate _ _ p -> pattern p
       PatternNamed p x -> (x, Just p) : pattern p
       PatternBound x -> [(x, Nothing)]
       PatternAlts _ alts -> concatMap pattern alts

@@ -488,7 +488,7 @@ conjunction :: Parser Guard
 conjunction = operands GuardAnd negation "and"
 
 -- negation = "not" , negation | "(" , predicate , ")" | comparison
---          | membership | type_pattern ;
+--          | membership | type_pattern | list_update ;
 negation :: Parser Guard
 negation =
   choice
@@ -510,7 +510,7 @@ comparisonOrPattern =
     [ afterOperand . uncurry OperandLiteral =<< literal
     , afterOperand . OperandName =<< guardName
     , do
-        p <- typePattern
+        p <- listUpdate <|> typePattern
         case p of
           PatternPath names [] ->
             fromMaybe (GuardPattern p) <$> optional (afterOperand (OperandVariant names))
@@ -587,11 +587,11 @@ arguments = do
           "only a name, a literal, a constant or a value in parentheses goes in a "
             <> "computed value, not a type pattern, a naming or a prime"
 
--- input = type_pattern , [ NAMING ] ;
+-- input = ( type_pattern | list_update ) , [ NAMING ] ;
 input :: Parser Pattern
-input = withNaming =<< typePattern
+input = withNaming =<< (listUpdate <|> typePattern)
 
--- pattern = ( type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
+-- pattern = ( list_update | type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
 --           { "'" } , [ NAMING ] ;
 --
 -- A lone name in parentheses is a 'PatternName', and a lone constant a
@@ -600,7 +600,8 @@ pattern :: Parser Pattern
 pattern = do
   base <-
     choice
-      [ try (PatternEmptyList <$> getSourcePos <* brackets (pure ()))
+      [ listUpdate
+      , try (PatternEmptyList <$> getSourcePos <* brackets (pure ()))
       , exprPattern <$> (literalAtom <|> parens arithFull)
       , typePattern
       , PatternName <$> valueName
@@ -612,6 +613,20 @@ pattern = do
       ExprName n -> PatternName n
       ExprConst c -> PatternPath (c :| []) []
       e -> PatternExpr e
+
+-- list_update = ( "+" | "-" ) , path , element_key ,
+--               [ "(" , ( NAMING | arguments ) , ")" ] ;
+listUpdate :: Parser Pattern
+listUpdate = do
+  (pos, op) <- try $ do
+    pos <- getSourcePos
+    op <- (InsertElement <$ symbol "+") <|> (DeleteElement <$ symbol "-")
+    _ <- lookAhead path
+    pure (pos, op)
+  p <- typePattern
+  case p of
+    PatternElement {} -> pure (PatternListUpdate op pos p)
+    _ -> fail "a list update requires an element path such as L[k]"
 
 -- arith_atom = LOWER | literal | UPPER | "(" , arith , ")" ;
 arithAtom :: Parser Expr

@@ -506,12 +506,12 @@ LogTag                                    -- the part of the app that wrote it
 
 ------------------------------------------------------------------------------------
 -- Transitions: missions
---
--- A list grows or shrinks with a new value (Missions'); the comment says
--- what changed.
 
--- Appends the mission at At: NotStarted, its figures at zero.
-addMission NewMission :: Missions -> Missions'
+-- Inserts the mission at At: NotStarted, its figures at zero.
+addMission NewMission(At#at * MissionName#n * Plot#p)
+  :: Missions // not Missions[at]
+  -> +Missions[at](
+       n * p * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
 
 -- Rewrites a mission's name and plot in place. Only NotStarted, and not
 -- while a run is active: once a run has flown ground, its figures and its
@@ -524,15 +524,17 @@ updatePlot PlotUpdate(At#at * MissionName#n * Plot#p)
 -- A new mission from another one's Plot, under a new MissionName and At:
 -- NotStarted, figures at zero. From any MissionState, so a flown field can
 -- be flown again; the original stays as it was.
-copyMission MissionCopy(CopyOf(#from) * At * MissionName)
-  :: Missions[from] -> Missions'
+copyMission MissionCopy(CopyOf(#from) * At#at * MissionName#n)
+  :: Missions[from](Plot#p) // not Missions[at]
+  -> +Missions[at](
+       n * p * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
 
 -- From any MissionState; its figures and BreakPoint go with it. Not while
 -- a run is active, which may be flying it.
 deleteMission At#at
   :: Core
   => Run.Idle * Missions[at]
-  -> Missions'
+  -> -Missions[at]
 
 ------------------------------------------------------------------------------------
 -- Transitions: the run
@@ -766,7 +768,7 @@ saveDevice SavedDevice(DeviceId#id * DeviceName#n * LinkSettings#s)
   :: Core
   => Devices
   // not Devices[id]
-  -> Devices'
+  -> +Devices[id](n * s)
   => Devices
   // Devices[id]
      and LinkSession.Open(id)
@@ -782,7 +784,7 @@ removeDevice DeviceId#id
   :: Core
   => Devices * LinkSession * AircraftLink * LastDevice
   // Devices[id] and not Armed
-  -> Devices' * LinkSession' * AircraftLink' * LastDevice'
+  -> -Devices[id] * LinkSession' * AircraftLink' * LastDevice'
 
 -- Links the device, closing the old link first, so a connected aircraft is
 -- dropped. On the linked device it reconnects; on a Failed one it retries.

@@ -265,6 +265,7 @@ uses = \case
   PatternPath (h :| _) args -> nameText h : concatMap uses args
   PatternApply (h :| _) groups -> nameText h : concatMap (concatMap uses) groups
   PatternElement (h :| _) _ args -> nameText h : concatMap uses args
+  PatternListUpdate _ _ p -> uses p
   PatternAlts (h :| _) alts -> nameText h : concatMap altUses alts
   PatternNamed p _ -> uses p
   PatternPrimed _ p -> uses p
@@ -317,6 +318,7 @@ bodyErrors (PatternDef name params body) =
       PatternPath _ args -> concatMap (go False) args
       PatternApply _ groups -> concatMap (concatMap (go False)) groups
       PatternElement _ key args -> keyErrors key <> concatMap (go False) args
+      PatternListUpdate _ _ p -> go top p
       PatternAlts _ alts -> concatMap (go top) alts
       PatternName n
         | isParam n -> []
@@ -354,6 +356,7 @@ bodyNames = \case
   PatternPath _ args -> concatMap bodyNames args
   PatternApply _ groups -> concatMap (concatMap bodyNames) groups
   PatternElement _ key args -> keyNames key <> concatMap bodyNames args
+  PatternListUpdate _ _ p -> bodyNames p
   PatternAlts _ alts -> concatMap bodyNames alts
   PatternName n -> [n]
   PatternNamed p _ -> bodyNames p
@@ -465,6 +468,7 @@ pat env@(Env defs paths) = \case
       Just _ -> report h (keyed h)
       Nothing -> pure ()
     PatternElement ns key <$> mapM (pat env) args
+  PatternListUpdate op pos p -> PatternListUpdate op pos <$> pat env p
   PatternAlts ns@(h :| _) alts -> do
     case M.lookup (nameText h) defs of
       Just _ -> report h (afterDot "pattern" h)
@@ -489,6 +493,7 @@ headNames = \case
   PatternPath (h :| _) _ -> [h]
   PatternApply (h :| _) _ -> [h]
   PatternElement (h :| _) _ _ -> [h]
+  PatternListUpdate _ _ p -> headNames p
   PatternAlts (h :| _) _ -> [h]
   _ -> []
 
@@ -534,6 +539,7 @@ withHead f = \case
   PatternPath ns args -> PatternPath (f ns) args
   PatternApply ns groups -> PatternApply (f ns) groups
   PatternElement ns k args -> PatternElement (f ns) k args
+  PatternListUpdate op pos p -> PatternListUpdate op pos (withHead f p)
   PatternAlts ns alts -> PatternAlts (f ns) alts
   p -> p
 
@@ -578,6 +584,7 @@ substitute groups = go
         in  (PatternAlts ns (NE.fromList (map fst results)), concatMap snd results)
       PatternNamed p n -> (`PatternNamed` n) `first` go p
       PatternPrimed pos p -> PatternPrimed pos `first` go p
+      PatternListUpdate op pos p -> PatternListUpdate op pos `first` go p
       p -> (p, [])
     first f (a, e) = (f a, e)
     spliced args =
@@ -615,6 +622,7 @@ mapPositions f = go
       PatternPath ns args -> PatternPath (fmap nm ns) (map go args)
       PatternApply ns gs -> PatternApply (fmap nm ns) (fmap (map go) gs)
       PatternElement ns key args -> PatternElement (fmap nm ns) (k key) (map go args)
+      PatternListUpdate op pos p -> PatternListUpdate op (f pos) (go p)
       PatternList t key -> PatternList (term t) (nm <$> key)
       PatternEmptyList pos -> PatternEmptyList (f pos)
       PatternName n -> PatternName (nm n)

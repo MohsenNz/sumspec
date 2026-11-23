@@ -225,7 +225,8 @@ negation      = "not" , negation
               | "(" , predicate , ")"
               | comparison
               | membership
-              | type_pattern ;
+              | type_pattern
+              | list_update ;
 
 (* A comparison of two values (see "Comparing values" in spec-v1.md). A
    path is a variant, Type.Variant, or a single name, a named constant.
@@ -259,7 +260,7 @@ arguments     = arg_term , { ( "+" | "-" ) , arg_term } ;
 
 arg_term      = pattern , { "*" , pattern } ;
 
-input         = type_pattern , [ NAMING ] ;
+input         = ( type_pattern | list_update ) , [ NAMING ] ;
 
 (* A state pattern. A path picks a type and then nested variants; the
    optional arguments give the payload (variant) or factors (product):
@@ -297,8 +298,13 @@ input         = type_pattern , [ NAMING ] ;
    Inside parentheses "*" multiplies and binds tighter than "+" and "-";
    all three group from the left:
      Attempts(0)    Attempts((n * 2))    Count(c - (Start * 2))          *)
-pattern       = ( type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
+pattern       = ( list_update | type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
                 { "'" } , [ NAMING ] ;
+
+(* Prefix signs write a single keyed element on the target side. The
+   checker restricts deletion to a bare element path. *)
+list_update   = ( "+" | "-" ) , path , element_key ,
+                [ "(" , ( NAMING | arguments ) , ")" ] ;
 
 arith         = arith_product , { ( "+" | "-" ) , arith_product } ;
 
@@ -630,6 +636,13 @@ character     = ? any Unicode character ? ;
      is a product, or else one argument headed by the element type; the
      element takes no prime and no naming. See "Element paths" in
      spec-v1.md;
+   - a keyed list update goes only on the target side, where L fits.
+     +L[x](...) constructs a fresh element at an absent key, and -L[x]
+     removes a present key and takes no arguments. The source or guard
+     must establish the required key fact on every alternative. L must
+     already exist in the source state, and the target cannot also
+     write another value or element at that list location. See
+     "Inserting and deleting elements" in spec-v1.md;
    - in an element path L[each ... in xs], xs is a name of the
      transition whose type resolves through newtypes to a list of L's
      key type;

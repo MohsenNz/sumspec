@@ -17,4 +17,4 @@ test/parse/error-recovery.sumspec:17:1:
 17 | <empty line>
    | ^
 unexpected end of input
-expecting '(', '[', literal, type or variant name, or value name
+expecting '(', '+', '-', '[', literal, type or variant name, or value name

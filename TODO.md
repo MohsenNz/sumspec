@@ -15,7 +15,7 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
       arithmetic in targets, now in v1: "Computed values" in
       `spec/spec-v1.md`).
 - [x] How updates change values, Part C, step 1: empty list values.
-- [ ] How updates change values, Part C, step 2: keyed insert and delete
+- [x] How updates change values, Part C, step 2: keyed insert and delete
       (see `spec/list-updates.md`).
 - [ ] Nondeterminism between transitions: first match, once guards
       exist (see gap 5).
@@ -115,7 +115,7 @@ update before any code:
       `@region`) from the core's types to the UI's projections.
 - [ ] Computed projections (`:=`, Part B in `spec/efsm-gaps.md`): a value
       worked out from the base's data, such as a count or a route's length.
-- [ ] A target adds or removes one element of a keyed list, instead of
+- [x] A target adds or removes one element of a keyed list, instead of
       writing the whole list (`Missions'`).
 - [ ] The overlap check reads `x == V` and `x != V` on a sum with payloads,
       as it does on an enumeration.

@@ -1,0 +1,6 @@
+test/check/error-keyed-update-init.sumspec:4:17:
+  |
+4 | __init :: Items(+Items[k])
+  |                 ^
+a keyed list update goes only on the target side
+

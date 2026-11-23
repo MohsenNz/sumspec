@@ -1,0 +1,43 @@
+__atomics { Key Num = __int }
+__events { add copy remove nested otherNested fromGuard }
+
+__init :: App(Tasks([]) * Meter(0))
+
+App = Tasks * Boxes * Meter
+Boxes = [Box by Key]
+Box = Tasks * Meter
+Tasks = [Task by Key]
+Task = Meter * Status
+Meter = Num
+Status __default On = On | Off
+BoxKey = Key
+Ref = BoxKey * Key
+
+add Key#k
+  :: App
+  => Tasks // not Tasks[k]
+  -> +Tasks[k](Meter(-2) * Status.Off) * Meter(2 - 1)
+
+fromGuard Key#k
+  :: App
+  // (not App(HasTask(k)) and App(Meter)) or not App(HasTask(k))
+  -> AddTask(k)
+
+copy Ref(BoxKey(#old) * Key#k)
+  :: Tasks[old](Meter#m) // not Tasks[k]
+  -> +Tasks[k](m)
+
+remove Key#k
+  :: Tasks[k] -> -Tasks[k]
+
+nested Ref(BoxKey(#b) * Key#k)
+  :: App / Boxes[b]
+  => Tasks // not Tasks[k]
+  -> +Tasks[k]
+
+otherNested Ref(BoxKey(#b) * Key#k)
+  :: App => Boxes[b] // not Boxes[b](Tasks[k])
+  -> Boxes[b](+Tasks[k])
+
+__pattern HasTask(k) = Tasks[k]
+__pattern AddTask(k) = App(+Tasks[k])

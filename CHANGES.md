@@ -10,6 +10,10 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- Keyed lists support `+L[k](...)` for insertion and `-L[k]` for
+  deletion in targets. The checker requires the source or guard to
+  establish that the key is absent or present, respectively.
+
 - Empty list values such as `Todos([])` set a named list to empty in a
   target or in `__init`. They work with ordered and keyed lists.
 

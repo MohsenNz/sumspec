@@ -193,6 +193,10 @@ definitionTests =
       keyDefinitionOf (Position 10 65) ==> Just (range 10 40 41)
   , testCase "the list of each in xs, to its #xs" $
       keyDefinitionOf (Position 11 41) ==> Just (range 11 11 13)
+  , testCase "the list in an insertion" $
+      updateDefinitionOf (Position 6 42) ==> Just (range 4 0 5)
+  , testCase "the key in a deletion" $
+      updateDefinitionOf (Position 7 35) ==> Just (range 7 11 12)
   , testCase "a variant in a default" $
       defaultDefinitionOf (Position 5 18) ==> Just (range 5 25 31)
   , testCase "a constant in a default" $
@@ -200,6 +204,19 @@ definitionTests =
   ]
   where
     action ==> expected = action >>= (@?= expected)
+    updateDefinitionOf pos = do
+      result <- withServer $ do
+        doc <- createDoc "updates.sumspec" "sumspec" updates
+        _ <- waitForDiagnostics
+        getDefinitions doc pos
+      pure $ case result of
+        InL (Definition (InL location)) -> Just location._range
+        _ -> Nothing
+    updates =
+      "__atomics { Key Task }\n__events { add remove }\n\n\
+      \__init :: Tasks([])\nTasks = [Task by Key]\n\n\
+      \add Key#k :: Tasks // not Tasks[k] -> +Tasks[k]\n\
+      \remove Key#k :: Tasks[k] -> -Tasks[k]\n"
     defaultDefinitionOf pos = do
       result <- withServer $ do
         doc <- createDoc "defaults.sumspec" "sumspec" defaults

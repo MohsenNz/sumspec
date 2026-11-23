@@ -1,0 +1,120 @@
+test/check/error-keyed-updates.sumspec:19:27:
+   |
+19 | missing Key#k :: Tasks -> -Tasks[k]
+   |                           ^
+to delete Tasks[k], the source or guard must require that key to be present
+
+test/check/error-keyed-updates.sumspec:20:31:
+   |
+20 | opposite Key#k :: Tasks[k] -> +Tasks[k]
+   |                               ^
+to insert Tasks[k], the source or guard must require that key to be absent
+
+test/check/error-keyed-updates.sumspec:21:52:
+   |
+21 | different Ref(OtherKey(#j) * Key#k) :: Tasks[j] -> -Tasks[k]
+   |                                                    ^
+to delete Tasks[k], the source or guard must require that key to be present
+
+test/check/error-keyed-updates.sumspec:22:59:
+   |
+22 | conditional Key#k :: Tasks // not Tasks[k] or Tasks[k] -> +Tasks[k]
+   |                                                           ^
+to insert Tasks[k], the source or guard must require that key to be absent
+
+test/check/error-keyed-updates.sumspec:23:56:
+   |
+23 | payloadTest Key#k :: Tasks // not Tasks[k](Mode.On) -> +Tasks[k]
+   |                                                        ^
+to insert Tasks[k], the source or guard must require that key to be absent
+
+test/check/error-keyed-updates.sumspec:25:63:
+   |
+25 |   :: App => Stage.Open * Tasks // not Stage.Open(Tasks[k]) -> +Tasks[k]
+   |                                                               ^
+to insert Tasks[k], the source or guard must require that key to be absent
+
+test/check/error-keyed-updates.sumspec:26:37:
+   |
+26 | wrongKey Meter#k :: Tasks -> +Tasks[k]
+   |                                     ^
+k has type Meter, but the key of Tasks is Key
+
+test/check/error-keyed-updates.sumspec:27:58:
+   |
+27 | wrongPayload Key#k :: Tasks // not Tasks[k] -> +Tasks[k](Stage.Hidden)
+   |                                                          ^
+Stage is not a factor of Task (Meter * Mode)
+
+test/check/error-keyed-updates.sumspec:28:36:
+   |
+28 | deletePayload Key#k :: Tasks[k] -> -Tasks[k](Mode.On)
+   |                                    ^
+a keyed list deletion takes no payload
+
+test/check/error-keyed-updates.sumspec:29:50:
+   |
+29 | conflict Key#k :: App => Tasks[k] -> -Tasks[k] * Tasks([])
+   |                                                  ^
+factor Tasks is written twice
+
+test/check/error-keyed-updates.sumspec:30:53:
+   |
+30 | doubleWrite Key#k :: App => Tasks[k] -> -Tasks[k] * Tasks[k](Mode.Off)
+   |                                                     ^
+factor Tasks is written twice
+
+test/check/error-keyed-updates.sumspec:31:26:
+   |
+31 | unkeyed Key#k :: Raw -> +Raw[k]
+   |                          ^
+Raw has no key, so [k] can't pick an element; declare one, such as Raw = [Task by Key]
+
+test/check/error-keyed-updates.sumspec:32:74:
+   |
+32 | newState Key#k :: Stage.Hidden // not Stage.Open(Tasks[k]) -> Stage.Open(+Tasks[k])
+   |                                                                          ^
+a keyed list update needs an existing list; Stage.Open is a new state here
+
+test/check/error-keyed-updates.sumspec:32:74:
+   |
+32 | newState Key#k :: Stage.Hidden // not Stage.Open(Tasks[k]) -> Stage.Open(+Tasks[k])
+   |                                                                          ^
+to insert Tasks[k], the source or guard must require that key to be absent
+
+test/check/error-keyed-updates.sumspec:33:56:
+   |
+33 | prime Key#k :: Tasks // not Tasks[k] -> +Tasks[k](Meter')
+   |                                                        ^
+Tasks at its inserted key is a new state here (the source doesn't fix it), so Meter has no old value to change; write Meter without a prime ('), or leave it out
+
+test/check/error-keyed-updates.sumspec:34:18:
+   |
+34 | bulk :: Tasks -> -Tasks[each]
+   |                  ^
+a keyed list update requires a single key, such as L[k]
+
+test/check/error-keyed-updates.sumspec:35:20:
+   |
+35 | badSource Key#k :: +Tasks[k] -> Tasks
+   |                    ^
+a keyed list update goes only on the target side
+
+test/check/error-keyed-updates.sumspec:36:28:
+   |
+36 | badGuard Key#k :: Tasks // -Tasks[k] -> Tasks
+   |                            ^
+a keyed list update goes only on the target side
+
+test/check/error-keyed-updates.sumspec:37:10:
+   |
+37 | badInput +Tasks[k] :: Tasks -> Tasks
+   |          ^
+a keyed list update goes only on the target side
+
+test/check/error-keyed-updates.sumspec:37:17:
+   |
+37 | badInput +Tasks[k] :: Tasks -> Tasks
+   |                 ^
+an element path goes on the source or target side, not in the input
+

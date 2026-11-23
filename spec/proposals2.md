@@ -85,18 +85,13 @@ guard.
 
 ## 6. List literals and element insert/delete
 
-**Problem.** There is no empty-list value (the log page can't write `LogTagFilter` empty),
-and a target can't add or remove one element, so `addMission`, `copyMission`,
-`removeDevice` and `logged` write the whole list (`Missions'`).
+Implemented in v1. `L([])` sets a named list to empty, as `goToLogs`
+does for `LogTagFilter`. `+L[k](...)` inserts an element at an absent
+key, and `-L[k]` deletes an element at a present key. Parvaz uses these
+operations in `addMission`, `copyMission`, `deleteMission`, and
+`removeDevice`.
 
-**Sketch.**
-
-```
-goToLogs :: Page.Home -> Page.Logs(LogLevelFilter.All * LogTagFilter([]))
-addMission NewMission(At#at * MissionName#n * Plot#p)
-  :: Missions // not Missions[at] -> +Missions[at](n * p)
-deleteMission At#at :: Missions[at] -> -Missions[at]
-```
-
-**Checker gains.** It knows which element appears or goes; `not Missions[at]` after a
-`+Missions[at]` is a provable contradiction.
+See the language rules for [empty list values](spec-v1.md#empty-list-values)
+and [inserting and deleting elements](spec-v1.md#inserting-and-deleting-elements),
+and the [implementation plan](list-updates.md). Capped log append and
+cross-transition key reasoning remain open.

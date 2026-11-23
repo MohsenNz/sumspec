@@ -223,6 +223,7 @@ renderPattern = \case
     renderPath names <> renderArgs args
   PatternElement names key args ->
     renderPath names <> renderKey key <> renderArgs args
+  PatternListUpdate op _ p -> sign op <> renderPattern p
   PatternList term key -> renderList term key
   PatternEmptyList _ -> "[]"
   PatternName name -> nameText name
@@ -241,6 +242,8 @@ renderPattern = \case
   PatternPrimed _ p -> renderPattern p <> "'"
   PatternExpr e -> renderArith e
   where
+    sign InsertElement = "+"
+    sign DeleteElement = "-"
     renderPath = T.intercalate "." . map nameText . NE.toList
     renderArgs [] = ""
     renderArgs args = "(" <> renderArguments args <> ")"

@@ -311,7 +311,7 @@ Where a prime may go:
 - Not inside a new state: `Page -> Page.Plan(PMode')` is an error.
 - Right after its name: `A '` is read as `A'`, but the type checker warns about the space.
 
-`Missions'` says that a list changed, not how (added, removed, edited).
+`Missions'` says that a list changed, not how (added, removed, edited). See [Inserting and deleting elements](#inserting-and-deleting-elements) for single-key updates.
 
 ### Guards
 
@@ -761,7 +761,40 @@ toggleTodo Ref(ProjectId#p * TodoId#t)
 A path picks an element of each list it goes through, so nested lists work.
 `Projects[p]` is the project, and `Todos[t]` the todo inside it.
 
-#### Several elements: `L[each #x in xs]`
+#### Inserting and deleting elements
+
+Write `+L[k](...)` on the target side to insert an element at an absent
+key. The arguments construct a fresh element, using the usual new-state
+rules for its type. A bare `+L[k]` takes those rules for the whole
+element. A fresh element has no old value to prime.
+
+Write `-L[k]` to delete the element at a present key. A deletion takes
+no arguments. Both operations keep all other entries, and an unsigned
+`L[k](...)` still updates an existing element.
+
+```sumspec
+addTodo NewTodo(TodoId#id * Title#t)
+  :: Todos // not Todos[id] -> +Todos[id](t * Completion.Active)
+
+deleteTodo TodoId#id :: Todos[id] -> -Todos[id]
+```
+
+- `L` is a keyed list type, and `k` is one named value of its key type.
+  Use the update where `L` fits in a target, including among other
+  product factors. The list must already exist in the source state.
+- For a deletion, the source or a positive guard must establish the
+  presence of the key. For an insertion, a guard such as `not L[k]`
+  must establish its absence. The checker requires the fact on every
+  guard alternative for the same list occurrence and key binding. A
+  negated element payload test such as `not L[k](Mode.On)` alone does
+  not establish absence. If the negated test encloses the list in a
+  variant or another element, those enclosing patterns must also be
+  fixed by the source or positive tests.
+- A target with an insert or delete cannot also replace that list or
+  perform another write to it. Other parts of the state can change in
+  the same target.
+
+### Several elements: `L[each #x in xs]`
 
 `L[each #x in xs]` is every element of `L` whose key is in the list `xs`.
 It stands for `L[x]`, once for each `x` in `xs`:

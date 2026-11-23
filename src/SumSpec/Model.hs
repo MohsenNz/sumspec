@@ -270,6 +270,7 @@ ownModel spec =
     headName = \case
       PatternPath (h :| _) _ -> h
       PatternElement (h :| _) _ _ -> h
+      PatternListUpdate _ _ p -> headName p
       PatternAlts (h :| _) _ -> h
       PatternApply (h :| _) _ -> h
       PatternNamed p _ -> headName p
@@ -347,6 +348,7 @@ qualifySpec q raw =
     pat = \case
       PatternPath ns args -> PatternPath (headed ns) (map pat args)
       PatternElement ns k args -> PatternElement (headed ns) k (map pat args)
+      PatternListUpdate op pos p -> PatternListUpdate op pos (pat p)
       PatternList t key -> PatternList (term t) (qn <$> key)
       PatternEmptyList pos -> PatternEmptyList pos
       PatternName n -> PatternName n
@@ -630,6 +632,7 @@ renderModel m =
     bodyHead = \case
       PatternPath (h :| _) _ -> nameText h
       PatternElement (h :| _) _ _ -> nameText h
+      PatternListUpdate _ _ p -> bodyHead p
       PatternApply (h :| _) _ -> nameText h
       PatternAlts (h :| _) _ -> nameText h
       PatternList t _ -> term t

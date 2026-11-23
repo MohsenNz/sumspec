@@ -125,9 +125,9 @@ Patterns are the predicates: `count ... where P`, `all ... are P`,
 as guards. `efsm-derived-values.md` shows how an EFSM handles derived
 values, with the TodoMVC example and the syntax under discussion.
 
-**Part C, list updates.** Empty list values are in v1. The plan for
-keyed insert and delete uses prefix signs in targets; see
-[list updates](list-updates.md). The earlier action-clause sketch follows.
+**Part C, list updates.** Empty list values and single-key insert and
+delete are in v1. See [inserting and deleting elements](spec-v1.md#inserting-and-deleting-elements).
+The earlier action-clause sketch follows.
 
 An action clause, between
 the source and the target, says how a value changes, like an EFSM's
