@@ -100,26 +100,3 @@ deleteMission At#at :: Missions[at] -> -Missions[at]
 
 **Checker gains.** It knows which element appears or goes; `not Missions[at]` after a
 `+Missions[at]` is a provable contradiction.
-
-## 7. Defaults in the language
-
-**Problem.** `@default` is free text, so a part left out of a new state may take any value,
-which blinds the reachability check. Writing every part out (as the UI spec now does)
-works but is verbose.
-
-**Sketch.** A type may declare a default; a new state that leaves out a part of such a type
-fills it from the default. A left-out part whose type has no default is a warning, not
-"any value":
-
-```
-Undo = Ready | Empty  __default Empty
-FPhase = ...          -- no default, on purpose: every transition names the phase
-```
-
-**Costs to weigh.** A transition alone no longer shows the resulting state; "left out" in a
-target means keep, default or any; entries that must not take the default (a run's camera
-carried into ManualAircraft) must be remembered. Patterns like `NewEditor` stay useful where
-the starting state should be visible in place.
-
-**Checker gains.** New states are fully determined, so reachability gets more precise, and
-forgotten parts are reported.

@@ -1,14 +1,6 @@
 # TODO
 
-## Current
-
-- [x] Keyed projections using a sibling key held by the layer (see
-      "Projections" in `spec/spec-v1.md`).
-
 ## Remaining
-
-### Open questions
-
 
 ### Closer to an EFSM (`spec/efsm-gaps.md`)
 Decide on each gap, one at a time, then move it to `proposals.md`:
