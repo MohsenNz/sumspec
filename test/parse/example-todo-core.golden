@@ -15,7 +15,7 @@ __events {
   clearCompleted
 }
 
-__init :: Core(ItemsLeft(0))
+__init :: Core(Todos([]) * ItemsLeft(0))
 Core = Todos * ItemsLeft
 Todos = [Todo by TodoId]
 Todo = Title * Completion

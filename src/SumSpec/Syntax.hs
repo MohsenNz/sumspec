@@ -414,6 +414,8 @@ data Pattern
   | -- | @[T]@ or @[T by K]@: any list of that type. The parser reads it;
     -- the checker reports it, since a list is written by its type name.
     PatternList TypeTerm (Maybe Name)
+  | -- | The empty value of a named list type.
+    PatternEmptyList SourcePos
   | -- | @x@: the value named @x@ in this transition.
     PatternName Name
   | -- | @P#x@: matches @P@ and names its value @x@. The name is the one

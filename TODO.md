@@ -14,8 +14,9 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
 - [x] How updates change values, Part B: derived values (replaced by
       arithmetic in targets, now in v1: "Computed values" in
       `spec/spec-v1.md`).
-- [ ] How updates change values, Part C: list updates (form chosen:
-      an action clause, `// __remove ts[id]`).
+- [x] How updates change values, Part C, step 1: empty list values.
+- [ ] How updates change values, Part C, step 2: keyed insert and delete
+      (see `spec/list-updates.md`).
 - [ ] Nondeterminism between transitions: first match, once guards
       exist (see gap 5).
 - [ ] Values inside a new state (decided in part: see `spec/efsm-gaps.md`

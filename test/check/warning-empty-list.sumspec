@@ -1,0 +1,10 @@
+__atomics {}
+__events { inspect }
+
+Item = Hidden | Visible
+Items = [Item by Key]
+Key = First | Second
+
+__init :: Items([])
+
+inspect Key#key :: Items[key](Item.Visible) -> Items[key]

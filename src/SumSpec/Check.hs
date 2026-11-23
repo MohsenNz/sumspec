@@ -42,8 +42,8 @@ import SumSpec.Model
   , basePatterns
   , isType
   , modelWith
-  , step
   , projectionSource
+  , step
   , typeDefault
   , underlying
   , variantOwnerPath
@@ -374,6 +374,7 @@ patternHeads = \case
   PatternNamed p _ -> patternHeads p
   PatternPrimed _ p -> patternHeads p
   PatternList _ _ -> []
+  PatternEmptyList _ -> []
   PatternName _ -> []
   PatternBound _ -> []
   PatternExpr _ -> []
@@ -511,6 +512,7 @@ checkDispatch env f (Dispatch e args) = case baseEvent env e of
                    <> "transition gives, or a value"
              | PatternNamed _ x <- concatMap subPatterns args
              ]
+          <> concatMap misplacedEmptyLists args
           <> checkPattern env names value
           <> [ errorAt e $
                  nameText e
@@ -540,6 +542,7 @@ checkDispatch env f (Dispatch e args) = case baseEvent env e of
 subPatterns :: Pattern -> [Pattern]
 subPatterns p =
   p : case p of
+    PatternApply _ groups -> concatMap (concatMap subPatterns) groups
     PatternPath _ args -> concatMap subPatterns args
     PatternElement _ _ args -> concatMap subPatterns args
     PatternAlts _ alts -> concatMap subPatterns alts
@@ -1157,6 +1160,7 @@ checkInit file env inits = case inits of
         ]
       PatternPath _ args -> concatMap initValues args
       PatternList _ _ -> []
+      PatternEmptyList _ -> []
       PatternBound _ -> []
       PatternExpr e ->
         [ errorAt n $
@@ -1574,7 +1578,7 @@ checkEvents env spec events =
     defined = Set.fromList (map (nameText . eventName) events)
     checkInput input =
       checkPrimes Source input
-        <> misplacedExprs input
+        <> misplacedValues input
         <> [ errorAt k "an element path goes on the source or target side, not in the input"
            | k <- elementKeys input
            ]
@@ -1592,7 +1596,7 @@ checkTransitions env = concatMap checkTransition
     checkTransition (Flat _ input from to _ _) =
       checkPrimes Source from
         <> checkPrimes Target to
-        <> misplacedExprs from
+        <> misplacedValues from
         <> checkNamings env input from to
         <> checkElementsIn from
         <> checkPattern env names from
@@ -1707,6 +1711,7 @@ warnSuffixSpaces source patterns =
       PatternPath _ args -> concatMap suffixes args
       PatternElement _ _ args -> concatMap suffixes args
       PatternList _ _ -> []
+      PatternEmptyList _ -> []
       PatternName _ -> []
       PatternBound _ -> []
       PatternExpr _ -> []
@@ -1789,6 +1794,7 @@ checkNewStatePrimes from to
       PatternElement (h :| _) key args ->
         concatMap (go (at <> [elementSegment h key]) new) args
       PatternList _ _ -> []
+      PatternEmptyList _ -> []
       PatternName _ -> []
       PatternBound _ -> []
       PatternExpr _ -> []
@@ -1810,6 +1816,7 @@ fixedVariants = go []
       PatternPrimed _ p -> go at p
       PatternNamed p _ -> go at p
       PatternList _ _ -> Set.empty
+      PatternEmptyList _ -> Set.empty
       PatternName _ -> Set.empty
       PatternBound _ -> Set.empty
       PatternExpr _ -> Set.empty
@@ -1879,6 +1886,7 @@ checkListPlaces defs inits transitions =
             "a list isn't written in a pattern; give it a type name, such as "
               <> "L = [T], and write the name (L, or L#l to name it)"
         ]
+      PatternEmptyList _ -> []
       PatternPath _ args -> concatMap patternLists args
       PatternElement _ _ args -> concatMap patternLists args
       PatternNamed p _ -> patternLists p
@@ -1917,6 +1925,7 @@ manyKeys = \case
   PatternNamed p _ -> manyKeys p
   PatternPrimed _ p -> manyKeys p
   PatternList _ _ -> []
+  PatternEmptyList _ -> []
   PatternName _ -> []
   PatternBound _ -> []
   PatternExpr _ -> []
@@ -1942,6 +1951,7 @@ namings = \case
   PatternElement _ _ args -> concatMap namings args
   PatternPrimed _ p -> namings p
   PatternList _ _ -> []
+  PatternEmptyList _ -> []
   PatternName _ -> []
   PatternBound _ -> []
   PatternExpr _ -> []
@@ -1957,6 +1967,7 @@ elementKeys = \case
   PatternNamed p _ -> elementKeys p
   PatternPrimed _ p -> elementKeys p
   PatternList _ _ -> []
+  PatternEmptyList _ -> []
   PatternName _ -> []
   PatternBound _ -> []
   PatternExpr _ -> []
@@ -1972,6 +1983,7 @@ elementPaths = \case
   PatternNamed p _ -> elementPaths p
   PatternPrimed _ p -> elementPaths p
   PatternList _ _ -> []
+  PatternEmptyList _ -> []
   PatternName _ -> []
   PatternBound _ -> []
   PatternExpr _ -> []
@@ -2010,6 +2022,7 @@ named = \case
   PatternElement _ _ args -> concatMap named args
   PatternPrimed _ p -> named p
   PatternList _ _ -> []
+  PatternEmptyList _ -> []
   PatternName _ -> []
   PatternBound _ -> []
   PatternExpr _ -> []
@@ -2049,6 +2062,7 @@ checkPrimes side = \case
   PatternElement _ _ args -> concatMap (checkPrimes side) args
   PatternNamed p _ -> checkPrimes side p
   PatternList _ _ -> []
+  PatternEmptyList _ -> []
   PatternName _ -> []
   PatternBound _ -> []
   PatternExpr _ -> []
@@ -2315,6 +2329,7 @@ checkPattern env names = \case
   PatternExpr e@(ExprConst _) -> maybe [] (\key -> checkExpr env names key e) (argKey env names (PatternExpr e))
   PatternExpr e -> [notInHead e "a whole state"]
   PatternList term key -> checkTerm env (TermList term key)
+  PatternEmptyList pos -> [emptyListWithoutType pos]
   PatternPath (h :| path) args -> case typeNode env (nameText h) of
     Nothing -> [unknownType env h]
     Just node -> walk env names node h path args
@@ -2480,6 +2495,9 @@ checkElement env names node h path ekey args = case resolve env node h path of
 -- are valid.
 checkArgs :: Model -> Names -> Node -> Name -> [Pattern] -> [CheckError]
 checkArgs _ _ _ _ [] = []
+checkArgs env _ node _ [arg]
+  | PatternEmptyList pos <- bare arg =
+      [emptyListWithoutType pos | isNothing (listBody env (nodeLabel node))]
 checkArgs env names node at args = case nodeBody node of
   Nothing -> [errorAt at (nodeLabel node <> " takes no arguments")]
   Just (TypeSum _) ->
@@ -2487,14 +2505,14 @@ checkArgs env names node at args = case nodeBody node of
         nodeLabel node <> " is a sum; pick a variant with \".\" instead of arguments"
     ]
   Just (TypeProduct (map factorTerm -> factors)) -> checkFactors env names node factors args
-  -- A list type is written bare, or picks an element with [x]. A list
-  -- pattern is reported by 'checkListPlaces', and a name of the list
+  -- A list type may be written bare, set to [] above, or pick an
+  -- element with [x]. A list type used as a pattern is reported by 'checkListPlaces', and a name of the list
   -- fits where an inline list was written (also reported there).
   Just (TypeTerm (TermList _ _))
     | any (not . listOrName . bare) args ->
         [ errorAt at $
             nodeLabel node
-              <> " is a list type and takes no arguments; pick an element with "
+              <> " takes only [] as an explicit list argument; pick an element with "
               <> nodeLabel node
               <> "[x](...)"
         ]
@@ -2533,6 +2551,7 @@ checkFactors env names node factors args =
        | (a, Nothing) <- keyed
        , PatternExpr e <- [bare a]
        ]
+    <> [emptyListWithoutType pos | a <- args, PatternEmptyList pos <- [bare a]]
     <> [ errorAt (patternHead a) $
            if Map.member key (modelConsts env)
              then constantNotType key
@@ -2565,6 +2584,7 @@ checkArg :: Model -> Names -> TypeTerm -> Pattern -> [CheckError]
 checkArg env names term arg = case (term, arg) of
   (_, PatternPrimed _ inner) -> checkArg env names term inner
   (_, PatternNamed inner _) -> checkArg env names term inner
+  (_, PatternEmptyList pos) -> [emptyListWithoutType pos]
   (TermName expected, PatternExpr e) -> checkExpr env names (nameText expected) e
   (TermList _ _, PatternExpr e) ->
     [ errorAtPos (exprPos e) ("expected " <> termKey term <> " here, not a computed value")
@@ -2595,10 +2615,9 @@ checkArg env names term arg = case (term, arg) of
 
 -- ---------- Computed values ----------
 
--- | A computed value goes only where a new value is set: on the target
--- side and in @__init@. In a source, an input or a guard it is an error.
-misplacedExprs :: Pattern -> [CheckError]
-misplacedExprs p =
+-- | Values that can only be set on the target side or in @__init@.
+misplacedValues :: Pattern -> [CheckError]
+misplacedValues p =
   [ errorAtPos (exprPos e) $
       "a computed value ("
         <> renderValue e
@@ -2606,6 +2625,19 @@ misplacedExprs p =
         <> "to test a value, name it (T#x) and compare it in a guard (// x == ...)"
   | e <- patternExprs p
   ]
+    <> misplacedEmptyLists p
+
+misplacedEmptyLists :: Pattern -> [CheckError]
+misplacedEmptyLists p =
+  [ errorAtPos pos "an empty list ([]) goes only on the target side or in __init"
+  | PatternEmptyList pos <- subPatterns p
+  ]
+
+emptyListWithoutType :: SourcePos -> CheckError
+emptyListWithoutType pos =
+  errorAtPos
+    pos
+    "write [] as the sole argument of a named list type, such as L([])"
 
 -- | Every expression in a pattern.
 patternExprs :: Pattern -> [Expr]
@@ -2619,6 +2651,7 @@ patternExprs = \case
   PatternNamed p _ -> patternExprs p
   PatternPrimed _ p -> patternExprs p
   PatternList _ _ -> []
+  PatternEmptyList _ -> []
   PatternName _ -> []
   PatternBound _ -> []
 
@@ -2845,6 +2878,7 @@ nameUses = \case
   PatternElement _ k args -> keyUses k <> concatMap nameUses args
   PatternPrimed _ p -> nameUses p
   PatternList _ _ -> []
+  PatternEmptyList _ -> []
   PatternBound _ -> []
   PatternExpr e -> exprNames e
 
@@ -2986,6 +3020,7 @@ reach env names fixed = goPattern []
       PatternName n -> maybe mempty anyOf (Map.lookup (nameText n) names)
       PatternBound _ -> mempty
       PatternList _ _ -> mempty
+      PatternEmptyList _ -> mempty
       -- A computed value is any value of its type, like a name's.
       PatternExpr e -> maybe mempty anyOf (argKey env names (PatternExpr e))
       PatternPath (h :| path) args ->
@@ -3046,9 +3081,16 @@ reach env names fixed = goPattern []
               | factor <- factors
               ]
       Just (TypeTerm term) -> case args of
+        [a] | PatternEmptyList _ <- bare a -> case term of
+          TermName n | isJust (listBody env (nameText n)) -> emptyListTypes n
+          _ -> mempty
         -- A computed value is any value of the type it sets.
         [a] | PatternExpr _ <- bare a -> foldMap anyOf (termRefs term)
         [a] -> goPattern at fill a
+        _ -> mempty
+    emptyListTypes n =
+      typeOnly (nameText n) <> case typeBody env (nameText n) of
+        Just (TypeTerm (TermName base)) -> emptyListTypes base
         _ -> mempty
     anyOf = anyType env
     typeOnly t = (mempty, Set.singleton t)
@@ -3458,7 +3500,7 @@ checkGuards env transitions =
   concat
     [ concatMap (atom names from) (guardPatterns g)
         <> concatMap (checkPrimes Source) (guardPatterns g)
-        <> concatMap misplacedExprs (guardPatterns g)
+        <> concatMap misplacedValues (guardPatterns g)
         <> [ errorAt n $
                "a guard binds no value, so #"
                  <> nameText n
@@ -3785,6 +3827,7 @@ patternHead = \case
   PatternPath (h :| _) _ -> h
   PatternElement (h :| _) _ _ -> h
   PatternList t _ -> termName t
+  PatternEmptyList pos -> Name pos "[]"
   PatternPrimed _ p -> patternHead p
   PatternNamed p _ -> patternHead p
   PatternName n -> n
@@ -3802,6 +3845,7 @@ patternKey = \case
   PatternPath (h :| _) _ -> nameText h
   PatternElement (h :| _) _ _ -> nameText h
   PatternList t key -> termKey (TermList t key)
+  PatternEmptyList _ -> "[]"
   PatternPrimed _ p -> patternKey p
   PatternNamed p _ -> patternKey p
   PatternName n -> nameText n
@@ -3816,6 +3860,7 @@ argKey env names arg = case bare arg of
   PatternName n -> Map.lookup (nameText n) names
   PatternExpr (ExprConst c) -> nameText . constType <$> Map.lookup (nameText c) (modelConsts env)
   PatternExpr _ -> Nothing
+  PatternEmptyList _ -> Nothing
   _ -> Just (patternKey arg)
 
 -- | A pattern without its primes and naming.

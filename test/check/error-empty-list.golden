@@ -1,0 +1,36 @@
+test/check/error-empty-list.sumspec:9:20:
+  |
+9 | badSource :: Items([]) -> Items
+  |                    ^
+an empty list ([]) goes only on the target side or in __init
+
+test/check/error-empty-list.sumspec:10:28:
+   |
+10 | badGuard :: Items // Items([]) -> Items
+   |                            ^
+an empty list ([]) goes only on the target side or in __init
+
+test/check/error-empty-list.sumspec:11:16:
+   |
+11 | badInput Items([]) :: Items -> Items
+   |                ^
+an empty list ([]) goes only on the target side or in __init
+
+test/check/error-empty-list.sumspec:12:28:
+   |
+12 | badType :: App -> App(Item([]))
+   |                            ^
+write [] as the sole argument of a named list type, such as L([])
+
+test/check/error-empty-list.sumspec:13:25:
+   |
+13 | badFactor :: App -> App([])
+   |                         ^
+write [] as the sole argument of a named list type, such as L([])
+
+test/check/error-empty-list.sumspec:14:23:
+   |
+14 | extraArgs :: Items -> Items([] * [])
+   |                       ^
+Items takes only [] as an explicit list argument; pick an element with Items[x](...)
+

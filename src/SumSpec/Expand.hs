@@ -338,6 +338,7 @@ bodyErrors (PatternDef name params body) =
         | n <- exprNames e
         ]
       PatternList {} -> []
+      PatternEmptyList _ -> []
     keyErrors = \case
       KeyOne x
         | isParam x -> []
@@ -360,6 +361,7 @@ bodyNames = \case
   PatternExpr e -> exprNames e
   PatternBound _ -> []
   PatternList {} -> []
+  PatternEmptyList _ -> []
   where
     keyNames = \case
       KeyOne x -> [x]
@@ -614,6 +616,7 @@ mapPositions f = go
       PatternApply ns gs -> PatternApply (fmap nm ns) (fmap (map go) gs)
       PatternElement ns key args -> PatternElement (fmap nm ns) (k key) (map go args)
       PatternList t key -> PatternList (term t) (nm <$> key)
+      PatternEmptyList pos -> PatternEmptyList (f pos)
       PatternName n -> PatternName (nm n)
       PatternNamed p n -> PatternNamed (go p) (nm n)
       PatternBound n -> PatternBound (nm n)

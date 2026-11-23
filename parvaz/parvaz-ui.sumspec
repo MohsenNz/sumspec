@@ -659,7 +659,10 @@ pagePlanBackToHome
   @control button_icon_f
 
 pageDevicesBackToHome :: Page.Devices -> Page.Home  @control button_icon
-goToLogs              :: Page.Home    -> Page.Logs  @control menu_item
+goToLogs
+  :: Page.Home
+  -> Page.Logs(LogsPage(LogLevelFilter.All * LogTagFilter([])))
+  @control menu_item
 pageLogsBackToHome    :: Page.Logs    -> Page.Home  @control button_icon
 
 exportLogs

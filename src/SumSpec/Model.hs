@@ -275,6 +275,7 @@ ownModel spec =
       PatternNamed p _ -> headName p
       PatternPrimed _ p -> headName p
       PatternList t _ -> termHead t
+      PatternEmptyList pos -> Name pos "[]"
       PatternName n -> n
       PatternBound n -> n
       PatternExpr e -> exprHead e
@@ -347,6 +348,7 @@ qualifySpec q raw =
       PatternPath ns args -> PatternPath (headed ns) (map pat args)
       PatternElement ns k args -> PatternElement (headed ns) k (map pat args)
       PatternList t key -> PatternList (term t) (qn <$> key)
+      PatternEmptyList pos -> PatternEmptyList pos
       PatternName n -> PatternName n
       PatternNamed p n -> PatternNamed (pat p) n
       PatternBound n -> PatternBound n

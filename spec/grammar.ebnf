@@ -290,13 +290,14 @@ input         = type_pattern , [ NAMING ] ;
    ".{" after a path names some variants of the sum there, each written
    from it (see "Alternatives" in spec-v1.md):
      Flight.{Arming | Flying(FPhase.{Approaching | Holding})}          *)
-(* A literal or a parenthesized arith is a value, set on the target side
+(* [] is the empty value of a named list type, as in Todos([]).
+   A literal or a parenthesized arith is a value, set on the target side
    (see "Computed values" in spec-v1.md). A lone LOWER in parentheses is
    a name, and a lone UPPER a constant or a type, as without them.
    Inside parentheses "*" multiplies and binds tighter than "+" and "-";
    all three group from the left:
      Attempts(0)    Attempts((n * 2))    Count(c - (Start * 2))          *)
-pattern       = ( type_pattern | LOWER | literal | "(" , arith , ")" ) ,
+pattern       = ( type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
                 { "'" } , [ NAMING ] ;
 
 arith         = arith_product , { ( "+" | "-" ) , arith_product } ;
@@ -615,8 +616,10 @@ character     = ? any Unicode character ? ;
      values" in spec-v1.md;
    - a list ([T], [T by K]) is only the whole body of a type definition
      (Points = [Point]); its element is a type name; it isn't a factor,
-     a payload or a pattern (in an input or on a side). A list type
-     takes no arguments. See "List" in spec-v1.md;
+     a payload or a pattern (in an input or on a side). The empty list
+     value [] goes only as the sole argument of a named list type in a
+     target or __init, including a newtype of a list. See "List" in
+     spec-v1.md;
    - the key type of a keyed list ([T by K]) is an atomic or a defined
      type. [T by K] and [T] are different types. See "Keyed lists" in
      spec-v1.md;

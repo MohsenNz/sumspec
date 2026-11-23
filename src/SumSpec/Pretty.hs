@@ -224,6 +224,7 @@ renderPattern = \case
   PatternElement names key args ->
     renderPath names <> renderKey key <> renderArgs args
   PatternList term key -> renderList term key
+  PatternEmptyList _ -> "[]"
   PatternName name -> nameText name
   PatternNamed p name -> renderPattern p <> "#" <> nameText name
   PatternBound name -> "#" <> nameText name

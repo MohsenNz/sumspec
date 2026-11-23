@@ -1,0 +1,6 @@
+test/check/warning-empty-list.sumspec:10:20:
+   |
+10 | inspect Key#key :: Items[key](Item.Visible) -> Items[key]
+   |                    ^
+warning: inspect: this transition can never happen: its source needs Item.Visible, which is never reached
+

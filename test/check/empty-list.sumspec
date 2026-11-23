@@ -1,0 +1,13 @@
+__atomics { Item Key }
+__events { clear clearItems }
+
+Items = [Item]
+Keyed = [Item by Key]
+Saved = Keyed
+App = Items * Saved * Keyed
+
+__init :: App(Items([ ]) * Saved([]) * Keyed([]))
+
+clear :: App -> App(Saved([]) * Items([]))
+
+clearItems :: Items -> Items([])

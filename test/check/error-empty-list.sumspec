@@ -1,0 +1,14 @@
+__atomics { Item }
+__events { badSource badGuard badInput badType badFactor extraArgs }
+
+Items = [Item]
+App = Items * Item
+
+__init :: App(Items([]))
+
+badSource :: Items([]) -> Items
+badGuard :: Items // Items([]) -> Items
+badInput Items([]) :: Items -> Items
+badType :: App -> App(Item([]))
+badFactor :: App -> App([])
+extraArgs :: Items -> Items([] * [])

@@ -44,7 +44,7 @@ test/check/error-arithmetic-type.sumspec:24:25:
    |
 24 | list :: App => Ids#i -> Ids(1)
    |                         ^
-Ids is a list type and takes no arguments; pick an element with Ids[x](...)
+Ids takes only [] as an explicit list argument; pick an element with Ids[x](...)
 
 test/check/error-arithmetic-type.sumspec:25:23:
    |

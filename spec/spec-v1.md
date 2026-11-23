@@ -263,7 +263,7 @@ When arguments are written, they must fit what they follow:
 - When the one type a variant carries, or a newtype's base, is a named product, its factors may be written directly, one level deep. With `Plot = Empty | Drawn PlotDrawn` and `PlotDrawn = Boundary * Markings`, `Plot.Drawn(Boundary)` means `Plot.Drawn(PlotDrawn(Boundary))`; with `B = D` and `D = G * H`, `B(G * H)` means `B(D(G * H))`. The long form is valid too. A lone name or constant stands for the whole value or for a factor, by its type. Only one level is skipped: with `B = C` and `C = D`, write `B(C(G * H))`.
 - A sum takes no arguments; pick a variant with `.` instead, or several with `.{` (see "Alternatives").
 - An atomic type, and a variant without a payload, take no arguments.
-- A list type takes no arguments; pick an element with an element path instead (`Todos[id](...)`).
+- To write an empty list, give the list type one argument, `[]`, as in `Todos([])`. To pick an element, use an element path (`Todos[id](...)`).
 
 An argument may also be a named value (`t`), which fits where its type is expected; see "Named values". An element path (`Todos[id]`) fits where its list type is expected; see "Element paths".
 
@@ -683,6 +683,16 @@ pick Points#ps :: Ring.Partial -> Ring.Enclosed(ps)
   (`V [A]`) or a pattern (`[A]`, in an input or on a side): write its
   type name.
 
+### Empty list values
+
+Write `Todos([])` in a target or in `__init` to set `Todos` to the empty
+list. The named type supplies the list type. It can be an ordered list,
+a keyed list, or a newtype of either.
+
+An explicit `[]` replaces the whole list. A list left out of a target
+or `__init` follows the usual rules for omitted parts. Use `[]` as
+the sole argument of the named list type.
+
 ### Keyed lists
 
 A keyed list, `[T by K]`, is a list whose elements are identified by a
@@ -838,7 +848,7 @@ how versions are numbered.
 
 - A part that is left out takes its type's default, or may have any value (see "Defaults").
 - Nothing in it takes a prime (`__init :: App(Mode')` is an error).
-- Nothing in it is named or uses a name (`Text#t`, `x`), and it has no element path (`Todos[id]`). It may give a value with literals and constants: `Attempts(0)`, `Count(Start + 1)` (see "Computed values").
+- Nothing in it is named or uses a name (`Text#t`, `x`), and it has no element path (`Todos[id]`). It may give a value with literals, empty lists and constants: `Attempts(0)`, `Count(Start + 1)` (see "Computed values").
 - `__init` isn't listed in `__events`, and no `->` follows the `::`.
 
 `__atomics` and `__events` are written before any type, transition or `__init`.

@@ -25,7 +25,7 @@ __events {
 }
 
 -- The app starts with no active todo.
-__init :: Core(ItemsLeft(0))
+__init :: Core(Todos([]) * ItemsLeft(0))
 
 Core
   = Todos

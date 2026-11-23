@@ -217,6 +217,7 @@ eventValues (Event _ input transitions) =
       PatternApply _ groups -> concatMap (concatMap pattern) groups
       PatternPrimed _ p -> pattern p
       PatternList {} -> []
+      PatternEmptyList _ -> []
       PatternName _ -> []
       PatternExpr _ -> []
     guardValues = \case

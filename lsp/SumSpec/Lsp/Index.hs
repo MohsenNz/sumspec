@@ -232,6 +232,7 @@ pattern env scope = \case
   PatternElement p key args ->
     fst (path env p) <> elementKey scope key <> concatMap self args
   PatternList t key -> term env t <> map (typeUse env) (toList key)
+  PatternEmptyList _ -> []
   PatternName n -> [value scope n]
   PatternNamed p x -> self p <> [define KValue x]
   PatternBound x -> [define KValue x]

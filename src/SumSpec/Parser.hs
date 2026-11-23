@@ -591,7 +591,7 @@ arguments = do
 input :: Parser Pattern
 input = withNaming =<< typePattern
 
--- pattern = ( type_pattern | LOWER | literal | "(" , arith , ")" ) ,
+-- pattern = ( type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
 --           { "'" } , [ NAMING ] ;
 --
 -- A lone name in parentheses is a 'PatternName', and a lone constant a
@@ -600,7 +600,8 @@ pattern :: Parser Pattern
 pattern = do
   base <-
     choice
-      [ exprPattern <$> (literalAtom <|> parens arithFull)
+      [ try (PatternEmptyList <$> getSourcePos <* brackets (pure ()))
+      , exprPattern <$> (literalAtom <|> parens arithFull)
       , typePattern
       , PatternName <$> valueName
       ]

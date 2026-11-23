@@ -10,6 +10,9 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- Empty list values such as `Todos([])` set a named list to empty in a
+  target or in `__init`. They work with ordered and keyed lists.
+
 - Keyed projections let `__from core.Core / core.Missions[core.At]`
   read one mission using the `core.At` factor beside the projection.
   The checker validates the key type, the sibling factor, and the
