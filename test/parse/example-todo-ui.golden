@@ -29,7 +29,7 @@ Filter = All | Active | Completed
 Editing = None | Row (core.TodoId * EditText)
 EditText = core.Title
 startTyping core.Title#t :: NewTodo.Blank -> NewTodo.Typing(t)
-submitTodo :: App => NewTodo.Typing(#t) -> NewTodo.Blank >> core.addTodo(t)
+submitTodo core.TodoId#id :: App => NewTodo.Typing(#t) // t != "" and not core.Core(core.Todos[id]) -> NewTodo.Blank >> core.addTodo(id * t)
 toggleClicked core.TodoId#id :: App -> App >> core.toggleTodo(id)
 toggleAllClicked :: App -> App >> core.toggleAll
 startEditing core.TodoId#id :: App => Editing.None * core.Core(core.Todos[id](core.Title#t)) -> Editing.Row(id * EditText(t))

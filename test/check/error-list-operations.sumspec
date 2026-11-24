@@ -1,0 +1,15 @@
+__atomics { Key Text = __text }
+__events { wrongFilter namedFilter valueFilter }
+
+__init :: App(Log([]) * Rows([]))
+
+App = Log * Rows
+Log = [Text]
+Rows = [Row by Key]
+Row = Title * Status
+Title = Text
+Status = Active | Completed
+
+wrongFilter :: Rows -> -Rows[each](Log([]))
+namedFilter :: Rows -> -Rows[each](Status.Completed#v)
+valueFilter :: Rows -> -Rows[each](Title("x"))

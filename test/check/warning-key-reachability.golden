@@ -1,0 +1,12 @@
+test/check/warning-key-reachability.sumspec:19:13:
+   |
+19 |   :: App => Phase.Added // not Items[k] -> Phase.Added
+   |             ^
+warning: absentAfterAdd: this transition can never happen: its key test on Items[Key.First] cannot hold in any reachable state
+
+test/check/warning-key-reachability.sumspec:22:13:
+   |
+22 |   :: App => Phase.Removed // k == Key.First and Items[k] -> Phase.Removed
+   |             ^
+warning: presentAfterRemove: this transition can never happen: its key test on Items[Key.First] cannot hold in any reachable state
+

@@ -3,6 +3,7 @@ types
   Core : product of Todos, ItemsLeft
   Count : atomic __int
   ItemsLeft : newtype of Count
+  NewTodo : product of TodoId, Title
   Rename : product of TodoId, Title
   Text : atomic __text
   Title : newtype of Text

@@ -8,6 +8,7 @@ types
   core.Core : product of core.Todos, core.ItemsLeft
   core.Count : atomic __int
   core.ItemsLeft : newtype of core.Count
+  core.NewTodo : product of core.TodoId, core.Title
   core.Rename : product of core.TodoId, core.Title
   core.Text : atomic __text
   core.Title : newtype of core.Text

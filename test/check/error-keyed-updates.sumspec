@@ -31,7 +31,7 @@ doubleWrite Key#k :: App => Tasks[k] -> -Tasks[k] * Tasks[k](Mode.Off)
 unkeyed Key#k :: Raw -> +Raw[k]
 newState Key#k :: Stage.Hidden // not Stage.Open(Tasks[k]) -> Stage.Open(+Tasks[k])
 prime Key#k :: Tasks // not Tasks[k] -> +Tasks[k](Meter')
-bulk :: Tasks -> -Tasks[each]
+bulk :: Tasks -> -Tasks[each #k]
 badSource Key#k :: +Tasks[k] -> Tasks
 badGuard Key#k :: Tasks // -Tasks[k] -> Tasks
 badInput +Tasks[k] :: Tasks -> Tasks

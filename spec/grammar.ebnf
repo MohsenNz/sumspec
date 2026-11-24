@@ -301,8 +301,8 @@ input         = ( type_pattern | list_update ) , [ NAMING ] ;
 pattern       = ( list_update | type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
                 { "'" } , [ NAMING ] ;
 
-(* Prefix signs write a single keyed element on the target side. The
-   checker restricts deletion to a bare element path. *)
+(* Prefix list updates write an existing list on the target side.
+   A single-key deletion takes no payload. *)
 list_update   = ( "+" | "-" ) , path , element_key ,
                 [ "(" , ( NAMING | arguments ) , ")" ] ;
 
@@ -643,13 +643,18 @@ character     = ? any Unicode character ? ;
      already exist in the source state, and the target cannot also
      write another value or element at that list location. See
      "Inserting and deleting elements" in spec-v1.md;
+   - -L[each](P) deletes all matching elements of a named list. The
+     filter takes the element's arguments and binds and writes no
+     values. -L[each] without a filter deletes all elements. Bulk
+     deletion requires an existing list with no other target write;
    - in an element path L[each ... in xs], xs is a name of the
      transition whose type resolves through newtypes to a list of L's
      key type;
    - an element path L[each ...] picks elements of L, a keyed list; with
      #x it names x, of L's key type, a name new to the transition. It is
      written on the source side or in a shared path, never on the
-     target (which writes L[x]) or in a guard. A transition has at most
+     target (which writes L[x] or uses -L[each] to delete by a filter)
+     or in a guard. A transition has at most
      one. See "Several elements" and "Every element that matches" in
      spec-v1.md.
 

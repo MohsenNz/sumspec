@@ -1,0 +1,24 @@
+test/check/error-list-operations.sumspec:13:36:
+   |
+13 | wrongFilter :: Rows -> -Rows[each](Log([]))
+   |                                    ^
+Log is not a factor of Row (Title * Status)
+
+test/check/error-list-operations.sumspec:13:40:
+   |
+13 | wrongFilter :: Rows -> -Rows[each](Log([]))
+   |                                        ^
+[] constructs an empty list and cannot be used in a bulk deletion filter
+
+test/check/error-list-operations.sumspec:14:53:
+   |
+14 | namedFilter :: Rows -> -Rows[each](Status.Completed#v)
+   |                                                     ^
+a bulk deletion filter binds no values
+
+test/check/error-list-operations.sumspec:15:42:
+   |
+15 | valueFilter :: Rows -> -Rows[each](Title("x"))
+   |                                          ^
+a computed value ("x") cannot be used in a bulk deletion filter
+

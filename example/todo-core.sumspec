@@ -45,14 +45,15 @@ Completion
 
 ItemsLeft = Count
 
+NewTodo = TodoId * Title
 Rename = TodoId * Title
 
 -- One more active todo: the count of items left goes up by one.
-addTodo Title#t
+addTodo NewTodo(TodoId#id * Title#t)
   :: Core
   => ItemsLeft(#n)
-  // t != ""
-  -> Todos' * ItemsLeft(n + 1)
+  // t != "" and not Todos[id]
+  -> +Todos[id](t * Completion.Active) * ItemsLeft(n + 1)
 
 toggleTodo TodoId#id
   :: Core
@@ -70,4 +71,4 @@ deleteTodo TodoId#id
   :: Core => Todos[id] -> -Todos[id] * ItemsLeft'
 
 -- Only completed todos go, so the count of items left stays.
-clearCompleted :: Core -> Core(Todos')
+clearCompleted :: Core => Todos -> -Todos[each](Completion.Completed)

@@ -22,12 +22,13 @@ Todo = Title * Completion
 Title = Text
 Completion = Active | Completed
 ItemsLeft = Count
+NewTodo = TodoId * Title
 Rename = TodoId * Title
-addTodo Title#t :: Core => ItemsLeft(#n) // t != "" -> Todos' * ItemsLeft(n + 1)
+addTodo NewTodo(TodoId#id * Title#t) :: Core => ItemsLeft(#n) // t != "" and not Todos[id] -> +Todos[id](t * Completion.Active) * ItemsLeft(n + 1)
 toggleTodo TodoId#id :: Core
                      => Todos[id](Completion.Active) * ItemsLeft(#n) -> Todos[id](Completion.Completed) * ItemsLeft(n - 1)
                      => Todos[id](Completion.Completed) * ItemsLeft(#n) -> Todos[id](Completion.Active) * ItemsLeft(n + 1)
 toggleAll :: Core -> Core(Todos' * ItemsLeft')
 rename Rename(TodoId#id * Title#t) :: Todos[id] => Title // t != "" -> t
 deleteTodo TodoId#id :: Core => Todos[id] -> -Todos[id] * ItemsLeft'
-clearCompleted :: Core -> Core(Todos')
+clearCompleted :: Core => Todos -> -Todos[each](Completion.Completed)

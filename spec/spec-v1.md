@@ -794,6 +794,35 @@ deleteTodo TodoId#id :: Todos[id] -> -Todos[id]
   perform another write to it. Other parts of the state can change in
   the same target.
 
+### Bulk deletion
+
+Write `-L[each](P)` in a target to remove every element whose current
+value matches `P`. For example:
+
+```sumspec
+clearCompleted :: Core => Todos -> -Todos[each](Completion.Completed)
+```
+
+The filter uses the element's factors for a product, or a single
+pattern of the element's type otherwise. It is read before the update
+and binds no values. As in a guard, it cannot write a value or use a
+prime. A bare `-L[each]` removes all elements. No key or presence
+precondition is required. The list can be keyed or ordered, and an
+ordered list keeps the relative order of surviving elements.
+
+Bulk deletion counts as the single write to an existing list in its target.
+
+### Key tests and reachability
+
+The checker can track the presence of a concrete enum key in a keyed
+root list or a keyed list directly in the root product of a standalone
+spec. It can track that fact alongside a sibling enum variant. A key
+binding is concrete when its input or source pattern fixes the
+variant, or when a required guard equality fixes it. An opaque
+whole-list write makes presence unknown. Where all reachable states
+rule out a source or guard's key test, the checker warns that the
+transition cannot happen.
+
 ### Several elements: `L[each #x in xs]`
 
 `L[each #x in xs]` is every element of `L` whose key is in the list `xs`.
@@ -853,7 +882,8 @@ clear  :: Files[each #p] -> Files[p](FileState.Unmodified)
   given inside the arguments is one element's (`Sizes[each #p](#n) ->
   Sizes[p](n + 1)` adds one to each).
 - It is placed like `L[each #x in xs]`: on the source side or in a
-  shared path, never on the target or in a guard, and a transition has
+  shared path. To use `each` in a target, use the [bulk deletion](#bulk-deletion)
+  form. A transition has
   at most one `L[each ...]`.
 
 `L[each #x in xs]` and `L[each #x]` differ on the source side: every
@@ -1251,7 +1281,7 @@ A guard can separate two transitions whose sources overlap. They do not overlap 
 
 Comparisons of a name with a literal or a variant count too: `c < 15` and `c >= 15`, or `p == 1` and `p == 2`, exclude each other, and so do `n > 4` and `n < 5` on integers. Comparisons of two names are not read. Two transitions of one event that use the same name with the same type are taken to mean the same value.
 
-From `__init`, the type checker finds the variants the app can reach: a transition can happen once every variant its source writes has been reached, and its target then reaches the variants it writes. A part that may have any value (primed, or left out of `__init` or of a new state with no default) reaches every variant inside it; a part that takes its default reaches only what the default picks (see "Defaults"). In a layer, a base's part may have any of its values. The checker warns about a variant of a type inside the app's state that is never reached, and reports only the outermost one (not `Bolt` inside an unreached `Locked (Bolt | Chain)`). Parts of a source are tested one at a time and names are ignored, so a variant may be counted as reached when the app can't really get there, but never the other way around.
+From `__init`, the type checker finds the variants the app can reach: a transition can happen once every variant its source writes has been reached, and its target then reaches the variants it writes. A part that may have any value (primed, or left out of `__init` or of a new state with no default) reaches every variant inside it; a part that takes its default reaches only what the default picks (see "Defaults"). In a layer, a base's part may have any of its values. The checker warns about a variant of a type inside the app's state that is never reached, and reports only the outermost one (not `Bolt` inside an unreached `Locked (Bolt | Chain)`). The variant analysis tests source parts one at a time. The checker can also rule out a transition using a [tracked key test](#key-tests-and-reachability). These analyses may count states as reachable when the app cannot reach them.
 
 A transition whose source writes a variant that is never reached, or whose type no state holds (a type outside the app's state), can never happen, and the type checker warns about it, naming the outermost variant its source needs. Such a transition also adds nothing, so what only it would reach is reported as never reached as well.
 

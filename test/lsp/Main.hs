@@ -449,6 +449,7 @@ layerTests =
             , "Core"
             , "Count"
             , "ItemsLeft"
+            , "NewTodo"
             , "Rename"
             , "Text"
             , "Title"

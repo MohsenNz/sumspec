@@ -17,6 +17,8 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
 - [x] How updates change values, Part C, step 1: empty list values.
 - [x] How updates change values, Part C, step 2: keyed insert and delete
       (see `spec/list-updates.md`).
+- [x] Bulk deletion and reachability for concrete enum
+      keys in root lists (see `spec/list-updates.md`).
 - [ ] Nondeterminism between transitions: first match, once guards
       exist (see gap 5).
 - [ ] Values inside a new state (decided in part: see `spec/efsm-gaps.md`

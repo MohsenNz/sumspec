@@ -1806,7 +1806,9 @@ checkNewStateWrites from to
           concatMap (go (lastPosition at h steps) new') args
       PatternListUpdate op pos p ->
         [ errorAtPos pos $
-            "a keyed list update needs an existing list; " <> label <> " is a new state here"
+            "a keyed list update needs an existing list; "
+              <> label
+              <> " is a new state here"
         | Just label <- [new]
         ]
           <> go
@@ -2119,6 +2121,7 @@ named = \case
   PatternNamed p n -> (p, n) : named p
   PatternPath _ args -> concatMap named args
   PatternElement _ _ args -> concatMap named args
+  PatternListUpdate DeleteElement _ (PatternElement _ KeyEach {} _) -> []
   PatternListUpdate _ _ p -> named p
   PatternPrimed _ p -> named p
   PatternList _ _ -> []
@@ -2435,6 +2438,20 @@ checkPattern env names = \case
   PatternExpr e -> [notInHead e "a whole state"]
   PatternList term key -> checkTerm env (TermList term key)
   PatternEmptyList pos -> [emptyListWithoutType pos]
+  PatternListUpdate
+    DeleteElement
+    pos
+    (PatternElement (h :| path) (KeyEach _ binder keys) args) ->
+      [ errorAtPos pos "bulk deletion uses [each] without a binding or a key list"
+      | isJust binder || isJust keys
+      ]
+        <> case (path, typeBody env (nameText h)) of
+          ([], Just (TypeTerm (TermList element _))) ->
+            concatMap (checkPrimes Source) args
+              <> concatMap bulkFilterWrites args
+              <> [errorAt n "a bulk deletion filter binds no values" | (_, n) <- concatMap named args]
+              <> checkElementArgs env names (nameText h) element h args
+          _ -> [errorAt h "bulk deletion requires a named list"]
   PatternListUpdate op pos p ->
     [ errorAtPos pos "a keyed list update requires a single key, such as L[k]"
     | PatternElement _ KeyEach {} _ <- [p]
@@ -2513,7 +2530,8 @@ checkElement env names node h path ekey args = case resolve env node h path of
                 _ -> "write the path to the variant, then the list type as its argument"
         ]
     | Just (TypeTerm (TermList element (Just keyType))) <- nodeBody list ->
-        checkKey (nodeLabel list) keyType <> checkElementArgs (nodeLabel list) element at
+        checkKey (nodeLabel list) keyType
+          <> checkElementArgs env names (nodeLabel list) element at args
     | Just (TypeTerm (TermList element Nothing)) <- nodeBody list ->
         [ errorAt at $
             nodeLabel list
@@ -2589,18 +2607,21 @@ checkElement env names node h path ekey args = case resolve env node h path of
                   <> " is "
                   <> nameText keyType
             ]
-    checkElementArgs label element at = case element of
-      TermName e
-        | Just (TypeProduct _) <- typeBody env (nameText e)
-        , Just n <- typeNode env (nameText e) ->
-            checkArgs env names n at args
-      _ ->
-        checkArgs
-          env
-          names
-          (Node ("an element of " <> label) (Just (TypeTerm element)))
-          at
-          args
+
+checkElementArgs
+  :: Model -> Names -> Text -> TypeTerm -> Name -> [Pattern] -> [CheckError]
+checkElementArgs env names label element at args = case element of
+  TermName e
+    | Just (TypeProduct _) <- typeBody env (nameText e)
+    , Just n <- typeNode env (nameText e) ->
+        checkArgs env names n at args
+  _ ->
+    checkArgs
+      env
+      names
+      (Node ("an element of " <> label) (Just (TypeTerm element)))
+      at
+      args
 
 -- | Written arguments must match the node: one argument for a single
 -- payload or newtype, some or all of the factors of a product, none for a
@@ -2730,6 +2751,23 @@ checkArg env names term arg = case (term, arg) of
     ]
 
 -- ---------- Computed values ----------
+
+bulkFilterWrites :: Pattern -> [CheckError]
+bulkFilterWrites = concatMap check . subPatterns
+  where
+    check = \case
+      PatternEmptyList pos ->
+        [ errorAtPos
+            pos
+            "[] constructs an empty list and cannot be used in a bulk deletion filter"
+        ]
+      PatternExpr e ->
+        [ errorAtPos (exprPos e) $
+            "a computed value (" <> renderValue e <> ") cannot be used in a bulk deletion filter"
+        ]
+      PatternListUpdate _ pos _ ->
+        [errorAtPos pos "a keyed list update cannot be used in a bulk deletion filter"]
+      _ -> []
 
 -- | Values that can only be set on the target side or in @__init@.
 misplacedValues :: Pattern -> [CheckError]
@@ -3267,6 +3305,170 @@ reachable env initial transitions =
 sourceVariants :: Model -> Pattern -> Set Label
 sourceVariants env = fst . reach env Map.empty Nothing Keeps
 
+-- | Track one concrete key alongside a root enum factor. Each abstract
+-- state records the enum variant and whether the key is present. Unknown
+-- writes allow all possible results, and tests outside these two factors
+-- may hold. An input key is concrete only when its pattern or a required
+-- equality fixes it to a variant.
+keyBlockedTransitions :: Model -> Pattern -> [Flat] -> Map Int Text
+keyBlockedTransitions env initial transitions
+  | not (Map.null (modelImports env)) = Map.empty
+  | otherwise =
+      Map.fromList
+        [ (index, list <> "[" <> keyType <> "." <> key <> "]")
+        | list <- root : fields
+        , Just (TypeTerm (TermList _ (Just typ))) <- [typeBody env list]
+        , let keyType = nameText typ
+        , key <- enumVariants keyType
+        , phase <- Nothing : [Just f | f <- fields, not (null (enumVariants f))]
+        , let reached = solve list keyType key phase
+        , (index, f) <- zip [0 ..] transitions
+        , any (matches list keyType key phase True f) reached
+        , not (any (matches list keyType key phase False f) reached)
+        ]
+  where
+    root = patternKey initial
+    fields = case typeBody env root of
+      Just (TypeProduct factors) -> [nameText n | Factor (TermName n) _ <- factors]
+      _ -> []
+    enumVariants t = case typeBody env t of
+      Just (TypeSum vs)
+        | all (isNothing . variantPayload) vs ->
+            map (nameText . variantName) vs
+      _ -> []
+    concrete t = \case
+      PatternPath (h :| [v]) [] | nameText h == t -> Just (nameText v)
+      _ -> Nothing
+
+    -- Events may have effects on multiple heads. Treat a firing of such
+    -- an event as an unknown write instead of assuming any effect order.
+    heads =
+      Map.fromListWith
+        Set.union
+        [(nameText n, Set.singleton (patternKey from)) | Flat n _ from _ _ _ <- transitions]
+    severalHeads n = maybe False ((> 1) . Set.size) (Map.lookup (nameText n) heads)
+
+    field names wanted p = case p of
+      PatternPath (h :| []) args
+        | nameText h == root
+        , wanted /= root ->
+            find ((== Just wanted) . argKey env names) args
+      _ | argKey env names p == Just wanted -> Just p
+      _ -> Nothing
+    variantsOf Nothing = [Nothing]
+    variantsOf (Just ph) = map Just (enumVariants ph)
+    phaseChoices names ph target old
+      | Just t <- ph
+      , Just p <- field names t target =
+          case bare p of
+            PatternPath (_ :| []) [] | PatternPath {} <- p -> [old]
+            value -> maybe (variantsOf ph) (pure . Just) (concrete t value)
+      | PatternPath (_ :| []) _ <- target, patternKey target == root = [old]
+      | argKey env names target /= Just root = [old]
+      | otherwise = variantsOf ph
+    keyChoices names list keys key target old
+      | Just p <- field names list target = case p of
+          PatternPath (_ :| []) [a] | PatternEmptyList _ <- bare a -> [False]
+          PatternPath (_ :| []) [] -> [old]
+          PatternElement {} -> [old]
+          PatternListUpdate op _ (PatternElement _ ek args) -> case (op, ek) of
+            (InsertElement, KeyOne k) -> write k True
+            (DeleteElement, KeyOne k) -> write k False
+            (DeleteElement, KeyEach {}) -> if null args then [False] else [old, False]
+            _ -> [False, True]
+          _ -> [False, True]
+      | PatternPath (_ :| []) _ <- target, patternKey target == root = [old]
+      | argKey env names target /= Just root = [old]
+      | otherwise = [False, True]
+      where
+        write k present = case Map.lookup (nameText k) keys of
+          Just v -> [if v == key then present else old]
+          Nothing -> [old, present]
+
+    keyBindings t (Flat _ input from _ guard _) =
+      Map.fromList $
+        [ (nameText n, v)
+        | p <- from : maybeToList input
+        , (q, n) <- named p
+        , Just v <- [concrete t (bare q)]
+        ]
+          <> foldMap required guard
+      where
+        required = \case
+          GuardAnd gs -> concatMap required gs
+          GuardCompare OpEq (OperandName n) (OperandVariant ps) -> equals n ps
+          GuardCompare OpEq (OperandVariant ps) (OperandName n) -> equals n ps
+          _ -> []
+        equals n ps =
+          [(nameText n, v) | Just v <- [concrete t (PatternPath ps [])]]
+
+    matches list keyType key phase ignoreKey f@(Flat _ _ from _ guard _) (variant, present) =
+      positive from && any clause (maybe [([], [])] patternClauses guard)
+      where
+        names = transitionNameMap env f
+        keys = keyBindings keyType f
+        clause (yes, no) = all positive yes && all (not . negative) no
+        phaseTest p = do
+          t <- phase
+          q <- field names t p
+          concrete t (bare q)
+        keyTest p = do
+          q <- field names list p
+          case bare q of
+            PatternElement (_ :| []) (KeyOne k) args
+              | not ignoreKey
+              , Map.lookup (nameText k) keys == Just key ->
+                  Just (null args)
+            _ -> Nothing
+        positive p =
+          maybe True ((== variant) . Just) (phaseTest p)
+            && (isNothing (keyTest p) || present)
+        -- A negated product with more than one constraint may fail on
+        -- either factor. Only invert a single bare key or enum test.
+        negative p
+          | list == root = exact p
+          | PatternPath (h :| []) [_] <- p, nameText h == root = exact p
+          | patternKey p /= root = exact p
+          | otherwise = False
+        exact p =
+          maybe False ((== variant) . Just) (phaseTest p)
+            || (keyTest p == Just True && present)
+
+    solve list keyType key phase = close initialStates
+      where
+        initPhases = case phase >>= (\t -> field Map.empty t initial >>= concrete t) of
+          Just v -> [Just v]
+          Nothing -> variantsOf phase
+        initKeys = case field Map.empty list initial of
+          Just (PatternPath _ [PatternEmptyList _]) -> [False]
+          _ -> [False, True]
+        initialStates = Set.fromList [(v, k) | v <- initPhases, k <- initKeys]
+        close states =
+          let
+            more = foldMap (successors states) transitions
+            next = states <> more
+          in
+            if next == states then states else close next
+        successors states f@(Flat n _ from target _ _) =
+          Set.fromList
+            [ (v', k')
+            | state@(v, k) <- Set.toList states
+            , matches list keyType key phase False f state
+            , (v', k') <-
+                if severalHeads n
+                  then [(a, b) | a <- variantsOf phase, b <- [False, True]]
+                  else
+                    if argKey env names from `elem` map Just (root : list : maybeToList phase)
+                      then
+                        [ (a, b)
+                        | a <- phaseChoices names phase target v
+                        , b <- keyChoices names list (keyBindings keyType f) key target k
+                        ]
+                      else [state]
+            ]
+          where
+            names = transitionNameMap env f
+
 -- | The warnings found from what the app can reach (see 'reachable'):
 --
 -- * a variant the app never reaches: neither @__init@ nor a transition
@@ -3282,7 +3484,13 @@ warnReachability env inits transitions = case inits of
   [initial]
     | isType env (patternKey initial) ->
         let
-          (found, live) = reachable env initial transitions
+          indexed = zip [0 ..] transitions
+          blocked = keyBlockedTransitions env initial transitions
+          (found, live) =
+            reachable
+              env
+              initial
+              [f | (index, f) <- indexed, Map.notMember index blocked]
           (inRoot, _) = anyType env (patternKey initial)
           unreached =
             [ warningAt n $
@@ -3297,8 +3505,12 @@ warnReachability env inits transitions = case inits of
           dead =
             [ warningAt at $
                 nameText n <> ": this transition can never happen: " <> reason
-            | Flat n _ from _ _ at <- transitions
-            , Just reason <- [whyDead live (sourceVariants env from `Set.difference` found) from]
+            | (index, Flat n _ from _ _ at) <- indexed
+            , Just reason <-
+                [ case Map.lookup index blocked of
+                    Just k -> Just ("its key test on " <> k <> " cannot hold in any reachable state")
+                    Nothing -> whyDead live (sourceVariants env from `Set.difference` found) from
+                ]
             ]
         in
           unreached <> dead

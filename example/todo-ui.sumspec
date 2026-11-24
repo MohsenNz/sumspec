@@ -55,9 +55,13 @@ EditText = core.Title
 
 startTyping core.Title#t :: NewTodo.Blank -> NewTodo.Typing(t)
 
--- The core adds the todo; the screen empties its text box.
-submitTodo
-  :: App => NewTodo.Typing(#t) -> NewTodo.Blank  >> core.addTodo(t)
+-- The submit event supplies a fresh ID. The core adds the todo and the
+-- screen empties its text box.
+submitTodo core.TodoId#id
+  :: App
+  => NewTodo.Typing(#t)
+  // t != "" and not core.Core(core.Todos[id])
+  -> NewTodo.Blank  >> core.addTodo(id * t)
 
 toggleClicked core.TodoId#id :: App -> App  >> core.toggleTodo(id)
 

@@ -93,5 +93,7 @@ operations in `addMission`, `copyMission`, `deleteMission`, and
 
 See the language rules for [empty list values](spec-v1.md#empty-list-values)
 and [inserting and deleting elements](spec-v1.md#inserting-and-deleting-elements),
-and the [implementation plan](list-updates.md). Capped log append and
-cross-transition key reasoning remain open.
+and the [implementation plan](list-updates.md). The language also supports
+[bulk deletion](spec-v1.md#bulk-deletion) and
+[reachability for concrete enum keys](spec-v1.md#key-tests-and-reachability).
+Parvaz's log capacity is an implementation choice.

@@ -1,0 +1,17 @@
+__atomics { Item }
+__events { add clearMaybe absentAfterAdd }
+
+__init :: App(Items([]) * Phase.Start)
+
+App = Items * Phase
+Items = [Item by Key]
+Key = First | Second
+Phase = Start | Added
+
+add Key.First#k
+  :: App => Phase.Start // not Items[k] -> Phase.Added * +Items[k]
+
+clearMaybe :: Items -> Items'
+
+absentAfterAdd Key.First#k
+  :: App => Phase.Added // not Items[k] -> Phase.Added

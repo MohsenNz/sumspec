@@ -841,5 +841,6 @@ telemetryBackEvent AircraftStatus#s
 ------------------------------------------------------------------------------------
 -- Transitions: the log
 
--- The app appends an entry, dropping the oldest when the log is full.
+-- Append the entry and evict the oldest entries as needed to stay
+-- within the application's log capacity.
 logged LogEntry :: Logs -> Logs'

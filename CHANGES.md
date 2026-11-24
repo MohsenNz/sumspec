@@ -10,6 +10,10 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- Bulk deletion `-L[each](P)` removes matching elements.
+- Reachability can follow concrete enum keys through keyed list updates
+  and warn about a later source or guard with an impossible key test.
+
 - Keyed lists support `+L[k](...)` for insertion and `-L[k]` for
   deletion in targets. The checker requires the source or guard to
   establish that the key is absent or present, respectively.
@@ -275,6 +279,8 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- The checker gives filter-specific errors for values and list updates
+  inside bulk deletion filters.
 - The language server completes `__const`, and its hover shows a
   constant as `__const Name = Type(value)`.
 - Named paths: `DefPath`/`PathDef`, `pathDefs`, the model's `modelPaths`;

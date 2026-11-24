@@ -1,0 +1,6 @@
+test/check/warning-key-reachability-root-list.sumspec:10:29:
+   |
+10 | neverPresent Key.First#k :: Items[k] -> Items
+   |                             ^
+warning: neverPresent: this transition can never happen: its key test on Items[Key.First] cannot hold in any reachable state
+

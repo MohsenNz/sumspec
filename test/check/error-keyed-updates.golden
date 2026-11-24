@@ -90,9 +90,9 @@ Tasks at its inserted key is a new state here (the source doesn't fix it), so Me
 
 test/check/error-keyed-updates.sumspec:34:18:
    |
-34 | bulk :: Tasks -> -Tasks[each]
+34 | bulk :: Tasks -> -Tasks[each #k]
    |                  ^
-a keyed list update requires a single key, such as L[k]
+bulk deletion uses [each] without a binding or a key list
 
 test/check/error-keyed-updates.sumspec:35:20:
    |
