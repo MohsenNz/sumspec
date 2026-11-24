@@ -261,9 +261,18 @@ pathDef = do
 typePath :: Parser (NonEmpty TypeStep)
 typePath = (:|) <$> typeStep <*> many (slash *> typeStep)
 
--- type_step = type_name , [ "[" , type_name , "]" ] ;
+-- type_step = type_name , [ "[" , projection_key , "]" ] ;
 typeStep :: Parser TypeStep
-typeStep = TypeStep <$> typeName <*> optional (brackets typeName)
+typeStep = TypeStep <$> typeName <*> optional (brackets projectionKey)
+
+-- projection_key = path , { "/" , path } ;
+projectionKey :: Parser ProjectionKey
+projectionKey = do
+  first <- path
+  rest <- many (slash *> path)
+  pure $ case (first, rest) of
+    (n :| [], []) -> SiblingKey n
+    _ -> BaseStateKey (first :| rest)
 
 -- const_def = "__const" , UPPER , "=" , type_name ,
 --             ( "(" , literal , ")" | "." , UPPER ) ;

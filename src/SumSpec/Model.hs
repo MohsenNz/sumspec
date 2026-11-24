@@ -311,6 +311,10 @@ qualifySpec q raw =
       DefPath _ -> True
       _ -> False
     qn (Name pos t) = Name pos (q <> "." <> t)
+    qualifyStep (TypeStep t k) = TypeStep (qn t) (qualifyKey <$> k)
+    qualifyKey = \case
+      SiblingKey n -> SiblingKey (qn n)
+      BaseStateKey segments -> BaseStateKey (fmap (\(n :| vs) -> qn n :| vs) segments)
     definition = \case
       DefType (TypeDef n dflt notes body from) ->
         DefType
@@ -319,7 +323,7 @@ qualifySpec q raw =
               (defaultValue <$> dflt)
               notes
               (typeExpr body)
-              (fmap (\(TypeStep t k) -> TypeStep (qn t) (qn <$> k)) <$> from)
+              (fmap qualifyStep <$> from)
           )
       DefConst (ConstDef n ty v) -> DefConst (ConstDef (qn n) (qn ty) v)
       DefInit k p -> DefInit k (pat p)

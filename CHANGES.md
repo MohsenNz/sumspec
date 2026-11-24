@@ -10,6 +10,9 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- A keyed projection can read its key from base state, as in
+  `core.Missions[core.Run.Active / core.At]`. It is absent when the key
+  path cannot be read or the list has no matching entry.
 - Bulk deletion `-L[each](P)` removes matching elements.
 - Reachability can follow concrete enum keys through keyed list updates
   and warn about a later source or guard with an impossible key test.
@@ -279,6 +282,8 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- The language server resolves and highlights types and variants in
+  base-state projection key paths.
 - The checker gives filter-specific errors for values and list updates
   inside bulk deletion filters.
 - The language server completes `__const`, and its hover shows a

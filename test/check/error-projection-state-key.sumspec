@@ -1,0 +1,41 @@
+__imports {
+  core "base-projection-state-key.sumspec"
+  other "base-todo.sumspec"
+}
+__atomics { }
+__events { write byNegation byPartialNegation bySelectedVariant }
+
+__init :: App(Mode.On)
+
+App = Mode * Panel * PickedRow * core.Root * other.Core
+Mode = On | Off
+
+Panel __from core.Root / core.Run = Idle | Active PickedRow
+PickedRow __from core.Root / core.Rows[core.Run.Active / core.Id] = Ready | Done
+BadRoot __from core.Root / core.Rows[core.RunData / core.Id] = Ready | Done
+BadFactor __from core.Root / core.Rows[core.Run.Active / core.Rows / core.Id] = Ready | Done
+BadVariant __from core.Root / core.Rows[core.Run.Missing / core.Id] = Ready | Done
+NoPayload __from core.Root / core.Rows[core.Run.Idle / core.Id] = Ready | Done
+CrossBase __from core.Root / core.Rows[other.Core / core.Id] = Ready | Done
+WrongKey __from core.Root / core.Rows[core.Run.Active / core.Label] = Ready | Done
+WrongList __from core.Root / core.Run[core.Run.Active / core.Id] = Ready | Done
+NoNamedKey __from core.Root / core.Rows[core.Run.Active] = Ready | Done
+WrongBody __from core.Root / core.Rows[core.Run.Active / core.Id] = core.Label
+ForeignPanel __from other.Core = PickedRow * other.Link
+
+write :: PickedRow.Ready -> PickedRow.Done
+
+-- An absent projection makes this negation true regardless of the run.
+byNegation core.Id#id
+  :: App(Mode.On) // not App(PickedRow)
+  -> App(Mode.Off) >> core.finish(id)
+
+-- This negation can match while the run is active and its row is absent.
+byPartialNegation core.Id#id
+  :: App(Mode.On) // not App(Panel.Active(PickedRow))
+  -> App(Mode.Off) >> core.start(id)
+
+-- The selected row's variant says nothing about the row at the input key.
+bySelectedVariant core.Id#id
+  :: App(Mode.On * PickedRow.Ready)
+  -> App(Mode.Off) >> core.finish(id)

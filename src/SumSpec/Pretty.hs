@@ -126,7 +126,13 @@ renderDefinition = \case
 renderTypePath :: NonEmpty TypeStep -> Text
 renderTypePath = T.intercalate " / " . map step . NE.toList
   where
-    step (TypeStep n key) = nameText n <> maybe "" (\k -> "[" <> nameText k <> "]") key
+    step (TypeStep n key) = nameText n <> maybe "" (\k -> "[" <> renderKeyPath k <> "]") key
+    renderKeyPath = \case
+      SiblingKey n -> nameText n
+      BaseStateKey segments ->
+        T.intercalate
+          " / "
+          [T.intercalate "." (map nameText (NE.toList p)) | p <- NE.toList segments]
 
 -- | The brackets of an element path: @[x]@, @[each]@, @[each #x]@,
 -- @[each in xs]@ or @[each #x in xs]@.

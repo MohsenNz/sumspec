@@ -1159,9 +1159,12 @@ stopClicked :: App(Mode.On) // App(core.Core(core.Link.Up)) -> App(Mode.Off)  >>
   `:: Link.Down -> Link.Up`, a dispatch of `core.flip` needs no `Link`.
 - A pattern on a base's type says the same wherever it is written: the
   event's `Core => Link.Up` is implied by `core.Link.Up` anywhere in the
-  layer's source. A projection's variants are those of the base part it
-  reads, so `Status.Up` implies `core.Link.Up` with
-  `Status __from core.Core / core.Link`.
+  layer's source. `Status.Up` implies `core.Link.Up` with
+  `Status __from core.Core / core.Link`. A projection that looks up a
+  base-state key describes one selected element. Its variants do not
+  establish a variant of another element for dispatch. Negating a test
+  that requires such a projection gives no base-variant facts, because
+  the projection could be absent.
 - The event's guards and input are taken to hold: a value can't be
   read from the variants. A guard on a value in the layer (`// n > 3`)
   implies no variant.
@@ -1211,7 +1214,7 @@ HomeIndicators      __from core.AircraftStatus
 
 A projection is part of the layer's state like any other type, and it carries its own annotations, so presentation lives in the layer, not on the base's types. Its value is always the base part's, seen through its structure: no transition writes it.
 
-**The path** is a chain of steps joined by `/`, such as `core.Core / core.AircraftLink`. Each step names a base type and may supply a key type in brackets for a keyed list. Where it starts:
+**The path** is a chain of steps joined by `/`, such as `core.Core / core.AircraftLink`. Each step names a base type and may supply a key in brackets for a keyed list. Where it starts:
 
 - A projection outside any other reads from the base's root: its path starts with it (`core.Core`).
 - A projection inside another reads from where its parent reads. Its path starts with the type of the parent's source part there, or with one of that type's factors. Inside `HomeAircraft.Connected`, the source is the connected `core.Aircraft`, so `HomeIndicators` reads `core.AircraftStatus`, one of its factors. For a list's element, the path starts with the element's type: `DeviceRow __from core.Device` inside `DeviceRows __from core.Core / core.Devices = [DeviceRow by core.DeviceId]`.
@@ -1226,6 +1229,21 @@ SelectedMission __from core.Core / core.Missions[core.At]
 ```
 
 Here `core.At` in `MissionPanel.Selected` supplies the key, and `SelectedMission` reads the name and plot of the corresponding `core.Mission`. A nested projection in `SelectedMission` can read from that same mission.
+
+**Keys from base state.** A bracketed path with a variant selection or `/` reads the key from the same base as the list. It starts at that base's root, which can be written or omitted. Each `/` selects a named product factor and each `.` selects a variant and reads its payload. If the payload is a named product, its factors can be selected directly. The path ends at a named type, which must be the list's declared key type.
+
+```sumspec
+RunPanel __from core.Core / core.Run
+  = Idle
+  | Active (core.MissionFlight * RunningMission)
+
+RunningMission __from core.Core / core.Missions[core.Run.Active / core.At]
+  = core.GroundMeasurements
+```
+
+A projection that uses a base key can be nested inside another projection and start explicitly from the same base's root, as `RunningMission` does. Each key in a path is supplied independently. A path that also takes a sibling key still follows the sibling placement rules above.
+
+If `Run.Active` holds key `a` and `Missions` contains `a`, `RunningMission` supplies that mission's measurements. If the run is idle, `RunPanel.Idle` has no mission to show. If the run is active but `Missions` has no entry at `a`, `RunningMission` is absent and `RunPanel.Active` still supplies `MissionFlight`. More generally, an unavailable key path or missing entry makes the projection absent. An absent projection supplies no value to render, and a positive source or guard pattern requiring that projection fails to match.
 
 **The body fits the source**, through newtypes:
 
@@ -1243,7 +1261,9 @@ The checker reports:
 - a path that names a type that isn't a base's;
 - a path that starts elsewhere than it should, or a step that isn't a factor of the type before it;
 - a keyed step on a type that isn't a keyed list of a named type, or a key type that differs from the list's;
-- a keyed projection used outside a layer-state product with the required sibling key factors;
+- a base-state key path outside the list's base, through an unknown factor or variant, through a variant without a payload, or without a named key type at its end;
+- a nested projection that starts at a different base's root;
+- a projection using a sibling key outside a layer-state product with the required sibling key factors;
 - a factor, a variant, a key or an element that doesn't fit the source, or a missing variant;
 - a target or an `__init` that names a projection;
 - `__from` in a spec without `__imports`, or written after the annotations (where it would read as their arguments).

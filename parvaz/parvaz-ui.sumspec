@@ -516,7 +516,10 @@ RunPanel            __from core.Core / core.Run
                     @size (1/4*screen)
                     @overflow scroll
   = Idle
-  | Active core.MissionFlight
+  | Active (core.MissionFlight * RunningMission)
+
+RunningMission __from core.Core / core.Missions[core.Run.Active / core.At]
+  = core.GroundMeasurements
 
 AircraftView
   = AircraftPanel   @region panel

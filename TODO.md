@@ -102,7 +102,7 @@ update before any code:
       `parvaz.sumspec` as a base spec (see `parvaz/NOTES.md`).
 - [x] Parvaz UI: `parvaz/parvaz-ui.sumspec`, a layer over the core (see
       `parvaz/NOTES.md`).
-- [ ] Keyed projections using a key read from base state, such as the
+- [x] Keyed projections using a key read from base state, such as the
       mission the run flies (see `spec/proposals2.md`).
 - [x] `__from`: projections, a layer's types that read a part of a base's
       state and are never written (see "Projections" in

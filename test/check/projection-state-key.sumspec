@@ -1,0 +1,19 @@
+__imports { core "base-projection-state-key.sumspec" }
+__atomics { }
+__events { inspect }
+
+__init :: App
+
+App = Panel * RootedRow * core.Root
+
+Panel __from core.Root / core.Run
+  = Idle
+  | Active (core.Label * RunningRow)
+
+RunningRow __from core.Root / core.Rows[core.Run.Active / core.Id]
+  = Ready | Done
+
+RootedRow __from core.Root / core.Rows[core.Root / core.Run.Active / core.Id]
+  = Ready | Done
+
+inspect :: App(Panel.Active(RunningRow.Ready)) -> App

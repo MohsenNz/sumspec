@@ -1,0 +1,84 @@
+test/check/error-projection-state-key.sumspec:15:38:
+   |
+15 | BadRoot __from core.Root / core.Rows[core.RunData / core.Id] = Ready | Done
+   |                                      ^
+core.RunData is not a factor of core.Root
+
+test/check/error-projection-state-key.sumspec:16:58:
+   |
+16 | BadFactor __from core.Root / core.Rows[core.Run.Active / core.Rows / core.Id] = Ready | Done
+   |                                                          ^
+core.Rows is not a factor of core.RunData
+
+test/check/error-projection-state-key.sumspec:17:50:
+   |
+17 | BadVariant __from core.Root / core.Rows[core.Run.Missing / core.Id] = Ready | Done
+   |                                                  ^
+Missing is not a variant of core.Run
+
+test/check/error-projection-state-key.sumspec:18:49:
+   |
+18 | NoPayload __from core.Root / core.Rows[core.Run.Idle / core.Id] = Ready | Done
+   |                                                 ^
+core.Run.Idle has no payload to read a key from
+
+test/check/error-projection-state-key.sumspec:19:40:
+   |
+19 | CrossBase __from core.Root / core.Rows[other.Core / core.Id] = Ready | Done
+   |                                        ^
+other.Core is outside the base of core.Rows
+
+test/check/error-projection-state-key.sumspec:20:57:
+   |
+20 | WrongKey __from core.Root / core.Rows[core.Run.Active / core.Label] = Ready | Done
+   |                                                         ^
+core.Rows is keyed by core.Id, not by core.Label
+
+test/check/error-projection-state-key.sumspec:21:57:
+   |
+21 | WrongList __from core.Root / core.Run[core.Run.Active / core.Id] = Ready | Done
+   |                                                         ^
+core.Run is not a keyed list of a named type, so it takes no key
+
+test/check/error-projection-state-key.sumspec:22:50:
+   |
+22 | NoNamedKey __from core.Root / core.Rows[core.Run.Active] = Ready | Done
+   |                                                  ^
+a base-state key path must end at a named key type
+
+test/check/error-projection-state-key.sumspec:23:69:
+   |
+23 | WrongBody __from core.Root / core.Rows[core.Run.Active / core.Id] = core.Label
+   |                                                                     ^
+core.Label is not core.Row; a projection shows its source's parts, or projections of them
+
+test/check/error-projection-state-key.sumspec:24:34:
+   |
+24 | ForeignPanel __from other.Core = PickedRow * other.Link
+   |                                  ^
+PickedRow reads from a different base than other.Core
+
+test/check/error-projection-state-key.sumspec:26:29:
+   |
+26 | write :: PickedRow.Ready -> PickedRow.Done
+   |                             ^
+projection PickedRow is read from the base's state, so a target doesn't set it; leave it out
+
+test/check/error-projection-state-key.sumspec:31:23:
+   |
+31 |   -> App(Mode.Off) >> core.finish(id)
+   |                       ^
+core.finish may not happen in every state this source matches: it needs core.Row.Ready; add it to the source or to a guard
+
+test/check/error-projection-state-key.sumspec:36:23:
+   |
+36 |   -> App(Mode.Off) >> core.start(id)
+   |                       ^
+core.start may not happen in every state this source matches: it needs core.Run.Idle; add it to the source or to a guard
+
+test/check/error-projection-state-key.sumspec:41:23:
+   |
+41 |   -> App(Mode.Off) >> core.finish(id)
+   |                       ^
+core.finish may not happen in every state this source matches: it needs core.Row.Ready; add it to the source or to a guard
+

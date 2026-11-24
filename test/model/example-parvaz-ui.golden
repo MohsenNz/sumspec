@@ -48,6 +48,7 @@ types
   Redo : sum of Ready, Empty, default Empty
   RunPanel : sum of Idle, Active, from core.Core / core.Run
   RunView : product of RunPanel, AircraftPanel, AircraftCanvas, BatteryFigure
+  RunningMission : newtype of core.GroundMeasurements, from core.Core / core.Missions[core.Run.Active / core.At]
   SelectedMission : product of core.MissionName, core.MissionState, core.GroundMeasurements, core.Plot, from core.Core / core.Missions[core.At]
   Shape : sum of Boundary, Marking
   ShapeSelection : sum of Empty, Selected, default Empty

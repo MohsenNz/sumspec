@@ -414,6 +414,37 @@ layerTests =
             (decode t)
             @?= [(21, 43, 4, "namespace", []), (21, 48, 6, "type", [])]
         InR _ -> assertBool "no tokens" False
+  , testCase "a base-state projection key resolves its types and variant" $ do
+      defs <- withServer $ do
+        doc <- openDoc "test/check/projection-state-key.sumspec" "sumspec"
+        _ <- waitForDiagnostics
+        mapM (getDefinitions doc . Position 12) [45, 49, 63]
+      mapM_
+        ( \(def, expected) -> case def of
+            InL (Definition (InL (Location uri r))) -> do
+              assertBool
+                "in base-projection-state-key.sumspec"
+                ("base-projection-state-key.sumspec" `T.isSuffixOf` getUri uri)
+              r @?= expected
+            _ -> assertBool "one location" False
+        )
+        (zip defs [range 6 0 3, range 6 13 19, range 0 12 14])
+  , testCase "a base-state projection key highlights its types and variant" $ do
+      tokens <- withServer $ do
+        doc <- openDoc "test/check/projection-state-key.sumspec" "sumspec"
+        _ <- waitForDiagnostics
+        getSemanticTokens doc
+      case tokens of
+        InL t ->
+          filter (\(line, column, _, _, _) -> line == 12 && column >= 40) (decode t)
+            @?= [ (12, 40, 4, "namespace", [])
+                , (12, 45, 3, "type", [])
+                , (12, 49, 6, "enumMember", [])
+                , (12, 56, 1, "operator", [])
+                , (12, 58, 4, "namespace", [])
+                , (12, 63, 2, "type", [])
+                ]
+        InR _ -> assertBool "no tokens" False
   , testCase "the definition of a base's pattern, in the base's file" $ do
       defs <- withServer $ do
         doc <- openDoc "test/check/pattern-base.sumspec" "sumspec"

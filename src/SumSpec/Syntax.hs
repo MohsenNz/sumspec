@@ -12,6 +12,7 @@ module SumSpec.Syntax
   , Definition (..)
   , TypeDef (..)
   , TypeStep (..)
+  , ProjectionKey (..)
   , Default (..)
   , DefaultValue (..)
   , ConstDef (..)
@@ -120,13 +121,20 @@ data TypeDef = TypeDef
   }
   deriving stock (Eq, Show)
 
--- | A step of a projection's path: a type, and for a keyed list the type
--- of the key that picks one element (@core.Missions[core.At]@). The key's
--- value is the factor of that type beside the projection.
+-- | A step of a projection's path: a type, optionally selecting a keyed
+-- list element.
 data TypeStep = TypeStep
   { typeStepName :: Name
-  , typeStepKey :: Maybe Name
+  , typeStepKey :: Maybe ProjectionKey
   }
+  deriving stock (Eq, Show)
+
+-- | A key supplied by a sibling factor of the given type or by a path
+-- from the base's root. Each segment of the latter is a type followed by
+-- zero or more variants.
+data ProjectionKey
+  = SiblingKey Name
+  | BaseStateKey (NonEmpty (NonEmpty Name))
   deriving stock (Eq, Show)
 
 -- | @__default v@: a type's default. The name is the @__default@ keyword,

@@ -1,0 +1,14 @@
+__atomics { Id Label }
+__events { start put finish }
+
+__init :: Root(Run.Idle * Rows([]))
+
+Root = Run * Rows
+Run = Idle | Active RunData
+RunData = Id * Label
+Rows = [Row by Id]
+Row = Ready | Done
+
+start Id#id :: Run.Idle -> Run.Active(id)
+put Id#id :: Rows // not Rows[id] -> +Rows[id](Row.Ready)
+finish Id#id :: Rows[id] => Row.Ready -> Row.Done

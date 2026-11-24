@@ -18,3 +18,6 @@ Status __from core.Core / core.Link @view status = Up | Down
 Rows __from core.Core / core.Todos = [Row by core.TodoId]
 Row __from core.Todo @view row = core.Title * core.Completion
 Summary __from core.Core = core.Link
+Selected __from core.Core / core.Todos[core.TodoId] = core.Title
+Current __from core.Core / core.Todos[core.Run.Active / core.TodoId] = core.Title
+Rooted __from core.Core / core.Todos[core.Core / core.Run.Active / core.TodoId] = core.Title

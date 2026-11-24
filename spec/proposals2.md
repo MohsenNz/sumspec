@@ -4,18 +4,12 @@ Gaps found while auditing the Parvaz specs against `sumspec-spec-v1.md` (2026-11
 names the problem it solves, a sketch of the syntax, and what the checker would gain.
 Ordered by value to the Parvaz specs.
 
-## 1. Keyed projections using a key from base state
+## 1. Keyed projections using a key from base state (Done)
 
-Keyed projections in v1 read a key from a sibling factor in the layer
-(see "Projections" in `spec-v1.md`). The run's mission needs a key from
-the base's state.
-
-**Sketch.** Allow a path into a variant to supply the key, for example
-`core.Missions[core.Run.Active / core.At]`. Define when the projection
-is available if the run is idle or the key has no matching element.
-
-**Checker gains.** It checks the path to the key, its type against the
-list's declared key type, and the projection body against the element.
+Implemented in v1. Parvaz's run panel reads mission measurements through
+`core.Missions[core.Run.Active / core.At]`. The projection is absent when
+the key path cannot be read or the list has no matching entry. See
+[Keys from base state](spec-v1.md#projections-__from).
 
 ## 2. Computed values
 
@@ -33,7 +27,7 @@ RouteSummary __computed from core.Plot
 **Checker gains.** It treats them like projections: no target writes them, a new state
 leaves them out, their variants count as reached. Their value stays opaque.
 
-## 3. A sum narrowed to some variants, as a type
+## 3. A sum narrowed to some variants, as a type (No)
 
 **Problem.** The old spec wrote `StopReason(Commanded | BatteryLow)` as a payload; the
 rewrite needed a separate `ReturnReason` sum, a second type for the same values.
@@ -48,7 +42,7 @@ A value is a `StopReason`: it compares with one and maps to one target type.
 
 **Checker gains.** A target writing another variant there is an error.
 
-## 4. Annotation arguments the checker reads
+## 4. Annotation arguments the checker reads (No)
 
 **Problem.** Annotation arguments are free text, so `@when` paths broke silently (missing
 `core.`, unclear where they are read from).
@@ -65,7 +59,7 @@ __annotations {
 **Checker gains.** It resolves `<pattern>` arguments like guards and reports typos and
 unknown variants.
 
-## 5. Blocked-with-a-reason guards
+## 5. Blocked-with-a-reason guards (No)
 
 **Problem.** The old `@unless` meant "shown, disabled, with a reason"; a guard removes the
 transition instead. Kotlin's Offered / Blocked(reason) / Absent split has no source in the
@@ -83,7 +77,7 @@ leaveManualAircraft
 **Checker gains.** Reasons are listed and checked; overlap and dispatch rules read it as a
 guard.
 
-## 6. List literals and element insert/delete
+## 6. List literals and element insert/delete (Done)
 
 Implemented in v1. `L([])` sets a named list to empty, as `goToLogs`
 does for `LogTagFilter`. `+L[k](...)` inserts an element at an absent
