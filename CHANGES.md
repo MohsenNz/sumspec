@@ -282,6 +282,8 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- The language server provides folding ranges for multiline header blocks,
+  definitions and consecutive line comments.
 - The language server resolves and highlights types and variants in
   base-state projection key paths.
 - The checker gives filter-specific errors for values and list updates

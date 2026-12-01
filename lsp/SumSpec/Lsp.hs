@@ -4,7 +4,7 @@
 --
 -- It publishes diagnostics each time a document is opened, changed or
 -- saved, and answers the outline, go to definition, references, rename, hover,
--- completion and semantic highlighting. Each request parses the document as it is in
+-- completion, folding and semantic highlighting. Each request reads the document as it is in
 -- the editor; a document with parse errors still gives the definitions
 -- that parsed. See docs/lsp.md.
 module SumSpec.Lsp
@@ -41,6 +41,7 @@ import SumSpec
   , parseSpecPartial
   )
 import SumSpec.Lsp.Completion (completions)
+import SumSpec.Lsp.Folding (foldingRanges)
 import SumSpec.Lsp.Hover (hover)
 import SumSpec.Lsp.Index (Occurrence (..), occurrenceAt, occurrencesWith, symbols)
 import SumSpec.Lsp.Position (nameRange, tokenRange)
@@ -122,6 +123,12 @@ handlers =
         respond . Right $ case result of
           Just d -> InR (InL (symbols (docSource d) (docSpec d)))
           Nothing -> InR (InR Null)
+    , requestHandler SMethod_TextDocumentFoldingRange $ \req respond -> do
+        let TRequestMessage _ _ _ (FoldingRangeParams _ _ (TextDocumentIdentifier uri)) = req
+        file <- getVirtualFile (toNormalizedUri uri)
+        respond . Right $ case file of
+          Just openFile -> InL (foldingRanges (uriPath uri) (virtualFileText openFile))
+          Nothing -> InR Null
     , requestHandler SMethod_TextDocumentDefinition $ \req respond -> do
         let TRequestMessage _ _ _ (DefinitionParams (TextDocumentIdentifier uri) pos _ _) = req
         result <- document uri

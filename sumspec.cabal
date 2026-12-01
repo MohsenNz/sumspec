@@ -59,6 +59,7 @@ library sumspec-lsp
   exposed-modules: SumSpec.Lsp
   other-modules:
     SumSpec.Lsp.Completion
+    SumSpec.Lsp.Folding
     SumSpec.Lsp.Hover
     SumSpec.Lsp.Index
     SumSpec.Lsp.Position

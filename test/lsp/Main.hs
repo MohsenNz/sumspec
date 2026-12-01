@@ -59,6 +59,7 @@ main =
           map (._severity) diags @?= [Just DiagnosticSeverity_Error]
       , testGroup "recovery" recoveryTests
       , testGroup "outline" outlineTests
+      , testGroup "folding" foldingTests
       , testGroup "definition" definitionTests
       , testCase "references to a type" $ do
           (withDecl, withoutDecl) <- withNav $ \doc ->
@@ -114,6 +115,67 @@ main =
       ]
   where
     summary d = (maybe DiagnosticSeverity_Hint id d._severity, d._range)
+
+foldingTests :: [TestTree]
+foldingTests =
+  [ testCase "multiline blocks and comments use their own line ranges" $ do
+      (before, after) <- withServer $ do
+        doc <- createDoc "folds.sumspec" "sumspec" source
+        before <- getFolds doc
+        changeDoc
+          doc
+          [ TextDocumentContentChangeEvent
+              (InR (TextDocumentContentChangeWholeDocument "__atomics {}\n__events {}\n"))
+          ]
+        after <- getFolds doc
+        pure (before, after)
+      before
+        @?= Just
+          [ (0, 1, Just FoldingRangeKind_Comment)
+          , (2, 4, Just FoldingRangeKind_Imports)
+          , (5, 7, Nothing)
+          , (9, 11, Nothing)
+          , (13, 14, Just FoldingRangeKind_Comment)
+          , (17, 19, Nothing)
+          ]
+      after @?= Just []
+  , testCase "comments still fold with an incomplete header" $ do
+      ranges <- withServer $ do
+        doc <- createDoc "folds.sumspec" "sumspec" "-- Notes\n-- More notes\n__atomics {\n"
+        getFolds doc
+      ranges @?= Just [(0, 1, Just FoldingRangeKind_Comment)]
+  ]
+  where
+    getFolds doc = do
+      reply <-
+        request SMethod_TextDocumentFoldingRange (FoldingRangeParams Nothing Nothing doc)
+      pure $ case reply._result of
+        Right (InL ranges) -> Just (map summarize ranges)
+        _ -> Nothing
+    summarize r = (r._startLine, r._endLine, r._kind)
+    source =
+      T.unlines
+        [ "-- An example"
+        , "-- with folds"
+        , "__imports {"
+        , "  core \"missing.sumspec\""
+        , "}"
+        , "__atomics {"
+        , "  Text = __text"
+        , "}"
+        , "__events { go }"
+        , "Mode"
+        , "= A"
+        , "| B -- last variant"
+        , ""
+        , "-- Notes for the next definition"
+        , "-- which is being edited"
+        , "Broken = | X"
+        , ""
+        , "go"
+        , "  :: Mode.A"
+        , "  -> Mode.B"
+        ]
 
 -- | Two broken definitions among good ones: one error each, and the
 -- requests still see the definitions that parse.

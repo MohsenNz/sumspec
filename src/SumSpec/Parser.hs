@@ -6,6 +6,8 @@
 module SumSpec.Parser
   ( parseSpec
   , parseSpecPartial
+  , specBlockSpans
+  , BlockSpan (..)
   , ParseError
   , renderParseError
   , scanArguments
@@ -42,7 +44,7 @@ parseSpec file source = do
 -- error when the version header or the header blocks don't parse.
 parseSpecPartial :: FilePath -> Text -> Either ParseError (Spec, Maybe ParseError)
 parseSpecPartial file source =
-  case parse (spaceConsumer *> spec) file source of
+  case parse (spaceConsumer *> (fst <$> spec)) file source of
     Left err -> Left err
     Right (parsed, []) -> Right (parsed, Nothing)
     Right (parsed, e : es) -> Right (parsed, Just (ParseErrorBundle (e :| es) posState))
@@ -60,19 +62,46 @@ parseSpecPartial file source =
 renderParseError :: ParseError -> String
 renderParseError = errorBundlePretty
 
+-- | A header block or definition's inclusive, one-based line span.
+data BlockSpan = BlockSpan
+  { blockStartLine :: Int
+  , blockEndLine :: Int
+  , blockIsImports :: Bool
+  }
+
+-- | Spans of the header blocks and definitions that parsed, in source order.
+specBlockSpans :: FilePath -> Text -> [BlockSpan]
+specBlockSpans file = either (const []) snd . parse (spaceConsumer *> spec) file
+
+withBlock :: Parser a -> Parser (a, BlockSpan)
+withBlock parser = do
+  start <- unPos . sourceLine <$> getSourcePos
+  (source, result) <- match parser
+  -- The last token consumes trailing whitespace and comments. Leave those
+  -- lines outside the fold so they can introduce the next definition.
+  let
+    trailing line = T.null line || "--" `T.isPrefixOf` line
+    end =
+      start + length (dropWhile (trailing . T.stripStart) (reverse (T.lines source))) - 1
+  pure (result, BlockSpan start end False)
+
 -- spec = [ version_header ] , headers , { definition } ;
 --
 -- The definitions are read up to the end of the input, with the errors of
 -- those that don't parse.
-spec :: Parser (Spec, [M.ParseError Text Void])
+spec :: Parser ((Spec, [M.ParseError Text Void]), [BlockSpan])
 spec = do
   version <- optional versionHeader
-  (imports, atomics, events, annotations) <- headers
-  B.first (Spec version imports atomics events annotations) <$> definitions
+  ((imports, atomics, events, annotations), headerSpans) <- headers
+  ((defs, errors), definitionSpans) <- definitions
+  pure
+    ( (Spec version imports atomics events annotations defs, errors)
+    , headerSpans <> definitionSpans
+    )
 
 -- | Every definition up to the end of the input. A definition that doesn't
 -- parse gives its error, and the parser goes on at the next one.
-definitions :: Parser ([Definition], [M.ParseError Text Void])
+definitions :: Parser (([Definition], [M.ParseError Text Void]), [BlockSpan])
 definitions = go Nothing
   where
     go previous = do
@@ -80,11 +109,13 @@ definitions = go Nothing
       next <-
         withRecovery
           (\err -> Left <$> recover previous (stateOffset saved) err)
-          (Right <$> ((Nothing <$ eof) <|> (Just <$> definition)))
+          (Right <$> ((Nothing <$ eof) <|> (Just <$> withBlock definition)))
       case next of
-        Right Nothing -> pure ([], [])
-        Right (Just d) -> B.first (d :) <$> go (Just saved)
-        Left err -> B.second (err :) <$> go Nothing
+        Right Nothing -> pure (([], []), [])
+        Right (Just (d, block)) -> do
+          ((defs, errors), spans) <- go (Just saved)
+          pure ((d : defs, errors), block : spans)
+        Left err -> B.first (B.second (err :)) <$> go Nothing
     -- An error at the very start of a definition has lost the hints of
     -- the one before it ('withRecovery' catches it before they are
     -- added), so it would not say what could have continued that
@@ -144,34 +175,40 @@ versionHeader = do
 --
 -- The blocks come in any order, each at most once; __atomics and __events
 -- are required.
-headers :: Parser ([Import], [Atomic], [Name], Maybe [Name])
+headers :: Parser (([Import], [Atomic], [Name], Maybe [Name]), [BlockSpan])
 headers = go Nothing Nothing Nothing Nothing
   where
     go imports atomics events annotations = do
       offset <- getOffset
       next <-
-        optional . choice $
+        optional . withBlock . choice $
           [ HeaderAtomics <$> atomicsBlock
           , HeaderEvents <$> eventsBlock
           , HeaderAnnotations <$> annotationsBlock
           , HeaderImports <$> importsBlock
           ]
       case next of
-        Just (HeaderAtomics a) ->
-          once offset "__atomics" atomics *> go imports (Just a) events annotations
-        Just (HeaderEvents e) ->
-          once offset "__events" events *> go imports atomics (Just e) annotations
-        Just (HeaderAnnotations n) ->
-          once offset "__annotations" annotations *> go imports atomics events (Just n)
-        Just (HeaderImports i) ->
-          once offset "__imports" imports *> go (Just i) atomics events annotations
+        Just (header, block) -> case header of
+          HeaderAtomics a ->
+            once offset "__atomics" atomics
+              *> record block (go imports (Just a) events annotations)
+          HeaderEvents e ->
+            once offset "__events" events
+              *> record block (go imports atomics (Just e) annotations)
+          HeaderAnnotations n ->
+            once offset "__annotations" annotations
+              *> record block (go imports atomics events (Just n))
+          HeaderImports i ->
+            once offset "__imports" imports
+              *> record block {blockIsImports = True} (go (Just i) atomics events annotations)
         Nothing -> case (atomics, events) of
-          (Just a, Just e) -> pure (fromMaybe [] imports, a, e, annotations)
+          (Just a, Just e) -> pure ((fromMaybe [] imports, a, e, annotations), [])
           _ -> do
             let missing = [b | (b, False) <- [("__atomics", isJust atomics), ("__events", isJust events)]]
             failAt
               offset
               ("missing " <> intercalate " and " missing <> ": the header blocks come first")
+    record block = fmap (B.second (block :))
     once offset block seen = case seen of
       Nothing -> pure ()
       Just _ -> failAt offset (block <> " is written twice")

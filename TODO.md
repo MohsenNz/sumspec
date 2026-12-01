@@ -69,6 +69,7 @@ The plan is in `docs/lsp.md`. In order:
       Sublime and GitHub) and `vscode-languageclient`.
 - [x] A resolved model (`SumSpec.Model`), then hover and completion.
 - [x] Rename, within the document (`SumSpec.Lsp.Rename`).
+- [x] Code folding in the language server.
 - [ ] Rename across files: a base's name used by the specs that import it.
 - [ ] Formatting, once the AST keeps comments.
 - [ ] {Optional, later} A tree-sitter grammar.

@@ -270,6 +270,15 @@ the user's config is only:
 vim.lsp.enable("sumspec")
 ```
 
+Enable LSP folding in the current SumSpec window with this command.
+
+```vim
+:setlocal foldmethod=expr foldexpr=v:lua.vim.lsp.foldexpr()
+```
+
+The server supplies folds for multiline header blocks, definitions and
+consecutive standalone comments. Use `zc` to close a fold and `zo` to open it.
+
 VS Code: a minimal extension in `editors/vscode/` (`package.json`, the
 TextMate grammar, a language configuration for comments and brackets,
 and `vscode-languageclient` starting `sumspec lsp`). Its version and
