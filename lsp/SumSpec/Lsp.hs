@@ -3,10 +3,10 @@
 -- | The SumSpec language server, run as @sumspec lsp@ over stdio.
 --
 -- It publishes diagnostics each time a document is opened, changed or
--- saved, and answers the outline, go to definition, references, rename, hover,
--- completion, folding and semantic highlighting. Each request reads the document as it is in
--- the editor; a document with parse errors still gives the definitions
--- that parsed. See docs/lsp.md.
+-- saved, and answers the outline, go to definition, references, document
+-- highlights, rename, hover, completion, folding and semantic tokens.
+-- Each request reads the document as it is in the editor, including the
+-- definitions that parsed when there are parse errors. See docs/lsp.md.
 module SumSpec.Lsp
   ( runLanguageServer
   , serverDefinition
@@ -145,14 +145,24 @@ handlers =
         result <- document uri
         respond . Right $ case result of
           Just d
-            | occs <- docOccurrences d
-            , Just occ <- occurrenceAt (docSource d) pos occs
-            , Just target <- occTarget occ ->
+            | Just matches <- matchingOccurrences d pos ->
                 InL
                   [ Location uri (nameRange (docSource d) (occName o))
-                  | o <- occs
-                  , occTarget o == Just target
+                  | o <- matches
                   , includeDeclaration || not (occDefinition o)
+                  ]
+          _ -> InR Null
+    , requestHandler SMethod_TextDocumentDocumentHighlight $ \req respond -> do
+        let TRequestMessage _ _ _ (DocumentHighlightParams (TextDocumentIdentifier uri) pos _ _) = req
+        result <- document uri
+        respond . Right $ case result of
+          Just d
+            | Just matches <- matchingOccurrences d pos ->
+                InL
+                  [ DocumentHighlight
+                      (nameRange (docSource d) (occName o))
+                      (Just DocumentHighlightKind_Text)
+                  | o <- matches
                   ]
           _ -> InR Null
     , requestHandler SMethod_TextDocumentPrepareRename $ \req respond -> do
@@ -204,6 +214,13 @@ handlers =
           Just d -> InL (completions (docSource d) (sourceAt d) (docSpec d) (docModel d) pos)
           Nothing -> InR (InR Null)
     ]
+
+-- | Occurrences in the document that resolve to the same name as the cursor.
+matchingOccurrences :: Document -> Position -> Maybe [Occurrence]
+matchingOccurrences d pos = do
+  occ <- occurrenceAt (docSource d) pos (docOccurrences d)
+  target <- occTarget occ
+  pure (filter ((== Just target) . occTarget) (docOccurrences d))
 
 -- | An open document: its text as it is in the editor now, the spec parsed
 -- from it (only the definitions that parse, when some don't), its model

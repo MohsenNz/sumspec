@@ -282,6 +282,8 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- The language server highlights the definition and uses of the symbol under
+  the cursor in the current document.
 - The language server provides folding ranges for multiline header blocks,
   definitions and consecutive line comments.
 - The language server resolves and highlights types and variants in

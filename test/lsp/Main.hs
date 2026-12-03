@@ -70,6 +70,7 @@ main =
             @?= [range 4 13 16, range 6 0 3, range 8 25 28, range 10 20 23, range 10 32 35]
           map (._range) withoutDecl
             @?= [range 4 13 16, range 8 25 28, range 10 20 23, range 10 32 35]
+      , testGroup "document highlight" documentHighlightTests
       , testGroup "rename" renameTests
       , testGroup "hover" hoverTests
       , testGroup "completion" completionTests
@@ -304,6 +305,46 @@ definitionTests =
       pure $ case result of
         InL (Definition (InL location)) -> Just location._range
         _ -> Nothing
+
+documentHighlightTests :: [TestTree]
+documentHighlightTests =
+  [ testCase "a type highlights its definition and uses from either position" $ do
+      (fromUse, fromDefinition) <- withNav $ \doc ->
+        (,) <$> highlightsAt doc (Position 4 13) <*> highlightsAt doc (Position 6 0)
+      let expected =
+            matches [range 4 13 16, range 6 0 3, range 8 25 28, range 10 20 23, range 10 32 35]
+      fromUse @?= expected
+      fromDefinition @?= expected
+  , testCase "a value highlights only its own binding and use" $ do
+      highlights <- withServer $ do
+        doc <-
+          createDoc
+            "bindings.sumspec"
+            "sumspec"
+            (nav <> "pick Id#i :: Sel.One(i) -> Sel.None\n")
+        highlightsAt doc (Position 10 40)
+      highlights @?= matches [range 10 8 9, range 10 40 41]
+  , testCase "an imported type highlights uses in the current document" $ do
+      highlights <- withServer $ do
+        doc <- openDoc "example/todo-ui.sumspec" "sumspec"
+        highlightsAt doc (Position 37 6)
+      highlights @?= matches [range 37 4 13, range 62 21 30, range 72 20 29]
+  , testCase "operators and unresolved names have no highlights" $ do
+      atOperator <- withNav $ \doc -> highlightsAt doc (Position 10 18)
+      unresolved <- withServer $ do
+        doc <- createDoc "missing.sumspec" "sumspec" (nav <> "Other = Missing\n")
+        highlightsAt doc (Position 11 9)
+      atOperator @?= Right (InR Null)
+      unresolved @?= Right (InR Null)
+  ]
+  where
+    highlightsAt doc pos = do
+      reply <-
+        request
+          SMethod_TextDocumentDocumentHighlight
+          (DocumentHighlightParams doc pos Nothing Nothing)
+      pure reply._result
+    matches = Right . InL . map (\r -> DocumentHighlight r (Just DocumentHighlightKind_Text))
 
 -- | A spec to rename in: a type, a variant, an event and an annotation,
 -- each used more than once.

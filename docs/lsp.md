@@ -279,6 +279,35 @@ Enable LSP folding in the current SumSpec window with this command.
 The server supplies folds for multiline header blocks, definitions and
 consecutive standalone comments. Use `zc` to close a fold and `zo` to open it.
 
+For document highlighting in Neovim, add this to your config before
+enabling the server. When the cursor pauses over a symbol, Neovim
+highlights its definition and uses in the current buffer.
+
+```lua
+local group = vim.api.nvim_create_augroup("SumSpecDocumentHighlight", { clear = true })
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = group,
+  callback = function(event)
+    local client = vim.lsp.get_client_by_id(event.data.client_id)
+    if not client or client.name ~= "sumspec"
+        or not client:supports_method("textDocument/documentHighlight") then
+      return
+    end
+    vim.api.nvim_clear_autocmds({ group = group, buffer = event.buf })
+    vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
+      group = group,
+      buffer = event.buf,
+      callback = vim.lsp.buf.document_highlight,
+    })
+    vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
+      group = group,
+      buffer = event.buf,
+      callback = vim.lsp.buf.clear_references,
+    })
+  end,
+})
+```
+
 VS Code: a minimal extension in `editors/vscode/` (`package.json`, the
 TextMate grammar, a language configuration for comments and brackets,
 and `vscode-languageclient` starting `sumspec lsp`). Its version and
