@@ -14,6 +14,9 @@ nix develop
 The shell sources `.env` for local settings such as a proxy. It's
 git-ignored; copy `.env.example` to start one.
 
+Note: alternatively you can enable direnv with `direnv allow` to enable `nix develop`
+each time you enter the directory.
+
 ## Using the `sumspec` CLI
 
 Inside `nix develop`, build and run the CLI with cabal:
