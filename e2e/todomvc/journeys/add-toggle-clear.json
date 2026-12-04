@@ -1,0 +1,56 @@
+{
+  "name": "add, toggle, and clear todos",
+  "spec": "../../../example/todo-ui.sumspec",
+  "initial": { "newTodo": "", "itemsLeft": 0, "todos": {} },
+  "steps": [
+    { "event": "startTyping", "title": "Buy milk" },
+    {
+      "event": "submitTodo",
+      "expect": {
+        "newTodo": "",
+        "itemsLeft": 1,
+        "todos": { "Buy milk": "Active" }
+      }
+    },
+    { "event": "startTyping", "title": "Buy oats" },
+    {
+      "event": "submitTodo",
+      "expect": {
+        "newTodo": "",
+        "itemsLeft": 2,
+        "todos": { "Buy milk": "Active", "Buy oats": "Active" }
+      }
+    },
+    {
+      "event": "toggleClicked",
+      "todo": "Buy milk",
+      "expect": {
+        "itemsLeft": 1,
+        "todos": { "Buy milk": "Completed", "Buy oats": "Active" }
+      }
+    },
+    {
+      "event": "toggleClicked",
+      "todo": "Buy milk",
+      "expect": {
+        "itemsLeft": 2,
+        "todos": { "Buy milk": "Active", "Buy oats": "Active" }
+      }
+    },
+    {
+      "event": "toggleClicked",
+      "todo": "Buy milk",
+      "expect": {
+        "itemsLeft": 1,
+        "todos": { "Buy milk": "Completed", "Buy oats": "Active" }
+      }
+    },
+    {
+      "event": "clearClicked",
+      "expect": {
+        "itemsLeft": 1,
+        "todos": { "Buy oats": "Active" }
+      }
+    }
+  ]
+}

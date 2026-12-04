@@ -1,6 +1,6 @@
 # SumSpec-driven browser tests for TodoMVC
 
-This example turns a journey through the existing [TodoMVC UI spec](../../example/todo-ui.sumspec) and its imported [core spec](../../example/todo-core.sumspec) into two Playwright tests. The small browser app keeps its todos in memory, so each test starts from a fresh state.
+This example runs a [declarative TodoMVC journey](journeys/add-toggle-clear.json) through Playwright. The journey follows the events in the [UI spec](../../example/todo-ui.sumspec) and its imported [core spec](../../example/todo-core.sumspec). The browser app keeps its todos in memory, so each test starts from a fresh state.
 
 ## Run the example
 
@@ -15,45 +15,26 @@ nix develop -c npm --prefix e2e/todomvc test
 
 Playwright starts the local server on `127.0.0.1:4173` and stops it after the tests. On Linux, if Chromium reports missing system libraries, see the [Playwright browser dependencies guide](https://playwright.dev/docs/browsers#install-system-dependencies).
 
-## From transitions to assertions
+## Write a journey
 
-Read the initial state, pick a reachable sequence of events, and translate the target state after each event into something a browser user can observe. The [Playwright tests](tests/todos.spec.js) name the transitions in their steps so a failure points back to the relevant part of the spec.
+The JSON fixture records the expected state after opening the page in `initial`, then lists events in order in `steps`. Add an `expect` checkpoint after any event. For example, after typing “Buy milk” and submitting it, checking its box should complete the todo and leave zero active items.
 
-```text
-┌──────────────────────────────────────┬─────────────────────────────────────────────┐
-│ SumSpec behavior                     │ Browser action and assertion                │
-├──────────────────────────────────────┼─────────────────────────────────────────────┤
-│ UI __init sets NewTodo.Blank. Core   │ Open the page. Expect an empty input, zero  │
-│ __init sets Todos([]) and            │ rows, and zero items left.                  │
-│ ItemsLeft(0).                        │                                             │
-├──────────────────────────────────────┼─────────────────────────────────────────────┤
-│ startTyping supplies a title.        │ Enter and submit two titles. Expect each    │
-│ submitTodo clears the input and      │ new row to be unchecked, the input to       │
-│ dispatches core.addTodo, which       │ clear, and the count to reach two.          │
-│ inserts an active item and           │                                             │
-│ increments ItemsLeft.                │                                             │
-├──────────────────────────────────────┼─────────────────────────────────────────────┤
-│ toggleClicked dispatches             │ Check and uncheck a row. Expect the         │
-│ core.toggleTodo. The two branches    │ checkbox and the count to follow both       │
-│ move between Active and Completed    │ branches.                                   │
-│ and update ItemsLeft by one.         │                                             │
-├──────────────────────────────────────┼─────────────────────────────────────────────┤
-│ clearClicked dispatches              │ Clear with one completed and one active     │
-│ core.clearCompleted, which removes   │ row. Expect only the active row to remain   │
-│ only completed items and preserves   │ and the count to stay at one.               │
-│ ItemsLeft.                           │                                             │
-├──────────────────────────────────────┼─────────────────────────────────────────────┤
-│ The submitTodo guard requires t !=   │ Submit a blank field through the enabled    │
-│ "".                                  │ Add todo button. Expect zero rows and zero  │
-│                                      │ items left. Then submit a valid title       │
-│                                      │ through the same button and expect it to    │
-│                                      │ appear.                                     │
-└──────────────────────────────────────┴─────────────────────────────────────────────┘
+```json
+{
+  "event": "toggleClicked",
+  "todo": "Buy milk",
+  "expect": {
+    "itemsLeft": 0,
+    "todos": { "Buy milk": "Completed" }
+  }
+}
 ```
 
-The [app](todos.js) reads the form field on submit. At the model level, this is the sequence `startTyping(fieldValue)` then `submitTodo(freshId)`, including when the field is empty. The field can hold a draft between submits, and the app uses a new object for each accepted item. The browser assertions cover the visible effects of that sequence.
+At each checkpoint, `todos` lists every expected row by its unique title and SumSpec completion variant. `itemsLeft` sets the expected active count, and `newTodo` checks the input text when present. The browser assigns fresh todo IDs on submit, so the fixture refers to each row by title.
 
-The SumSpec checker validates the model. The browser tests use hand-written expectations derived from that model, and Playwright checks them against the running app through the form, checkboxes, and visible count.
+The [Playwright adapter](tests/todos.spec.js) maps events to browser actions and states to visible assertions. It includes the event name in each reported test step. SumSpec checks the application spec and its imports. Playwright executes the companion JSON, whose expectations are written from the spec.
+
+The separate blank-title test submits through the enabled Add todo button, checks that the list stays empty, then submits a valid title through the same button. The [app](todos.js) reads the form field on submit, which corresponds to `startTyping(fieldValue)` followed by `submitTodo(freshId)` in the model.
 
 ## Verify that a test catches a regression
 

@@ -1,57 +1,51 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-test("add, toggle, and clear todos", async ({ page }) => {
+const journey = JSON.parse(
+  readFileSync(new URL("../journeys/add-toggle-clear.json", import.meta.url), "utf8"),
+);
+
+test(journey.name, async ({ page }, testInfo) => {
+  testInfo.annotations.push({ type: "SumSpec", description: journey.spec });
   await page.goto("/");
   const title = page.getByRole("textbox", { name: "New todo" });
   const list = page.getByRole("list", { name: "Todos" });
   const rows = list.getByRole("listitem");
   const itemsLeft = page.getByRole("status");
-  const milk = list.getByRole("checkbox", { name: "Buy milk" });
-  const oats = list.getByRole("checkbox", { name: "Buy oats" });
+  const checkbox = (name) => list.getByRole("checkbox", { name, exact: true });
 
-  await test.step("__init starts with an empty list and a blank input", async () => {
-    await expect(rows).toHaveCount(0);
-    await expect(itemsLeft).toHaveText("0 items left");
-    await expect(title).toHaveValue("");
-  });
+  const actions = new Map([
+    ["startTyping", (step) => title.fill(step.title)],
+    ["submitTodo", () => title.press("Enter")],
+    ["toggleClicked", (step) => checkbox(step.todo).click()],
+    ["clearClicked", () => page.getByRole("button", { name: "Clear completed" }).click()],
+  ]);
 
-  await test.step("submitTodo clears the input and dispatches core.addTodo", async () => {
-    await title.fill("Buy milk");
-    await title.press("Enter");
-    await expect(milk).toBeVisible();
-    await expect(milk).not.toBeChecked();
-    await expect(title).toHaveValue("");
-    await expect(itemsLeft).toHaveText("1 item left");
+  async function expectState(state) {
+    if (state.newTodo !== undefined) {
+      await expect(title).toHaveValue(state.newTodo);
+    }
+    const { itemsLeft: count, todos } = state;
+    const itemLabel = count === 1 ? "item" : "items";
+    await expect(itemsLeft).toHaveText(`${count} ${itemLabel} left`);
+    await expect(rows).toHaveCount(Object.keys(todos).length);
+    for (const [name, completion] of Object.entries(todos)) {
+      expect(["Active", "Completed"]).toContain(completion);
+      const todo = checkbox(name);
+      await expect(todo).toBeVisible();
+      await expect(todo).toBeChecked({ checked: completion === "Completed" });
+    }
+  }
 
-    await title.fill("Buy oats");
-    await title.press("Enter");
-    await expect(oats).toBeVisible();
-    await expect(oats).not.toBeChecked();
-    await expect(itemsLeft).toHaveText("2 items left");
-  });
-
-  await test.step("core.toggleTodo updates completion and the count in both directions", async () => {
-    await milk.check();
-    await expect(milk).toBeChecked();
-    await expect(itemsLeft).toHaveText("1 item left");
-
-    await milk.uncheck();
-    await expect(milk).not.toBeChecked();
-    await expect(itemsLeft).toHaveText("2 items left");
-
-    await milk.check();
-    await expect(milk).toBeChecked();
-    await expect(itemsLeft).toHaveText("1 item left");
-  });
-
-  await test.step("core.clearCompleted removes only completed rows", async () => {
-    await page.getByRole("button", { name: "Clear completed" }).click();
-    await expect(milk).toHaveCount(0);
-    await expect(rows).toHaveCount(1);
-    await expect(oats).toBeVisible();
-    await expect(oats).not.toBeChecked();
-    await expect(itemsLeft).toHaveText("1 item left");
-  });
+  await test.step("__init", () => expectState(journey.initial));
+  for (const [index, step] of journey.steps.entries()) {
+    await test.step(`${index + 1}. ${step.event}`, async () => {
+      const action = actions.get(step.event);
+      if (!action) throw new Error(`Unknown TodoMVC journey event: ${step.event}`);
+      await action(step);
+      if (step.expect) await expectState(step.expect);
+    });
+  }
 });
 
 test("submitTodo rejects an empty title", async ({ page }) => {
