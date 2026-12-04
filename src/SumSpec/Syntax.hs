@@ -121,11 +121,12 @@ data TypeDef = TypeDef
   }
   deriving stock (Eq, Show)
 
--- | A step of a projection's path: a type, optionally selecting a keyed
--- list element.
+-- | A step of a projection's path: a type, an optional keyed list
+-- lookup, then any variants selected from the result.
 data TypeStep = TypeStep
   { typeStepName :: Name
   , typeStepKey :: Maybe ProjectionKey
+  , typeStepVariants :: [Name]
   }
   deriving stock (Eq, Show)
 

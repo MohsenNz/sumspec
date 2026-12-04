@@ -46,7 +46,7 @@ types
   PointSelection : sum of Empty, Selected, default Empty
   PointType : sum of BoundaryPoint, Obstacle, RoundObstacle, PowerLine, NonSprayArea, MarkPoint, default BoundaryPoint
   Redo : sum of Ready, Empty, default Empty
-  RunPanel : sum of Idle, Active, from core.Core / core.Run
+  RunPanel : product of core.MissionFlight, RunningMission, from core.Core / core.Run.Active
   RunView : product of RunPanel, AircraftPanel, AircraftCanvas, BatteryFigure
   RunningMission : newtype of core.GroundMeasurements, from core.Core / core.Missions[core.Run.Active / core.At]
   SelectedMission : product of core.MissionName, core.MissionState, core.GroundMeasurements, core.Plot, from core.Core / core.Missions[core.At]
@@ -159,7 +159,6 @@ types
   core.Unimplemented : atomic
   core.Volts : atomic __float
 variants
-  Active : RunPanel
   All : LogLevelFilter
   Boundary : Shape
   BoundaryPoint : PointType
@@ -188,7 +187,6 @@ variants
   Home : Page
   Idle : CornerPick
   Idle : EdgePick
-  Idle : RunPanel
   JustMap : PlanPage
   List : MissionPanel
   Listing : DevicesPage

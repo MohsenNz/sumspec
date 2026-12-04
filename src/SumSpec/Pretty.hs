@@ -126,7 +126,10 @@ renderDefinition = \case
 renderTypePath :: NonEmpty TypeStep -> Text
 renderTypePath = T.intercalate " / " . map step . NE.toList
   where
-    step (TypeStep n key) = nameText n <> maybe "" (\k -> "[" <> renderKeyPath k <> "]") key
+    step (TypeStep n key variants) =
+      nameText n
+        <> maybe "" (\k -> "[" <> renderKeyPath k <> "]") key
+        <> foldMap (("." <>) . nameText) variants
     renderKeyPath = \case
       SiblingKey n -> nameText n
       BaseStateKey segments ->

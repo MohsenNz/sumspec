@@ -34,6 +34,7 @@ module SumSpec.Model
   , isType
   , underlying
   , projectionSource
+  , projectionStepType
   , step
   , steps
   , variantsAt
@@ -311,7 +312,7 @@ qualifySpec q raw =
       DefPath _ -> True
       _ -> False
     qn (Name pos t) = Name pos (q <> "." <> t)
-    qualifyStep (TypeStep t k) = TypeStep (qn t) (qualifyKey <$> k)
+    qualifyStep (TypeStep t k vs) = TypeStep (qn t) (qualifyKey <$> k) vs
     qualifyKey = \case
       SiblingKey n -> SiblingKey (qn n)
       BaseStateKey segments -> BaseStateKey (fmap (\(n :| vs) -> qn n :| vs) segments)
@@ -407,15 +408,26 @@ typeDefault m t = typeDefDefault =<< M.lookup t (modelTypeDefs m)
 isType :: Model -> Text -> Bool
 isType m n = M.member n (modelTypes m)
 
--- | The type a projection's path ends at: its last type, or the element
--- type of the keyed list when the last step takes a key
--- (@core.Missions[core.At]@ ends at @core.Mission@).
+-- | The type a projection's path ends at, named by the selected variant's
+-- path if its payload is inline. Invalid selectors keep the step's type.
 projectionSource :: Model -> NonEmpty TypeStep -> Text
-projectionSource m path = case NE.last path of
-  TypeStep n (Just _)
+projectionSource m path = case typeStepVariants lastStep of
+  [] -> nameText n
+  vs -> case steps m (typeBodyOf m n) vs of
+    Right (Just (TypeTerm (TermName payload))) -> nameText payload
+    Right (Just _) -> T.intercalate "." (map nameText (n : vs))
+    _ -> nameText n
+  where
+    lastStep = NE.last path
+    n = projectionStepType m lastStep
+
+-- | The type a projection step reads before its variant selectors.
+projectionStepType :: Model -> TypeStep -> Name
+projectionStepType m = \case
+  TypeStep n (Just _) _
     | Just TypeInfo {typeInfoShape = ShapeList (TermName e) _} <- underlying m (nameText n) ->
-        nameText e
-  TypeStep n _ -> nameText n
+        e
+  TypeStep n _ _ -> n
 
 -- | The type a name stands for once newtypes (@T = A@) are followed: the
 -- first type on the way that isn't a newtype. 'Nothing' for an unknown

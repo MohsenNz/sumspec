@@ -1,6 +1,6 @@
--- A __from path names types only, not a variant.
+-- A keyed step looks up the element before selecting its variant.
 __atomics { }
 __events { }
 
 App = A | B
-View __from core.Core / core.Link.Up = A | B
+View __from base.Root / base.Entries.Open[base.Id] = A | B

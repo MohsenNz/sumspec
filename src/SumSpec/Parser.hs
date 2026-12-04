@@ -298,9 +298,9 @@ pathDef = do
 typePath :: Parser (NonEmpty TypeStep)
 typePath = (:|) <$> typeStep <*> many (slash *> typeStep)
 
--- type_step = type_name , [ "[" , projection_key , "]" ] ;
+-- type_step = type_name , [ "[" , projection_key , "]" ] , { "." , UPPER } ;
 typeStep :: Parser TypeStep
-typeStep = TypeStep <$> typeName <*> optional (brackets projectionKey)
+typeStep = TypeStep <$> typeName <*> optional (brackets projectionKey) <*> variantSuffix
 
 -- projection_key = path , { "/" , path } ;
 projectionKey :: Parser ProjectionKey
@@ -777,4 +777,7 @@ withNaming p = maybe p (PatternNamed p) <$> optional naming
 
 -- path = type_name , { "." , UPPER } ;
 path :: Parser (NonEmpty Name)
-path = (:|) <$> typeName <*> many (try (symbol "." *> upperName))
+path = (:|) <$> typeName <*> variantSuffix
+
+variantSuffix :: Parser [Name]
+variantSuffix = many (try (symbol "." *> upperName))

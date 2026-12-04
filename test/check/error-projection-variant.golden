@@ -1,0 +1,66 @@
+test/check/error-projection-variant.sumspec:5:15:
+  |
+5 | __init :: App(Summary)
+  |               ^
+projection Summary is read from the base's state, so __init doesn't set it; leave it out
+
+test/check/error-projection-variant.sumspec:11:41:
+   |
+11 | Unknown __from base.Root / base.Session.Missing = base.Title
+   |                                         ^
+Missing is not a variant of base.Session
+
+test/check/error-projection-variant.sumspec:12:26:
+   |
+12 | Product __from base.Root.NotASum = base.Title
+   |                          ^
+base.Root has no variants
+
+test/check/error-projection-variant.sumspec:13:45:
+   |
+13 | Payloadless __from base.Root / base.Session.Closed = base.Title
+   |                                             ^
+base.Session.Closed has no payload to read
+
+test/check/error-projection-variant.sumspec:14:51:
+   |
+14 | WrongField __from base.Root / base.Session.Open / base.Count = base.Count
+   |                                                   ^
+base.Count is not a factor of base.OpenData
+
+test/check/error-projection-variant.sumspec:15:50:
+   |
+15 | WrongBody __from base.Root / base.Session.Open = base.Flag
+   |                                                  ^
+base.Flag is not a part of base.OpenData; a projection shows its source's parts, or projections of them
+
+test/check/error-projection-variant.sumspec:16:1:
+   |
+16 | Whole __from base.Root / base.Session = Open | Wrapped
+   | ^
+projection Whole has no variant Closed; it has every variant of base.Session
+
+test/check/error-projection-variant.sumspec:17:1:
+   |
+17 | Incomplete __from base.Root / base.Session.Wrapped = Brief | Extra
+   | ^
+projection Incomplete has no variant Full; it has every variant of base.Session.Wrapped
+
+test/check/error-projection-variant.sumspec:17:62:
+   |
+17 | Incomplete __from base.Root / base.Session.Wrapped = Brief | Extra
+   |                                                              ^
+Extra is not a variant of base.Session.Wrapped
+
+test/check/error-projection-variant.sumspec:19:64:
+   |
+19 | testNegation :: App // not App(Summary(NestedCount)) -> App >> base.start
+   |                                                                ^
+base.start may not happen in every state this source matches: one of its sources needs base.Session.Closed; add it to the source or to a guard
+
+test/check/error-projection-variant.sumspec:20:31:
+   |
+20 | writeProjection :: App -> App(Summary)
+   |                               ^
+projection Summary is read from the base's state, so a target doesn't set it; leave it out
+

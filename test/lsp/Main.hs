@@ -548,6 +548,21 @@ layerTests =
                 , (12, 63, 2, "type", [])
                 ]
         InR _ -> assertBool "no tokens" False
+  , testCase "projection selectors resolve to their base variants" $ do
+      defs <- withServer $ do
+        doc <- openDoc "test/check/projection-variant.sumspec" "sumspec"
+        _ <- waitForDiagnostics
+        mapM (getDefinitions doc) [Position 8 40, Position 13 51]
+      mapM_
+        ( \(def, expected) -> case def of
+            InL (Definition (InL (Location uri r))) -> do
+              assertBool
+                "in base-projection-variant.sumspec"
+                ("base-projection-variant.sumspec" `T.isSuffixOf` getUri uri)
+              r @?= expected
+            _ -> assertBool "one location" False
+        )
+        (zip defs [range 6 19 23, range 10 17 21])
   , testCase "the definition of a base's pattern, in the base's file" $ do
       defs <- withServer $ do
         doc <- openDoc "test/check/pattern-base.sumspec" "sumspec"

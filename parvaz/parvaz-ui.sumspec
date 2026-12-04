@@ -510,13 +510,13 @@ RunView
 -- The run: its flight, and the figures of the mission it flies (that
 -- mission's row of MissionRows, its RouteProgress a progress bar along the
 -- panel's top edge, its Area and Distance as tiles).
-RunPanel            __from core.Core / core.Run
+RunPanel            __from core.Core / core.Run.Active
                     @region panel
                     @placement right
                     @size (1/4*screen)
                     @overflow scroll
-  = Idle
-  | Active (core.MissionFlight * RunningMission)
+  = core.MissionFlight
+  * RunningMission
 
 RunningMission __from core.Core / core.Missions[core.Run.Active / core.At]
   = core.GroundMeasurements

@@ -10,6 +10,9 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- Projection paths can select a sum variant's payload, as in
+  `__from base.Root / base.Session.Open`. A projection is absent while
+  the selected variant is inactive.
 - A keyed projection can read its key from base state, as in
   `core.Missions[core.Run.Active / core.At]`. It is absent when the key
   path cannot be read or the list has no matching entry.

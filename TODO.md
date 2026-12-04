@@ -109,6 +109,7 @@ update before any code:
       state and are never written (see "Projections" in
       `spec/spec-v1.md`). Presentation goes on them, in the layer.
 - [x] `__from` takes its own `type_path` rule.
+- [x] Variant payload selection in `__from` paths (see `spec/proposal3.md`).
 - [x] `__path`: named shared paths, `__path Editor = App / Page.Plan /
       PlanPage.Plot`; a pattern is no longer a shared path.
 - [ ] Element keys in a `__path`, through parameters

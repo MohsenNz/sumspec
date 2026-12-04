@@ -1,0 +1,17 @@
+__imports { base "base-projection-variant.sumspec" }
+__atomics { }
+__events { closeFromSource closeFromGuard }
+
+__init :: App
+
+App = Summary * DirectCount * InlineCount * WrappedView * OpenEntry * base.Id * base.Root
+
+Summary __from base.Root / base.Session.Open = base.Title * NestedCount
+NestedCount __from base.Details = base.Count
+DirectCount __from base.Root / base.Session.Open / base.Details = base.Count
+InlineCount __from base.Root / base.Session.Wrapped.Brief / base.Details = base.Count
+WrappedView __from base.Root / base.Session.Wrapped = Brief | Full
+OpenEntry __from base.Root / base.Entries[base.Id].Open = base.Title
+
+closeFromSource :: App(Summary) -> App >> base.close
+closeFromGuard :: App // App(DirectCount) -> App >> base.close

@@ -103,9 +103,10 @@ type_body     = sum
               | product
               | type_term , [ default ] , { annotation } ;
 
-(* Types, outermost first. A keyed step reads the list's element. *)
+(* Types, outermost first. A keyed step reads the list's element before
+   selecting any variants. *)
 type_path     = type_step , { "/" , type_step } ;
-type_step     = type_name , [ "[" , projection_key , "]" ] ;
+type_step     = type_name , [ "[" , projection_key , "]" ] , { "." , UPPER } ;
 projection_key = path , { "/" , path } ;
 
 (* A named constant: a fixed value with a name, used as a side of a
@@ -456,8 +457,10 @@ character     = ? any Unicode character ? ;
      a variant or slash reads from the list's base root (which can be
      written or omitted) and must end at the list's declared key type.
      A projection using a base key may start at that same base's root
-     inside another projection. It is absent when the key path cannot
-     be read or no entry matches. Its body fits the type at the
+     inside another projection. Each dot selects a variant of a sum
+     and reads its payload. The variant must have a payload. The
+     projection is absent when a selected variant is inactive, the
+     key path cannot be read, or no entry matches. Its body fits the type at the
      end, through newtypes: a
      product's factors are factors of the source or projections read
      inside it; a sum has every variant of the source, and each payload
@@ -551,7 +554,10 @@ character     = ? any Unicode character ? ;
      the type is, a projection's variants as its base part's), the
      variants they require include those of one of the event's sources,
      or, for a sum they leave open, each of its variants does; the
-     event's guards and input are taken to hold. See "Dispatch" in
+     event's guards and input are taken to hold. Matching a rooted
+     projection establishes the variants selected before any lookup.
+     Negated tests on partial projections give no base-variant facts.
+     See "Dispatch" in
      spec-v1.md;
    - an event is defined once (one event_def), with all its
      transitions. See "Several transitions for one event" in

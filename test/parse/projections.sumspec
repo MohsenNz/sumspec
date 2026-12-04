@@ -28,3 +28,7 @@ Summary __from core.Core = core.Link
 Selected __from core.Core / core.Todos[core.TodoId] = core.Title
 Current __from core.Core / core.Todos[ core.Run.Active/core.TodoId ] = core.Title
 Rooted __from core.Core / core.Todos[core.Core / core.Run.Active / core.TodoId] = core.Title
+
+Details __from base.Root/base.Session.Open/base.Info = base.Title
+EntryDetails __from base.Root / base.Entries[base.Id].Open = base.Title
+InlineDetails __from base.Root / base.Session.Wrapped.Brief = base.Title

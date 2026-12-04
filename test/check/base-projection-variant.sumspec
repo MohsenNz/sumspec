@@ -1,0 +1,16 @@
+__atomics { Id Title Count Flag }
+__events { start close wrap }
+
+__init :: Root(Session.Wrapped.Brief * Entries([]))
+
+Root = Session * Entries
+Session = Closed | Open OpenData | Wrapped (Brief (Title * Details) | Full Title)
+OpenData = Title * Details
+Details = Count * Flag
+Entries = [Entry by Id]
+Entry = Closed | Open OpenData
+
+start :: Session.Closed -> Session.Open
+      :: Session.Wrapped -> Session.Open
+close :: Session.Open -> Session.Closed
+wrap :: Session.Open -> Session.Wrapped.Full

@@ -95,7 +95,10 @@ use :: Kind -> Name -> Maybe Name -> Occurrence
 use kind n = Occurrence n kind False
 
 projectionStep :: Model -> TypeStep -> [Occurrence]
-projectionStep env (TypeStep n key) = typeUse env n : foldMap keyUses key
+projectionStep env s@(TypeStep n key variants) =
+  typeUse env n
+    : foldMap keyUses key
+      <> fst (segments env (typeBodyOf env (projectionStepType env s)) variants)
   where
     keyUses = \case
       SiblingKey k -> [typeUse env k]

@@ -43,6 +43,7 @@ import SumSpec.Model
   , isType
   , modelWith
   , projectionSource
+  , projectionStepType
   , step
   , typeDefault
   , underlying
@@ -590,7 +591,7 @@ checkDispatchSource env (Flat _ _ from _ guard _) (Dispatch e _) =
     -- Each clause of the guard, as the variants it and the source
     -- require, and the patterns it forbids.
     clauses =
-      [ ( layer from <> foldMap layer required
+      [ ( positive from <> foldMap positive required
         , map layer (filter (not . testsPartial) forbidden)
         )
       | (required, forbidden) <- maybe [([], [])] patternClauses guard
@@ -599,6 +600,19 @@ checkDispatchSource env (Flat _ _ from _ guard _) (Dispatch e _) =
     -- @Status.Up@ with @Status __from core.Core / core.Link@ is
     -- @core.Link.Up@.
     layer = Set.map throughProjection . ownVariants
+    positive p = layer p <> Set.fromList (concatMap selectedVariants (patternHeads p))
+    -- Matching a rooted projection requires each variant on the path to
+    -- exist. Past a lookup, the variants describe only the selected row.
+    selectedVariants h
+      | Just path <- Map.lookup (nameText h) (modelTypeDefs env) >>= typeDefFrom
+      , let root = typeStepName (NE.head path)
+      , Just base <- nameQualifier root >>= (\q -> Map.lookup q (modelImports env))
+      , Just (nameText root) == (nameText <$> baseInfoRoot base) =
+          [ pos
+          | TypeStep n _ vs <- takeWhile (isNothing . typeStepKey) (NE.toList path)
+          , (pos, _) <- variantSteps [] n vs
+          ]
+      | otherwise = []
     throughProjection = \case
       h : vs
         | h `Set.notMember` partial
@@ -614,7 +628,7 @@ checkDispatchSource env (Flat _ _ from _ guard _) (Dispatch e _) =
         [ nameText (typeDefName d)
         | d <- Map.elems (modelTypeDefs env)
         , Just p <- [typeDefFrom d]
-        , hasBaseStateKey p
+        , hasBaseStateKey p || any (not . null . typeStepVariants) p
         ]
     descendants seen = \case
       [] -> seen
@@ -772,10 +786,10 @@ checkProjectionTypes env inits targets
         [ case path of
             names
               | Left e <- traverse baseType (concatMap stepNames names) -> [e]
-            names@(TypeStep h _ :| _)
+            names@(TypeStep h _ _ :| _)
               | isRoot h -> case resolveFrom Nothing names of
                   Left e -> [e]
-                  Right src -> project (Set.singleton (nameText d)) d body (sourceOf src)
+                  Right src -> project (Set.singleton (nameText d)) d body src
               | nameText d `Set.member` nested
               , nameText d `Set.notMember` topLevel ->
                   [] -- checked inside the projections that hold it
@@ -838,7 +852,8 @@ checkProjectionTypes env inits targets
     nameQualifier' t = if T.any (== '.') t then Just () else Nothing
     -- The type at the end of a path, read from the base's root (no parent)
     -- or from the parent's source part.
-    resolveFrom parent (TypeStep h hkey :| rest) = do
+    resolveFrom parent (first :| rest) = do
+      let h = typeStepName first
       _ <- baseType h
       case parent of
         Nothing
@@ -858,24 +873,27 @@ checkProjectionTypes env inits targets
                     <> " is not "
                     <> srcName src
                     <> " or one of its factors, where the enclosing projection reads"
-      start <- element (TypeStep h hkey)
+      start <- readStep first
       foldM stepTo start rest
-    stepTo prev (TypeStep n key) = do
+    stepTo prev s = do
+      let n = typeStepName s
       _ <- baseType n
-      if nameText n `elem` factorsOf prev
-        then element (TypeStep n key)
-        else Left (errorAt n (nameText n <> " is not a factor of " <> prev))
-    -- The type a step reads: the step's own, or with a key, the element of
-    -- the keyed list.
+      if nameText n `elem` srcFactors prev
+        then readStep s
+        else Left (errorAt n (nameText n <> " is not a factor of " <> srcName prev))
+    readStep s = do
+      t <- element s
+      selectPayload "read" t (typeStepVariants s)
+    -- A key is applied before any variant selectors.
     element = \case
-      TypeStep n Nothing -> pure (nameText n)
-      TypeStep n (Just selector) -> do
+      TypeStep n Nothing _ -> pure n
+      s@(TypeStep n (Just selector) _) -> do
         k <- case selector of
           SiblingKey key -> key <$ baseType key
           BaseStateKey segments -> baseKeyType n segments
         case typeInfoShape <$> underlying env (nameText n) of
-          Just (ShapeList (TermName e) (Just lk))
-            | nameText lk == nameText k -> pure (nameText e)
+          Just (ShapeList (TermName _) (Just lk))
+            | nameText lk == nameText k -> pure (projectionStepType env s)
             | otherwise ->
                 Left $
                   errorAt k $
@@ -908,23 +926,24 @@ checkProjectionTypes env inits targets
           | not startsAtRoot
           , nameText h `notElem` srcFactors src ->
               Left (errorAt h (nameText h <> " is not a factor of " <> srcName src))
-        [] -> Right (sourceOf (nameText h))
-        v : rest -> do
-          (label, payload) <- foldM keyVariant (nameText h, typeBody env (nameText h)) vs
-          case payload of
-            Just body -> Right (sourceOfExpr label body)
-            Nothing ->
-              Left (errorAt (NE.last (v :| rest)) (label <> " has no payload to read a key from"))
-    keyVariant (label, here) v = case step env here v of
-      Right (_, payload) -> Right (label <> "." <> nameText v, payload)
-      Left NotAVariant -> Left (errorAt v (nameText v <> " is not a variant of " <> label))
-      Left (NewtypeOfSum base) ->
-        Left
-          ( errorAt
-              v
-              (label <> " has no variants of its own; select a variant of " <> nameText base)
-          )
-      Left NoVariants -> Left (errorAt v (label <> " has no variants"))
+        _ -> selectPayload "read a key from" h vs
+    selectPayload _ h [] = Right (sourceOf (nameText h))
+    selectPayload action h (v : vs) = do
+      (label, payload) <- variant (nameText h) (typeBody env (nameText h)) v
+      uncurry sourceOfExpr <$> foldM (\(l, p) -> variant l (Just p)) (label, payload) vs
+      where
+        variant label here n = case step env here n of
+          Right (_, Just payload) -> Right (label <> "." <> nameText n, payload)
+          Right (_, Nothing) ->
+            Left (errorAt n (label <> "." <> nameText n <> " has no payload to " <> action))
+          Left NotAVariant -> Left (errorAt n (nameText n <> " is not a variant of " <> label))
+          Left (NewtypeOfSum base) ->
+            Left
+              ( errorAt
+                  n
+                  (label <> " has no variants of its own; select a variant of " <> nameText base)
+              )
+          Left NoVariants -> Left (errorAt n (label <> " has no variants"))
     baseType n = case nameQualifier n of
       Just q
         | Map.member q (modelImports env)
@@ -1016,10 +1035,10 @@ checkProjectionTypes env inits targets
     part seen src whole n
       | isProjection (nameText n) =
           case Map.lookup (nameText n) projections of
-            Just (TypeDef d _ _ body (Just path@(TypeStep h _ :| _)))
+            Just (TypeDef d _ _ body (Just path@(TypeStep h _ _ :| _)))
               | Set.member (nameText d) seen -> []
               -- A sibling key lives in the layer's state ('checkProjectionKeys').
-              | not (null [() | TypeStep _ (Just SiblingKey {}) <- NE.toList path]) -> []
+              | not (null [() | TypeStep _ (Just SiblingKey {}) _ <- NE.toList path]) -> []
               -- A rooted base-keyed path is checked at its declaration.
               | hasBaseStateKey path
               , isRoot h ->
@@ -1028,7 +1047,7 @@ checkProjectionTypes env inits targets
                   ]
               | otherwise -> case resolveFrom (Just src) path of
                   Left e -> [e]
-                  Right t -> project (Set.insert (nameText d) seen) d body (sourceOf t)
+                  Right source -> project (Set.insert (nameText d) seen) d body source
             _ -> []
       | whole, nameText n == srcName src = []
       | not whole, nameText n `elem` srcFactors src = []
@@ -1054,11 +1073,11 @@ typeExprNames = \case
     termTypes (TermList t _) = termTypes t
 
 hasBaseStateKey :: NonEmpty TypeStep -> Bool
-hasBaseStateKey path = not (null [() | TypeStep _ (Just BaseStateKey {}) <- NE.toList path])
+hasBaseStateKey path = not (null [() | TypeStep _ (Just BaseStateKey {}) _ <- NE.toList path])
 
 -- | The names in a projection's path step: its type and its key's.
 stepNames :: TypeStep -> [Name]
-stepNames (TypeStep n key) = n : foldMap names key
+stepNames (TypeStep n key _) = n : foldMap names key
   where
     names (SiblingKey k) = [k]
     names (BaseStateKey segments) = map NE.head (NE.toList segments)
@@ -1081,7 +1100,7 @@ checkProjectionKeys env =
         | t <- Map.elems (modelTypeDefs env)
         , isNothing (nameQualifier (typeDefName t))
         , Just path <- [typeDefFrom t]
-        , let keys = [k | TypeStep n (Just (SiblingKey k)) <- NE.toList path, fits n k]
+        , let keys = [k | TypeStep n (Just (SiblingKey k)) _ <- NE.toList path, fits n k]
         , not (null keys)
         ]
     -- A key that isn't the list's is reported on the path, not at the uses.
@@ -1092,7 +1111,7 @@ checkProjectionKeys env =
     listOf p k =
       case [ nameText n
            | Just path <- [Map.lookup p (modelTypeDefs env) >>= typeDefFrom]
-           , TypeStep n (Just (SiblingKey k')) <- NE.toList path
+           , TypeStep n (Just (SiblingKey k')) _ <- NE.toList path
            , nameText k' == k
            ] of
         n : _ -> n
