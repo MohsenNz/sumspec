@@ -39,3 +39,19 @@ The separate blank-title test submits through the enabled Add todo button, check
 ## Verify that a test catches a regression
 
 In a scratch copy of the example, remove `if (title === "") return;` from `todos.js`. Run `npm test -- --grep "rejects an empty title"` from that copy after installing its dependencies. Playwright should report one row where the test expects zero. Restore the guard and rerun the suite to verify that both tests pass.
+
+## Run the property test
+
+The [property test](property/items-left.spec.js) runs 25 generated journeys in Chromium. Each journey starts on a fresh page and mixes adding todos, toggling existing rows, and clearing completed rows. A small model follows those [core transitions](../../example/todo-core.sumspec#L51). After each action, the test checks that the displayed count and number of unchecked rows agree with the model's active todo count.
+
+After installing the dependencies and Chromium as above, run this from the repository root.
+
+```sh
+nix develop -c npm --prefix e2e/todomvc run test:property
+```
+
+If a property fails, fast-check reports a smaller failing sequence and prints a seed and path. Substitute those values to replay it.
+
+```sh
+FC_SEED='<seed>' FC_PATH='<path>' nix develop -c npm --prefix e2e/todomvc run test:property
+```

@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:property": "playwright test --config property/playwright.config.js"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.65.2",
+    "fast-check": "4.11.0"
   }
 }
