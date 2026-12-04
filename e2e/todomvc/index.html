@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SumSpec todos</title>
+    <style>
+      body {
+        max-width: 32rem;
+        margin: 3rem auto;
+        padding: 0 1rem;
+        font: 1rem/1.5 system-ui, sans-serif;
+      }
+      form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+      input, button { font: inherit; }
+      input[type="text"] { min-width: 8rem; flex: 1; }
+      li { margin: .5rem 0; }
+      label:has(input:checked) { text-decoration: line-through; }
+    </style>
+    <script type="module" src="/todos.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Todos</h1>
+      <form id="new-todo">
+        <label for="title">New todo</label>
+        <input id="title" name="title" type="text" autocomplete="off">
+        <button type="submit">Add todo</button>
+      </form>
+      <ul aria-label="Todos"></ul>
+      <p role="status">0 items left</p>
+      <button id="clear-completed" type="button">Clear completed</button>
+    </main>
+  </body>
+</html>
