@@ -201,20 +201,6 @@ Tip: For frontend development it is the best practice to follow TEA (The Elm Arc
 
 Check out `./spec/spec-v1.md`.
 
-## Influences
-
-- [**Haskell**](https://en.wikipedia.org/wiki/Haskell) and the ML family: for syntax.
-- [**TEA (The Elm Architecture):**](https://guide.elm-lang.org/architecture/) for describing the state and event
-- [**Type theory:**](https://en.wikipedia.org/wiki/Type_theory) for states
-- [**Extended finite state machines (EFSM):**](https://en.wikipedia.org/wiki/Extended_finite-state_machine) for transitions.
-
-## The language
-
-- `spec/spec-v1.md`: the language definition (version 1.0, in
-  development).
-- `spec/grammar.ebnf`: the grammar.
-- `spec/proposals.md`: ideas for later versions.
-
 ## The `sumspec` tool
 
 `sumspec check FILE` parses and type-checks a spec. It prints nothing
@@ -236,7 +222,7 @@ installing again fails with "already added".
 Or run it without installing: `nix run . -- check FILE`. To build it with
 cabal, run the tests, or contribute, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
-### Workflow diagrams
+### Workflow diagrams (WIP)
 
 ```sh
 sumspec diagram example/git.sumspec
@@ -267,6 +253,20 @@ Focused exports default to SVG. Mermaid and Graphviz DOT are also available
 with `--format mermaid` and `--format dot`. A focused export requires a
 complete diagram. HTML and SVG rendering use Graphviz. The Nix package
 includes it, and Cabal builds use `dot` on `PATH`.
+
+## Influences
+
+- [**Haskell**](https://en.wikipedia.org/wiki/Haskell) and the ML family: for syntax.
+- [**TEA (The Elm Architecture):**](https://guide.elm-lang.org/architecture/) for describing the state and event
+- [**Type theory:**](https://en.wikipedia.org/wiki/Type_theory) for states
+- [**Extended finite state machines (EFSM):**](https://en.wikipedia.org/wiki/Extended_finite-state_machine) for transitions.
+
+## The language
+
+- `spec/spec-v1.md`: the language definition (version 1.0, in
+  development).
+- `spec/grammar.ebnf`: the grammar.
+- `spec/proposals.md`: ideas for later versions.
 
 ## Vibe Coded vs Human Revised
 
