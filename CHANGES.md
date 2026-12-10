@@ -288,6 +288,9 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- `sumspec diagram FILE` discovers state workflows and creates an offline HTML
+  report with embedded diagrams. Use `--scope` to export a single complete
+  workflow as SVG, Mermaid, or DOT.
 - The language server highlights the definition and uses of the symbol under
   the cursor in the current document.
 - The language server provides folding ranges for multiline header blocks,

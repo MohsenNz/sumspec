@@ -236,6 +236,26 @@ installing again fails with "already added".
 Or run it without installing: `nix run . -- check FILE`. To build it with
 cabal, run the tests, or contribute, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
+### Workflow diagrams
+
+```sh
+sumspec diagram example/todomvc.sumspec
+```
+
+Open `todomvc-diagrams.html` in a browser.
+
+Copy a scope path from the report to export that workflow on its own:
+
+```sh
+sumspec diagram example/todomvc.sumspec --scope App/Filter > todo-filter.svg
+sumspec diagram example/approval.sumspec --scope Request --format mermaid > approval.mmd
+```
+
+Focused exports default to SVG. Mermaid and Graphviz DOT are also available
+with `--format mermaid` and `--format dot`. A focused export requires a
+complete diagram. HTML and SVG rendering use Graphviz. The Nix package
+includes it, and Cabal builds use `dot` on `PATH`.
+
 ## Vibe Coded vs Human Revised
 
 The files that are human revised vs fully vibe coded:

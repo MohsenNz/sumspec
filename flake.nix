@@ -12,11 +12,19 @@
       sumspec = pkgs.haskell.lib.justStaticExecutables
         (pkgs.haskell.lib.dontCheck
           (pkgs.haskellPackages.callCabal2nix "sumspec" ./. { }));
+      sumspecWithGraphviz = pkgs.symlinkJoin {
+        name = "sumspec";
+        paths = [ sumspec ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram "$out/bin/sumspec" --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.graphviz-nox ]}
+        '';
+      };
     in
     {
-      packages.default = sumspec;
+      packages.default = sumspecWithGraphviz;
 
-      apps.default = flake-utils.lib.mkApp { drv = sumspec; };
+      apps.default = flake-utils.lib.mkApp { drv = sumspecWithGraphviz; exePath = "/bin/sumspec"; };
 
       devShells = {
         default = pkgs.mkShell {

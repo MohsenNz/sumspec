@@ -10,6 +10,7 @@ module SumSpec.Pretty
   , renderDefinition
   , renderAtomic
   , renderPattern
+  , renderGuard
   , renderLiteral
   , renderDefault
   , renderDefaultValue

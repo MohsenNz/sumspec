@@ -2,6 +2,7 @@ module Main (main) where
 
 import Control.Monad (when)
 import Data.Text.IO qualified as T
+import DiagramCommand (diagramUsage, runDiagram)
 import SumSpec
   ( Loaded (..)
   , checkSpecWith
@@ -36,6 +37,9 @@ main =
     ["lsp"] -> do
       code <- runLanguageServer
       exitWith (if code == 0 then ExitSuccess else ExitFailure code)
+    "diagram" : args -> runDiagram args
     _ -> do
-      hPutStrLn stderr "usage: sumspec (parse | check) FILE\n       sumspec lsp"
+      hPutStrLn
+        stderr
+        ("usage: sumspec (parse | check) FILE\n       sumspec lsp\n" <> diagramUsage)
       exitFailure

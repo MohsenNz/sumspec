@@ -26,10 +26,11 @@ import Data.Text qualified as T
 import Data.Text.Encoding qualified as T
 import Data.Text.IO qualified as T
 import SumSpec
+import SumSpec.Diagram
 import System.FilePath (replaceExtension, takeBaseName, (</>))
 import Test.Tasty (TestTree, defaultMain, testGroup)
 import Test.Tasty.Golden (findByExtension, goldenVsString)
-import Test.Tasty.HUnit (assertFailure, testCase)
+import Test.Tasty.HUnit (assertBool, assertEqual, assertFailure, testCase)
 
 main :: IO ()
 main = do
@@ -44,7 +45,155 @@ main = do
       , testGroup "check" [goldenIO check c | c <- checkCases]
       , testGroup "model" [goldenIO modelOf c | c <- modelCases]
       , testGroup "model agrees with the checker" [agreement file | (file, _) <- checkCases]
+      , diagrams
       ]
+
+diagrams :: TestTree
+diagrams =
+  testGroup
+    "workflow diagrams"
+    [ testCase "TodoMVC keeps item variants distinct and identifies opaque writes" $ do
+        flows <- diagramExample "example/todomvc.sumspec"
+        let scope = "App/Screen.WithTodos/Todos[*]/Todo/Completion"
+        completion <- getWorkflow scope flows
+        let toggleEdges =
+              [ (edgeFrom e, edgeTo e) | e <- workflowEdges completion, edgeEvent e == "Toggle todo"
+              ]
+        assertEqual "one-item title" "Completion of one todo" (workflowTitle completion)
+        assertEqual "no initial item is assumed" Nothing (workflowInitial completion)
+        assertEqual
+          "reversible action"
+          [ (VariantState "Active", VariantState "Completed")
+          , (VariantState "Completed", VariantState "Active")
+          ]
+          toggleEdges
+        assertBool
+          "opaque list updates are reported"
+          (any (T.isInfixOf "without specifying") (workflowIssues completion))
+        filters <- getWorkflow "App/Filter" flows
+        assertEqual "explicit initial filter" (Just "All") (workflowInitial filters)
+        assertEqual "filter changes are complete" [] (workflowIssues filters)
+    , testCase "an approval fallback retains the condition it negates" $ do
+        flows <- diagramExample "example/approval.sumspec"
+        request <- getWorkflow "Request" flows
+        assertEqual "initial request" (Just "Draft") (workflowInitial request)
+        assertEqual
+          "guarded submit branches"
+          [ (VariantState "InReview", Just "Amount is at least 1000")
+          , (VariantState "Approved", Just "Otherwise (unless Amount is at least 1000)")
+          ]
+          [(edgeTo e, edgeCondition e) | e <- workflowEdges request, edgeEvent e == "Submit"]
+        assertBool
+          "the request can go back to draft"
+          ( any
+              ( \e -> edgeFrom e == VariantState "ChangesRequested" && edgeTo e == VariantState "Draft"
+              )
+              (workflowEdges request)
+          )
+    , testCase "one event projects across scopes and retains a sibling condition" $ do
+        flows <-
+          diagramSource $
+            T.unlines
+              [ "__atomics {}"
+              , "__events { apply }"
+              , "__init :: App(Left(Mode.Open) * Right(Mode.Closed) * Gate.Allowed)"
+              , "App = Left * Right * Gate"
+              , "Left = Mode"
+              , "Right = Mode"
+              , "Mode = Open | Closed"
+              , "Gate = Allowed | Denied"
+              , "apply :: App => Left(Mode.Open) * Right(Mode.Closed) * Gate.Allowed -> Left(Mode.Closed) * Right(Mode.Open)"
+              ]
+        left <- getWorkflow "App/Left/Mode" flows
+        right <- getWorkflow "App/Right/Mode" flows
+        assertEqual
+          "opposite changes at the two occurrences"
+          [ [(VariantState "Open", VariantState "Closed")]
+          , [(VariantState "Closed", VariantState "Open")]
+          ]
+          (map (map (\e -> (edgeFrom e, edgeTo e)) . workflowEdges) [left, right])
+        assertBool
+          "the sibling precondition is visible"
+          ( any
+              (maybe False (T.isInfixOf "Gate is Allowed") . edgeCondition)
+              (workflowEdges left)
+          )
+    , testCase "keyed insertion takes defaults and deletion has an explicit exit" $ do
+        flows <-
+          diagramSource $
+            T.unlines
+              [ "__atomics { Id }"
+              , "__events { add remove }"
+              , "__init :: App(Items([]))"
+              , "App = Items"
+              , "Items = [Item by Id]"
+              , "Item = Status"
+              , "Status __default Active = Active | Completed"
+              , "add Id#id :: Items // not Items[id] -> +Items[id]"
+              , "remove Id#id :: Items[id] -> -Items[id]"
+              ]
+        items <- getWorkflow "App/Items[*]/Item/Status" flows
+        assertEqual
+          "entry and exit"
+          [(Absent, VariantState "Active"), (AnyState, Absent)]
+          [(edgeFrom e, edgeTo e) | e <- workflowEdges items]
+        assertEqual "complete keyed lifecycle" [] (workflowIssues items)
+    , testCase "a parent change uses the child default to enter and exits with the parent" $ do
+        flows <-
+          diagramSource $
+            T.unlines
+              [ "__atomics {}"
+              , "__events { open close }"
+              , "__init :: Page.Home"
+              , "Page = Home | Detail Wrapper"
+              , "Wrapper = Tab __default Settings"
+              , "Tab __default Overview = Overview | Settings"
+              , "open :: Page.Home -> Page.Detail"
+              , "close :: Page.Detail -> Page.Home"
+              ]
+        tabs <- getWorkflow "Page.Detail/Wrapper/Tab" flows
+        assertEqual
+          "newtype default and exit"
+          [(Absent, VariantState "Settings"), (AnyState, Absent)]
+          [(edgeFrom e, edgeTo e) | e <- workflowEdges tabs]
+    , testCase "entering a default variant does not enter its siblings" $ do
+        flows <-
+          diagramSource $
+            T.unlines
+              [ "__atomics {}"
+              , "__events { open switch }"
+              , "__init :: Page.Home"
+              , "Page = Home | Detail Mode"
+              , "Mode __default First = First Status | Second Status"
+              , "Status __default Idle = Idle | Busy"
+              , "open :: Page.Home -> Page.Detail"
+              , "switch :: Page.Detail(Mode.First) -> Page.Detail(Mode.Second)"
+              ]
+        first <- getWorkflow "Page.Detail/Mode.First/Status" flows
+        second <- getWorkflow "Page.Detail/Mode.Second/Status" flows
+        assertEqual
+          "opening starts only the default workflow"
+          ["Open", "Switch"]
+          (map edgeEvent (workflowEdges first))
+        assertEqual
+          "the sibling begins on switch"
+          ["Switch"]
+          (map edgeEvent (workflowEdges second))
+    ]
+  where
+    diagramSource = checkedDiagram "diagram.sumspec"
+    diagramExample file = T.readFile file >>= checkedDiagram file
+    checkedDiagram file source = case parseSpec file source of
+      Left err -> assertFailure (renderParseError err) >> pure []
+      Right spec -> do
+        let problems = checkSpecWith [] file source spec
+        whenErrors problems source
+        pure (snd (workflows [] spec))
+    whenErrors problems source =
+      assertBool (renderCheckErrors source problems) (not (hasErrors problems))
+    getWorkflow scope flows = case [w | w <- flows, workflowScope w == scope] of
+      [w] -> pure w
+      _ -> assertFailure ("Expected workflow " <> T.unpack scope) >> fail "Missing workflow"
 
 -- | Each case is a spec file and its golden file. The example specs are
 -- cases in every corpus, with golden files named @example-<name>.golden@.

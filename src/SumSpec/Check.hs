@@ -14,6 +14,9 @@ module SumSpec.Check
   , importFailed
   , hasErrors
   , renderCheckErrors
+  , TransitionView (..)
+  , transitionViews
+  , initialPattern
   ) where
 
 import Control.Monad (foldM)
@@ -189,7 +192,7 @@ checkSpecWith imports file source raw
     -- Every check but the spacing warning reads @Head(#n)@ as @Head(T#n)@.
     events = map (elaborateEvent env) rawEvents
     transitions = concatMap flatten events
-    inits = [(k, collapseAlts (elaborateValues env (elaborate env p))) | (k, p) <- rawInits]
+    inits = [(k, initialPattern env p) | (k, p) <- rawInits]
     -- The type of every state: the head type of the initial state.
     root = case inits of
       (_, p) : _ | isType env (patternKey p) -> Just (patternKey p)
@@ -1494,6 +1497,36 @@ newtypeCycle env (TypeDef start _ _ _ _) = go [nameText start] (nameText start)
 -- branches under one shared path are told apart.
 data Flat
   = Flat Name (Maybe Pattern) Pattern Pattern (Maybe Guard) Name (Maybe GuardBranch)
+
+-- | An elaborated branch, with shared paths and source alternatives expanded.
+-- The caller supplies the spec after named patterns and paths have expanded.
+data TransitionView = TransitionView
+  { transitionEvent :: Name
+  , transitionSource :: Pattern
+  , transitionTarget :: Pattern
+  , transitionCondition :: Maybe Guard
+  , transitionSite :: SourcePos
+  , transitionFallback :: Bool
+  , transitionBindings :: Map Text Text
+  }
+
+transitionViews :: Model -> Spec -> [TransitionView]
+transitionViews env spec =
+  [ TransitionView
+      event
+      from
+      to
+      guard
+      (namePos at)
+      (maybe False guardIsOtherwise group)
+      names
+  | DefEvent e <- specDefinitions spec
+  , Flat event input from to guard at group <- flatten (elaborateEvent env e)
+  , let names = Map.fromList [(nameText n, k) | (n, k) <- transitionNames env input from]
+  ]
+
+initialPattern :: Model -> Pattern -> Pattern
+initialPattern env = collapseAlts . elaborateValues env . elaborate env
 
 flatten :: Event -> [Flat]
 flatten (Event n input transitions) =

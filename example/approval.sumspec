@@ -1,0 +1,15 @@
+-- A request is accepted automatically below the review threshold.
+__atomics { Amount = __int }
+__events { submit approve requestChanges revise }
+
+__init :: Request.Draft
+
+Request = Draft | InReview | ChangesRequested | Approved
+
+submit Amount#amount :: Request.Draft
+  // amount >= 1000 -> Request.InReview
+  // otherwise -> Request.Approved
+
+approve        :: Request.InReview -> Request.Approved
+requestChanges :: Request.InReview -> Request.ChangesRequested
+revise         :: Request.ChangesRequested -> Request.Draft
