@@ -52,7 +52,37 @@ diagrams :: TestTree
 diagrams =
   testGroup
     "workflow diagrams"
-    [ testCase "TodoMVC keeps item variants distinct and identifies opaque writes" $ do
+    [ testCase "the Git overview keeps shared events and unspecified effects" $ do
+        source <- T.readFile "example/git.sumspec"
+        case parseSpec "example/git.sumspec" source of
+          Left err -> assertFailure (renderParseError err)
+          Right spec -> do
+            let
+              overview = buildDiagram [] spec
+              eventBranches name =
+                [ b
+                | e <- diagramEvents overview
+                , diagramEventName e == name
+                , b <- diagramEventBranches e
+                ]
+              prefix = "Repository.Initialized/"
+              file = prefix <> "Files[*]/FileState"
+              scopes = concatMap diagramBranchScopes (eventBranches "Rebase")
+            assertEqual
+              "all state workflows"
+              ["Repository", prefix <> "Head", file, prefix <> "Operation"]
+              (map workflowScope (diagramWorkflows overview))
+            assertBool
+              "rebase changes both HEAD and operation"
+              (all (`elem` scopes) [(prefix <> "Head", True), (prefix <> "Operation", True)])
+            assertBool
+              "rebase replaces files without a concrete resulting file state"
+              ((file, False) `elem` scopes)
+            assertBool
+              "merge preserves its raw data-only effect"
+              (any (T.isInfixOf "Branches'" . diagramBranchTarget) (eventBranches "Merge"))
+            assertEqual "commit alternatives stay separate" 2 (length (eventBranches "Commit"))
+    , testCase "TodoMVC keeps item variants distinct and identifies opaque writes" $ do
         flows <- diagramExample "example/todomvc.sumspec"
         let scope = "App/Screen.WithTodos/Todos[*]/Todo/Completion"
         completion <- getWorkflow scope flows

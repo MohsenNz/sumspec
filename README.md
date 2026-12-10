@@ -239,16 +239,28 @@ cabal, run the tests, or contribute, see [DEVELOPMENT.md](DEVELOPMENT.md).
 ### Workflow diagrams
 
 ```sh
-sumspec diagram example/todomvc.sumspec
+sumspec diagram example/git.sumspec
 ```
 
-Open `todomvc-diagrams.html` in a browser.
+Open `git-diagrams.html` in a browser.
+
+Export the whole spec to a single Mermaid diagram by omitting `--scope`:
+
+```sh
+sumspec diagram example/git.sumspec --format mermaid > git.mmd
+```
+
+[View the Git workflow diagram in Mermaid](https://mermaid.ai/d/222e8668-7ceb-4327-97b6-49c7077738ac).
+
+The overview groups states and keeps source patterns, conditions, and targets
+in the Mermaid comments and the HTML event details. SVG and DOT can also be
+exported for the whole spec using `--format svg` or `--format dot`.
 
 Copy a scope path from the report to export that workflow on its own:
 
 ```sh
-sumspec diagram example/todomvc.sumspec --scope App/Filter > todo-filter.svg
-sumspec diagram example/approval.sumspec --scope Request --format mermaid > approval.mmd
+sumspec diagram example/git.sumspec --scope Repository.Initialized/Head --format svg > git-head.svg
+sumspec diagram example/git.sumspec --scope Repository.Initialized/Operation --format mermaid > git-operation.mmd
 ```
 
 Focused exports default to SVG. Mermaid and Graphviz DOT are also available

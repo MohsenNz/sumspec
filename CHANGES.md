@@ -288,6 +288,9 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- `sumspec diagram FILE --format mermaid` exports a grouped whole-spec diagram.
+  The offline HTML report includes a pannable, zoomable overview with links to
+  workflow and event details. Whole-spec SVG and DOT exports are also available.
 - `sumspec diagram FILE` discovers state workflows and creates an offline HTML
   report with embedded diagrams. Use `--scope` to export a single complete
   workflow as SVG, Mermaid, or DOT.

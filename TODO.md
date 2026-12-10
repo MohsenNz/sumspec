@@ -169,3 +169,8 @@ update before any code:
 - [ ] default on List, e.g: `Items = [Mode] __default [On, Off, Off]` or `__default []` as an
       empty list as default
 - [ ] accept `__from` in newtype after type-body too, just like `__default` and annotations
+
+## Workflow diagram overview
+
+- [x] Export one grouped Mermaid diagram per spec and add pan, zoom, and
+      workflow links to the offline report.

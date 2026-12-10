@@ -60,4 +60,4 @@ Revisit an XState export if reviewers want to click an event and see what happen
 - The report explicitly identifies workflows it could not draw. A focused export fails if the selected workflow cannot be drawn faithfully.
 - Reviewers can use the report to answer the behavior questions and discuss a rule change without opening the spec.
 
-Defer whole-application diagrams, type relationship diagrams, swimlanes, interactive viewers, and in-editor previews until the review shows which extra view would help.
+The whole-spec overview is available as one Mermaid flowchart and as a pan-and-zoom view in the offline report. The overview groups state workflows and associates them with shared events. Type relationship diagrams, swimlanes, and in-editor previews remain proposals.

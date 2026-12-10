@@ -5,13 +5,17 @@ module SumSpec.Diagram
   ( Workflow (..)
   , Edge (..)
   , State (..)
+  , Diagram (..)
+  , DiagramEvent (..)
+  , DiagramBranch (..)
+  , buildDiagram
   , workflows
   , readable
   ) where
 
 import Control.Applicative ((<|>))
 import Data.Char (isLower, isUpper, toLower, toUpper)
-import Data.Containers.ListUtils (nubOrd)
+import Data.Containers.ListUtils (nubOrd, nubOrdOn)
 import Data.Foldable (toList)
 import Data.List (find, inits, isPrefixOf)
 import Data.List.NonEmpty (NonEmpty (..))
@@ -51,6 +55,26 @@ data Edge = Edge
   , edgeLocation :: Text
   }
   deriving (Eq, Ord, Show)
+
+data Diagram = Diagram
+  { diagramLimitations :: [Text]
+  , diagramWorkflows :: [Workflow]
+  , diagramEvents :: [DiagramEvent]
+  }
+
+data DiagramEvent = DiagramEvent
+  { diagramEventName :: Text
+  , diagramEventBranches :: [DiagramBranch]
+  }
+
+data DiagramBranch = DiagramBranch
+  { diagramBranchSource :: Text
+  , diagramBranchTarget :: Text
+  , diagramBranchCondition :: Maybe Text
+  , diagramBranchLocation :: Text
+  , diagramBranchScopes :: [(Text, Bool)]
+  -- ^ A known state transition is True. An unspecified effect is False.
+  }
 
 data Segment = Part Text | VariantOf Text | Element
   deriving (Eq, Ord)
@@ -236,31 +260,40 @@ defaultAt env nodes target path = case choices path of
       _ -> []
 
 workflows :: [Base] -> Spec -> ([Text], [Workflow])
-workflows bases raw = case modelRoot env of
-  Nothing -> (["The spec has no initial state."], [])
+workflows bases raw = (diagramLimitations report, filter changed (diagramWorkflows report))
+  where
+    report = buildDiagram bases raw
+    changed flow =
+      not (null (workflowEdges flow))
+        || any (`notElem` diagramLimitations report) (workflowIssues flow)
+
+buildDiagram :: [Base] -> Spec -> Diagram
+buildDiagram bases raw = case modelRoot env of
+  Nothing -> Diagram ["The spec has no initial state."] [] []
   Just rootName ->
     let
       root = inventory env rootName
       allNodes = descendants root
       nodes = M.fromList [(nodePath n, n) | n <- allNodes]
-      normalized = transitionViews env spec
-      placements = [(v, occurrences allNodes v) | v <- normalized]
+      normalized = zip [0 :: Int ..] (transitionViews env spec)
+      placements = [(i, v, occurrences allNodes v) | (i, v) <- normalized]
       initial =
         foldMap
           (facts env M.empty root . initialPattern env)
           [p | DefInit _ p <- specDefinitions spec]
       positioned =
-        [ ( v
+        [ ( i
+          , v
           , nodePath n
           , facts env (transitionBindings v) n (transitionSource v)
           , facts env (transitionBindings v) n (transitionTarget v)
           )
-        | (v, ns) <- placements
+        | (i, v, ns) <- placements
         , n <- ns
         ]
       missing =
         [ identify v <> " — transition could not be placed in the application state."
-        | (v, []) <- placements
+        | (_, v, []) <- placements
         ]
       recursive =
         [ "Recursive state below " <> showPath (nodePath n) <> " is outside this report."
@@ -272,8 +305,28 @@ workflows bases raw = case modelRoot env of
         | not (null bases)
         ]
       limitations = nubOrd (layered <> recursive <> missing)
+      projected = mapMaybe (workflow nodes initial positioned layered) allNodes
+      scopesByBranch =
+        M.fromListWith
+          (flip (<>))
+          [ (i, [(workflowScope flow, concrete)])
+          | (flow, effects) <- projected
+          , (i, concrete) <- effects
+          ]
+      eventKey = nameText . transitionEvent
+      branchesByEvent =
+        M.fromListWith
+          (flip (<>))
+          [ (eventKey v, [branch (M.findWithDefault [] i scopesByBranch) v])
+          | (i, v) <- normalized
+          ]
+      events =
+        [ DiagramEvent (readable (nameLocal key)) (M.findWithDefault [] key branchesByEvent)
+        | (_, v) <- nubOrdOn (eventKey . snd) normalized
+        , let key = eventKey v
+        ]
     in
-      (limitations, mapMaybe (workflow nodes initial positioned layered) allNodes)
+      Diagram limitations (map fst projected) events
   where
     expansion = expandSpecWith (basePatterns bases) raw
     spec = expansionSpec expansion
@@ -296,34 +349,48 @@ workflows bases raw = case modelRoot env of
         maybe (transitionSite v) originUse (patternOrigin expansion (transitionSite v))
     identify v = location v <> " — " <> readable (nameLocal (nameText (transitionEvent v)))
 
+    branch scopes v =
+      DiagramBranch
+        (renderPattern (transitionSource v))
+        (renderPattern (transitionTarget v))
+        (describeCondition v)
+        (location v)
+        (nubOrd scopes)
+
     workflow nodes initial positioned layered n = do
       TypeSum vs <- nodeBody n
       let
         path = nodePath n
-        (issues, edges) = foldMap (project nodes path) positioned
+        (issues, edges, effects) = foldMap (collect path) positioned
+        collect p (i, v, at, before, after) =
+          let (problems, arrows) = project nodes p (v, at, before, after)
+          in  ( problems
+              , arrows
+              , [(i, True) | not (null arrows)] <> [(i, False) | not (null problems)]
+              )
         start
           | Element `elem` path = Nothing
           | any (\(p, w) -> w == Opaque && p `isPrefixOf` path) (factWrites initial) = Nothing
           | all (\(p, v) -> defaultAt env nodes initial p == Just v) (requirements path) =
               defaultAt env nodes initial path
           | otherwise = Nothing
-      if null edges && null issues
-        then Nothing
-        else
-          Just
-            Workflow
-              { workflowScope = showPath path
-              , workflowTitle = title path
-              , workflowStates = map (nameText . variantName) vs
-              , workflowInitial = start
-              , workflowEdges = nubOrd edges
-              , workflowIssues = nubOrd (layered <> issues)
-              }
+      pure
+        ( Workflow
+            { workflowScope = showPath path
+            , workflowTitle = title path
+            , workflowStates = map (nameText . variantName) vs
+            , workflowInitial = start
+            , workflowEdges = nubOrd edges
+            , workflowIssues = nubOrd (layered <> issues)
+            }
+        , effects
+        )
 
     title path = case reverse path of
       Part label : _
         | item : _ <- reverse [i | (Element, Part i) <- zip path (drop 1 path)] ->
-            readable label <> " of one " <> T.toLower (readable item)
+            readable label
+              <> if label == item then " (per item)" else " of one " <> T.toLower (readable item)
         | otherwise -> readable label
       _ -> readable (showPath path)
 
