@@ -196,11 +196,18 @@ event_def     = ( LOWER | QLOWER ) , [ input ] , transition ,
      landed :: Page.Plan => PMode.Flying -> PMode.JustMap
             @effect notify "Mission saved"                              *)
 transition    = "::" , ( shared , { "/" , shared } , branch , { branch }
-                       | pattern , [ guard ] , "->" , pattern ,
-                         [ dispatch ] , { annotation } ) ;
+                       | pattern , ( target | guard_branch ,
+                                     { guard_branch } , [ fallback , target ] ) ) ;
 
-branch        = "=>" , arguments , [ guard ] , "->" , arguments ,
-                [ dispatch ] , { annotation } ;
+branch        = "=>" , arguments , ( shared_target | shared_guard_branch ,
+                                     { shared_guard_branch } ,
+                                     [ fallback , shared_target ] ) ;
+
+target        = "->" , pattern , [ dispatch ] , { annotation } ;
+shared_target = "->" , arguments , [ dispatch ] , { annotation } ;
+
+guard_branch  = guard , target ;
+shared_guard_branch = guard , shared_target ;
 
 (* After the target: the event of a base spec this transition fires, in
    the same step, with its input in parentheses (see "Dispatch" in
@@ -216,8 +223,14 @@ dispatch      = DISPATCH , QLOWER , [ "(" , arguments , ")" ] ;
    patterns are arguments of the innermost shared path, like the source's.
    Its words are words only here, like "by":
      back :: App => Page.Plan // not Link.Off -> Page.Home
-   "not" binds tighter than "and", and "and" tighter than "or". *)
+   "not" binds tighter than "and", and "and" tighter than "or".
+   Consecutive guard branches share their source and have no priority.
+   The optional "otherwise" fallback follows one or more explicit guards
+   and ends the group. It applies when none of those guards hold.
+   "otherwise" is recognized as a fallback only when the next token is
+   "->".                                                              *)
 guard         = "//" , predicate ;
+fallback      = "//" , "otherwise" ;
 
 predicate     = conjunction , { "or" , conjunction } ;
 
@@ -445,7 +458,10 @@ character     = ? any Unicode character ? ;
    these). Named patterns are expanded first (src/SumSpec/Expand.hs), and
    the rest is checked on the expansion. A transition with shared paths is
    checked as its expanded form, one transition per branch (S => a -> b
-   as S(a) -> S(b)), and a problem in a shared path is reported once:
+   as S(a) -> S(b)). Each guarded branch is also checked as a separate
+   transition with the same source. The fallback guard is the negation
+   of the disjunction of the explicit guards. A problem in shared syntax
+   is reported once:
    - projections (see "Projections" in spec-v1.md): a projection is in a
      spec with __imports; its path's types are a base's; outside any
      projection it starts with a

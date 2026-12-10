@@ -1,6 +1,6 @@
 test/parse/error-guard-empty.sumspec:10:20:
    |
 10 | go :: Page.Home // -> Page.Plan
-   |                    ^^^
-unexpected "-> "
-expecting "not", '"', '(', '[', digit, type or variant name, or value name
+   |                    ^^^^^^^^^
+unexpected "-> Page.P"
+expecting "not", "otherwise", '"', '(', '[', digit, type or variant name, or value name

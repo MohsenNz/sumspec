@@ -1,0 +1,5 @@
+test/parse/error-otherwise-before-guard.sumspec:10:6:
+   |
+10 |   // n > 10 -> Counter(10)
+   |      ^
+otherwise must be the last branch in its guard group

@@ -488,14 +488,52 @@ add Path#p
   => FileState.Modified -> FileState.Staged
 ```
 
-- Each branch is a transition of its own, `:: <shared paths> => <branch>`, and follows every rule of a transition. A branch may have a guard.
+- Each branch follows the transition rules under its shared paths. A branch
+  can have a single guard or a group of guarded transitions as described below.
 - The shared paths are common to all the branches. A branch can't add paths of its own: write them out in its source and target, or start a new `::`.
 - The event's input is visible in every branch. A name a branch binds (`#t`) belongs to that branch only, so two branches may use the same name.
 - Branches have no order: they're the event's transitions, so two branches whose sources can apply to the same state get the overlap warning (see "Several transitions for one event").
 - `::` still starts a new transition, with its own shared paths, so an event may mix branches and other transitions.
-- A transition without a shared path has no branches: `:: A.B -> A.C => ...` is an error.
+- The `=>` marker requires a shared path, so `:: A.B -> A.C => ...` is an error.
 
-The canonical form puts one branch on the line of its shared paths, and several one per line, each `=>` under the `::`.
+The canonical form puts a single branch on the shared path's line. With
+several branches or a guard group, each `=>` starts a line under the `::`.
+
+#### Branches on a guard
+
+Write a source once when the same event and source have several guarded
+targets. Each `//` starts a branch with its own target, dispatch and
+annotations:
+
+```
+adjust :: Counter(Int#i)
+       // i < 10 -> Counter(10)
+       // i >= 20 -> Counter(20)
+       // otherwise -> Counter(i)
+```
+
+Each branch is a transition with the shared source. Its guard can read
+bindings from the source and the event input. Explicit guards are
+unordered, and overlapping explicit branches get the usual warning.
+
+An optional `// otherwise` branch must follow at least one explicit
+guard and end the group. It applies when none of the group's explicit
+guards hold, in this example when `10 <= i < 20`. Without it, the group
+contributes no applicable transition when all its guards fail. A separate
+transition for the same event can still apply or overlap with the
+fallback. The word `otherwise` marks a fallback when it is the entire
+guard before `->`.
+
+A group can also appear within a shared path branch. The next `=>` or
+`::` ends the group:
+
+```
+adjust :: App
+       => Counter(Int#i)
+       // i < 10 -> Counter(10)
+       // i >= 20 -> Counter(20)
+       // otherwise -> Counter(i)
+```
 
 #### Named paths (__path)
 

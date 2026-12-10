@@ -10,6 +10,9 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- Several guarded branches can share one source, including inside a
+  shared path. An optional final `// otherwise` branch follows one or
+  more explicit guards and applies when none of them hold.
 - Projection paths can select a sum variant's payload, as in
   `__from base.Root / base.Session.Open`. A projection is absent while
   the selected variant is inactive.

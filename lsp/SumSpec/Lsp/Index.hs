@@ -193,23 +193,27 @@ bindings env p = [occName o | o <- pattern env [] p, occKind o == KValue, occDef
 transition :: Model -> Scope -> Transition -> [Occurrence]
 transition env inputs (Transition shared branches) =
   concat [fst (path env p) <> foldMap (elementKey outer) key | Shared p key <- shared]
-    <> concatMap branch branches
+    <> concatMap group groups
   where
     -- @x@ in a shared @L[each #x ...] =>@ is named for every branch.
     keys =
       [x | Shared _ (Just k) <- shared, Just x <- [keyBinder k]]
-    outer = inputs <> keys <> concatMap (concatMap (bindings env) . branchFrom) branches
-    branch (Branch from guard to annotations dispatch) =
-      concatMap (pattern env scope) from
-        <> maybe [] (guardOcc env scope) guard
+    groups = groupBranches branches
+    outer =
+      inputs <> keys <> concatMap (concatMap (bindings env) . branchFrom . NE.head) groups
+    group bs =
+      concatMap (pattern env scope) from <> concatMap (branch scope) bs
+      where
+        from = branchFrom (NE.head bs)
+        scope = inputs <> keys <> concatMap (bindings env) from
+    branch scope (Branch _ guard to annotations dispatch _) =
+      maybe [] (guardOcc env scope) guard
         <> concatMap (pattern env scope) to
         <> concat
           [ baseEventUse env e : concatMap (pattern env scope) args
           | Dispatch e args <- toList dispatch
           ]
         <> map (annotation env) annotations
-      where
-        scope = inputs <> keys <> concatMap (bindings env) from
 
 guardOcc :: Model -> Scope -> Guard -> [Occurrence]
 guardOcc env scope = \case

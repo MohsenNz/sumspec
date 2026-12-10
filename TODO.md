@@ -85,7 +85,7 @@ update before any code:
 - [x] Alternatives in a pattern (`Page.{Home | Logs}`).
 - [x] Branches on a shared path (`:: App => A -> B => C -> D`), with `/`
       chaining shared paths.
-- [ ] Branches on a guard (`f :: T(Int#i) // i < 10 -> ... // i >= 10 -> ...`).
+- [x] Branches on a guard, with an optional `// otherwise` fallback.
 - [x] Annotations (`__annotations`), also on transitions: names
       checked, arguments opaque.
 - [x] Layered specs (core and UI): `__imports`, qualified names, events

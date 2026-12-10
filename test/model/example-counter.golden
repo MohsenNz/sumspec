@@ -1,0 +1,15 @@
+types
+  App : product of Counter, Mode
+  Counter : newtype of Int
+  Int : atomic __int
+  Mode : sum of Manual, Automatic
+variants
+  Automatic : Mode
+  Manual : Mode
+constants
+events
+  adjust : 3 transitions
+  clamp : 3 transitions
+  reset : 2 transitions
+annotations
+root App

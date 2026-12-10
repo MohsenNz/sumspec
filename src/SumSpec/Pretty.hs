@@ -83,22 +83,33 @@ renderDefinition = \case
       indent = "\n" <> T.replicate (T.length heading) " "
       -- One branch goes on the line of its shared paths; several go one
       -- per line, each @=>@ under the @::@.
-      renderTransition (Transition paths branches) = case (paths, branches) of
-        ([], b :| _) -> ":: " <> renderBranch b
-        (_, b :| []) -> ":: " <> shared <> " => " <> renderBranch b
-        _ ->
+      renderTransition (Transition paths branches) = case (paths, groupBranches branches) of
+        ([], bs :| _) -> ":: " <> renderBranch bs
+        (_, (b :| []) :| [])
+          | Nothing <- branchGroup b ->
+              ":: " <> shared <> " => " <> renderBranch (pure b)
+        (_, groups) ->
           ":: "
             <> shared
-            <> T.concat [indent <> "=> " <> renderBranch b | b <- NE.toList branches]
+            <> T.concat [indent <> "=> " <> renderBranch bs | bs <- NE.toList groups]
         where
           shared = T.intercalate " / " (map renderShared paths)
-      renderBranch (Branch from guard to notes dispatch) =
-        renderSide from
-          <> maybe "" ((" // " <>) . renderGuard) guard
-          <> " -> "
-          <> renderSide to
-          <> maybe "" renderDispatch dispatch
-          <> renderAnnotations notes
+      renderBranch bs@(first :| _) =
+        renderSide (branchFrom first) <> case branchGroup first of
+          Nothing -> maybe "" ((" // " <>) . renderGuard) (branchGuard first) <> renderTarget first
+          Just _ -> foldMap renderArm bs
+        where
+          isFallback = maybe False guardIsOtherwise . branchGroup
+          renderArm b =
+            indent <> "  // " <> condition b <> renderTarget b
+          condition b = case (isFallback b, branchGuard b) of
+            (False, Just g) -> renderGuard g
+            _ -> "otherwise"
+      renderTarget b =
+        " -> "
+          <> renderSide (branchTo b)
+          <> maybe "" renderDispatch (branchDispatch b)
+          <> renderAnnotations (branchAnnotations b)
       renderDispatch (Dispatch event args) =
         " >> "
           <> nameText event

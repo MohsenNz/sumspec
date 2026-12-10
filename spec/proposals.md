@@ -329,50 +329,12 @@ Version impact: additive.
 `L[x]#t` names the element, with the element type (`Todo`), not the
 list type. Not allowed yet.
 
-## Branches on a guard
+## Shared source factors across branches
 
 Version impact: additive.
 
-Builds on branches (see "Branches" under "Shared path" in `spec-v1.md`).
-Several conditions on one source, with the source written once and one
-`//` per branch:
-
-    f :: T(Int#i)
-      // i <  10 -> ...
-      // i >= 10 -> ...
-
-Means:
-
-    f :: T(Int#i) // i <  10 -> ...
-      :: T(Int#i) // i >= 10 -> ...
-
-It's for a long source that only a condition splits. A split on variants
-is a branch on a shared path, which can also bind values:
-
-    toggleTodo TodoId#id
-      :: Todos[id]
-      => Completion.Active -> Completion.Completed
-      => Completion.Completed -> Completion.Active
-
-Rules:
-
-- Each branch is a transition with the shared source and its own guard.
-  The checker works on the expanded transitions, so overlap needs nothing
-  new: `i < 10` and `i < 20` warn.
-- A branch binds nothing, as every guard: `// Mode.Editing(#t) -> ...`
-  stays an error. Bind on the source, or use branches on a shared path.
-- Branches have no order: it reads like a `case`, but the first branch
-  that holds doesn't win, and overlapping branches warn.
-- Nothing checks that the branches cover every case. When none holds,
-  the event doesn't apply, as with any guard.
-- No `otherwise` branch: it would depend on the other branches, so a
-  branch would no longer be one transition.
-
-Open:
-
-- How it combines with branches on a shared path
-  (`:: App => Src // g -> T // h -> U => ...`), and its canonical layout.
-- A factor shared by branches, such as
-  `AircraftLink.Connected(Aircraft(Feed.Stale))` in every source of
-  `linkLossEvent`: `/` can't hold it, since it sits beside `Page`, not
-  around it.
+Some branches repeat a source factor that sits beside the part being
+changed. For example, the sources of `linkLossEvent` can all require
+`AircraftLink.Connected(Aircraft(Feed.Stale))` beside `Page`. A shared
+path joined by `/` describes nested parts, so it can't express that
+sibling constraint.

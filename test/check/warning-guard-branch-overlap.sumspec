@@ -1,0 +1,10 @@
+__atomics { Int = __int }
+__events { go }
+__init :: Counter(0)
+Counter = Int
+
+go :: Counter(#n)
+  // n < 0 -> Counter(0)
+  // n < 10 -> Counter(10)
+  // otherwise -> Counter(n)
+  :: Counter(#n) // n >= 20 -> Counter(20)

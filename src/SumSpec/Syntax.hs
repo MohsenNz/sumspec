@@ -30,6 +30,8 @@ module SumSpec.Syntax
   , Event (..)
   , Transition (..)
   , Branch (..)
+  , GuardBranch (..)
+  , groupBranches
   , Dispatch (..)
   , Guard (..)
   , CompareOp (..)
@@ -52,6 +54,7 @@ module SumSpec.Syntax
   ) where
 
 import Data.List.NonEmpty (NonEmpty)
+import Data.List.NonEmpty qualified as NE
 import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -273,8 +276,8 @@ data Transition = Transition
   { transitionShared :: [Shared]
   -- ^ The paths written once after @::@, outermost first.
   , transitionBranches :: NonEmpty Branch
-  -- ^ One branch per transition, each after @=>@. Without a shared path
-  -- there is exactly one.
+  -- ^ One branch per transition. Branches on a guard share a source
+  -- within one @=>@ branch or one plain transition.
   }
   deriving stock (Eq, Show)
 
@@ -292,8 +295,26 @@ data Branch = Branch
   -- ^ The annotations after the target.
   , branchDispatch :: Maybe Dispatch
   -- ^ The base event fired after the target, @>> core.e(x)@.
+  , branchGroup :: Maybe GuardBranch
+  -- ^ Where a shared-source guard branch was written.
   }
   deriving stock (Eq, Show)
+
+-- | The source and @//@ positions identify a guard group and its branch.
+data GuardBranch = GuardBranch
+  { guardGroupPos :: SourcePos
+  , guardBranchPos :: SourcePos
+  , guardIsOtherwise :: Bool
+  }
+  deriving stock (Eq, Show)
+
+-- | The branches written under each source, in source order.
+groupBranches :: NonEmpty Branch -> NonEmpty (NonEmpty Branch)
+groupBranches = NE.groupBy1 sameSource
+  where
+    sameSource a b = case (branchGroup a, branchGroup b) of
+      (Just x, Just y) -> guardGroupPos x == guardGroupPos y
+      _ -> False
 
 -- | @>> core.e(args)@: the event of a base spec a transition fires, in the
 -- same step, with the arguments of its input. No arguments when it takes

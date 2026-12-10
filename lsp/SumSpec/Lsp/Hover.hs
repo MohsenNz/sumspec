@@ -176,7 +176,7 @@ patternUse spec n = find ((== Just n) . useHead) (concatMap definition (specDefi
                 <> maybe [] guardPatterns g
                 <> concat [concatMap pattern args | Dispatch _ args <- toList d]
             | Transition paths branches <- toList transitions
-            , Branch from g to _ d <- toList branches
+            , Branch from g to _ d _ <- toList branches
             ]
       _ -> []
     pattern p =
@@ -206,7 +206,7 @@ eventValues (Event _ input transitions) =
           <> concatMap pattern (toList to)
           <> maybe [] guardValues guard
       | Transition _ branches <- toList transitions
-      , Branch from guard to _ _ <- toList branches
+      , Branch from guard to _ _ _ <- toList branches
       ]
   where
     pattern = \case

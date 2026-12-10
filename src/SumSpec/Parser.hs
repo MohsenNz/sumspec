@@ -19,6 +19,7 @@ import Data.List (intercalate)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
 import Data.Maybe (fromMaybe, isJust)
+import Data.Semigroup (sconcat)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Void (Void)
@@ -473,8 +474,8 @@ eventDef =
     <*> ((:|) <$> transition <*> many transition)
 
 -- transition = "::" , ( shared , { "/" , shared } , branch , { branch }
---                     | pattern , [ guard ] , "->" , pattern ,
---                       [ dispatch ] , { annotation } ) ;
+--                     | pattern , ( target | guard_branch , { guard_branch } ,
+--                                     [ fallback , target ] ) ) ;
 --
 -- A shared path starts like a pattern; the "/" or "=>" after it tells
 -- them apart.
@@ -483,27 +484,46 @@ transition = do
   _ <- symbol "::"
   paths <- option [] (try (sepBy1 shared slash <* lookAhead (symbol "=>")))
   case paths of
-    [] -> Transition [] . pure <$> plain
-    _ -> Transition paths <$> ((:|) <$> branch <*> many branch)
+    [] -> Transition [] <$> branchRest one
+    _ -> Transition paths . sconcat <$> ((:|) <$> branch <*> many branch)
   where
-    plain = branchRest one
     one = (:| []) <$> pattern
 
--- branch = "=>" , arguments , [ guard ] , "->" , arguments ,
---          [ dispatch ] , { annotation } ;
-branch :: Parser Branch
+-- branch = "=>" , arguments , ( shared_target | shared_guard_branch ,
+--                               { shared_guard_branch } , [ fallback , shared_target ] ) ;
+branch :: Parser (NonEmpty Branch)
 branch = symbol "=>" *> branchRest arguments
 
 -- A branch after its "=>", or a transition without shared paths, whose
 -- sides are read by the given parser.
-branchRest :: Parser (NonEmpty Pattern) -> Parser Branch
+branchRest :: Parser (NonEmpty Pattern) -> Parser (NonEmpty Branch)
 branchRest side = do
+  groupPos <- getSourcePos
   from <- side
-  g <- optional guard
-  to <- symbol "->" *> side
-  d <- optional dispatch
-  notes <- many annotation
-  pure (Branch from g to notes d)
+  let
+    target g site = do
+      to <- symbol "->" *> side
+      d <- optional dispatch
+      notes <- many annotation
+      pure (Branch from g to notes d site)
+    guarded (offset, pos, condition) = do
+      let site = GuardBranch groupPos pos (not (isJust condition))
+      (offset,) <$> target condition (Just site)
+  optional guard >>= \case
+    Nothing -> pure <$> target Nothing Nothing
+    Just (offset, _, Nothing) ->
+      failAt offset "otherwise requires a preceding explicit guard in this group"
+    Just first -> do
+      (_, firstBranch) <- guarded first
+      rest <- many (guard >>= guarded)
+      case dropWhile (isJust . branchGuard . snd) rest of
+        _ : (offset, next) : _
+          | Nothing <- branchGuard next ->
+              failAt offset "a guard group can have only one otherwise"
+          | otherwise -> failAt offset "otherwise must be the last branch in its guard group"
+        _ -> pure $ case rest of
+          [] -> pure firstBranch {branchGroup = Nothing}
+          _ -> firstBranch :| map snd rest
 
 -- dispatch = DISPATCH , QLOWER , [ "(" , arguments , ")" ] ;
 --
@@ -521,9 +541,18 @@ dispatch = do
           <> "such as core."
           <> T.unpack (nameText n)
 
--- guard = "//" , predicate ;
-guard :: Parser Guard
-guard = symbol "//" *> predicate
+-- The fallback word is contextual: `otherwise == 1` can still read a
+-- value named otherwise.
+guard :: Parser (Int, SourcePos, Maybe Guard)
+guard = do
+  pos <- getSourcePos
+  _ <- symbol "//"
+  offset <- getOffset
+  condition <-
+    (Nothing <$ try (keyword "otherwise" <* lookAhead (symbol "->")))
+      <|> Just
+      <$> predicate
+  pure (offset, pos, condition)
 
 -- predicate = conjunction , { "or" , conjunction } ;
 predicate :: Parser Guard

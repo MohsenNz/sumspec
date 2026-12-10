@@ -58,6 +58,7 @@ corpus dir = do
 examples :: [FilePath]
 examples =
   [ "example/drone.sumspec"
+  , "example/counter.sumspec"
   , "example/todomvc.sumspec"
   , "example/git.sumspec"
   , "example/todo-core.sumspec"
@@ -169,7 +170,7 @@ specPaths spec = concatMap definition (specDefinitions (expansionSpec (expandSpe
                 <> concatMap pattern (toList from <> toList to)
                 <> maybe [] guardPaths guard
             | Transition shared branches <- toList transitions
-            , Branch from guard to _ _ <- toList branches
+            , Branch from guard to _ _ _ <- toList branches
             ]
     pattern = \case
       PatternPath p args -> p : concatMap pattern args

@@ -1,0 +1,12 @@
+test/check/warning-guard-branch-overlap.sumspec:8:3:
+  |
+8 |   // n < 10 -> Counter(10)
+  |   ^
+warning: go: this transition and the one on line 7 can apply to the same state, and which one happens isn't said; make their sources or guards exclude each other
+
+test/check/warning-guard-branch-overlap.sumspec:10:6:
+   |
+10 |   :: Counter(#n) // n >= 20 -> Counter(20)
+   |      ^
+warning: go: this transition and the one on line 9 can apply to the same state, and which one happens isn't said; make their sources or guards exclude each other
+

@@ -1,0 +1,30 @@
+-- A guarded branch can share its source with other branches of the event.
+__atomics { Int = __int }
+__events { clamp reset adjust }
+
+__init :: App(Counter(15))
+
+App = Counter * Mode
+Counter = Int
+Mode = Manual | Automatic
+
+clamp :: Counter(#n)
+  // n < 10 -> Counter(10)
+  // n >= 20 -> Counter(20)
+  // otherwise -> Counter(n)
+
+-- This event has no applicable transition for negative values.
+reset :: Counter(#n)
+  // n == 0 -> Counter(15)
+  // n > 0 -> Counter(0)
+
+-- A guard group can be nested under each shared path branch.
+adjust Int#otherwise
+  :: App
+
+  => Mode.Manual * Counter(#n)
+  // n < otherwise  -> Counter(otherwise)
+  // otherwise      -> Counter(n)
+
+  => Mode.Automatic * Counter(#n)
+  // n > otherwise -> Counter(otherwise)

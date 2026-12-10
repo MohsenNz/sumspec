@@ -29,6 +29,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as M
+import Data.Semigroup (sconcat)
 import Data.Set (Set)
 import Data.Set qualified as S
 import Data.Text (Text)
@@ -389,16 +390,33 @@ definition env = \case
 
 transition :: Env -> Transition -> M Transition
 transition env (Transition paths branches) =
-  Transition . concat <$> mapM (shared env) paths <*> traverse (branch env) branches
+  Transition . concat
+    <$> mapM (shared env) paths
+    <*> (sconcat <$> traverse expandGroup (groupBranches branches))
+  where
+    expandGroup group = do
+      expanded <- traverse (branch env) group
+      let
+        conditions = [g | b <- NE.toList expanded, not (isFallback b), Just g <- [branchGuard b]]
+        fallback = case conditions of
+          [] -> Nothing
+          [g] -> Just (GuardNot g)
+          g : gs -> Just (GuardNot (GuardOr (g :| gs)))
+      pure (setFallback fallback <$> expanded)
+    isFallback = maybe False guardIsOtherwise . branchGroup
+    setFallback g b
+      | isFallback b = b {branchGuard = g}
+      | otherwise = b
 
 branch :: Env -> Branch -> M Branch
-branch env (Branch from g to notes d) =
+branch env (Branch from g to notes d site) =
   Branch
     <$> traverse (pat env) from
     <*> traverse (guard env) g
     <*> traverse (pat env) to
     <*> pure notes
     <*> traverse (\(Dispatch e args) -> Dispatch e <$> mapM (pat env) args) d
+    <*> pure site
 
 guard :: Env -> Guard -> M Guard
 guard env = \case

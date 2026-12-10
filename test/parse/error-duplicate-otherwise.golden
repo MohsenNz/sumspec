@@ -1,0 +1,5 @@
+test/parse/error-duplicate-otherwise.sumspec:9:6:
+  |
+9 |   // otherwise -> Counter(2)
+  |      ^
+a guard group can have only one otherwise

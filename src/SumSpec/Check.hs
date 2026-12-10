@@ -153,7 +153,7 @@ checkSpecWith imports file source raw
         , checkProjections
             env
             (map snd inits)
-            [to | Flat _ _ _ to _ _ <- concatMap flatten events]
+            [to | Flat _ _ _ to _ _ _ <- concatMap flatten events]
         , checkHeaders spec
         , checkAnnotations spec
         , concatMap
@@ -175,7 +175,7 @@ checkSpecWith imports file source raw
         , warnSuffixSpaces
             source
             ( mapMaybe eventInput rawEvents
-                <> concat [[from, to] | Flat _ _ from to _ _ <- concatMap flatten rawEvents]
+                <> concat [[from, to] | Flat _ _ from to _ _ _ <- concatMap flatten rawEvents]
             )
         ]
     position pos = (unPos (sourceLine pos), unPos (sourceColumn pos))
@@ -311,7 +311,7 @@ checkLayer env inits rawEvents events =
     <> concat [ownership True p | (_, p) <- inits]
     <> concat
       [ onBase to <> ownership False to
-      | Flat _ _ _ to _ _ <- concatMap flatten events
+      | Flat _ _ _ to _ _ _ <- concatMap flatten events
       ]
     <> concatMap
       (checkReaction env)
@@ -563,10 +563,10 @@ subPatterns p =
 -- variants leads to a source. The event's guards and input are taken to
 -- hold. See "Dispatch" in spec-v1.md.
 checkDispatchSource :: Model -> Flat -> Dispatch -> [CheckError]
-checkDispatchSource env (Flat _ _ from _ guard _) (Dispatch e _) =
+checkDispatchSource env (Flat _ _ from _ guard _ _) (Dispatch e _) =
   case baseEvent env e of
     Right base
-      | let sources = [ownVariants s | Flat _ _ s _ _ _ <- flatten base]
+      | let sources = [ownVariants s | Flat _ _ s _ _ _ _ <- flatten base]
       , not (null sources)
       , ((facts, _) : _) <- filter (not . covered sources) clauses ->
           case [s | s <- sources, not (excludes facts s)] of
@@ -728,8 +728,8 @@ warnDispatches env events =
         <> lineOf at
         <> " can apply to the same state, and which one happens isn't said; "
         <> "make their sources or guards exclude each other"
-  | (f@(Flat _ _ from _ _ _), d) <- fired
-  , r@(Flat _ _ other _ _ at) <- reactions
+  | (f@(Flat _ _ from _ _ _ _), d) <- fired
+  , r@(Flat _ _ other _ _ at _) <- reactions
   , nameText (eventName' r) == nameText (dispatchEvent d)
   , patternKey from == patternKey other
   , mayOverlap env f r
@@ -742,7 +742,7 @@ warnDispatches env events =
       , (f, d) <- dispatches e
       ]
     reactions = concatMap flatten [e | e <- events, isJust (nameQualifier (eventName e))]
-    eventName' (Flat n _ _ _ _ _) = n
+    eventName' (Flat n _ _ _ _ _ _) = n
 
 -- ---------- Projections ----------
 
@@ -1492,7 +1492,8 @@ newtypeCycle env (TypeDef start _ _ _ _) = go [nameText start] (nameText start)
 -- target and guard): what most checks look at. The last name is where
 -- the transition is written: the head of its first source argument, so
 -- branches under one shared path are told apart.
-data Flat = Flat Name (Maybe Pattern) Pattern Pattern (Maybe Guard) Name
+data Flat
+  = Flat Name (Maybe Pattern) Pattern Pattern (Maybe Guard) Name (Maybe GuardBranch)
 
 flatten :: Event -> [Flat]
 flatten (Event n input transitions) =
@@ -1502,9 +1503,13 @@ flatten (Event n input transitions) =
       (expand paths (NE.fromList source))
       (expand paths (collapseAlts <$> to))
       (expandGuard paths <$> guard)
-      (fromMaybe (patternHead (NE.head from)) (listToMaybe picked))
+      ( case site of
+          Just b -> (patternHead (NE.head from)) {namePos = guardBranchPos b}
+          Nothing -> fromMaybe (patternHead (NE.head from)) (listToMaybe picked)
+      )
+      site
   | Transition paths branches <- NE.toList transitions
-  , Branch from guard to _ _ <- NE.toList branches
+  , Branch from guard to _ _ site <- NE.toList branches
   , (source, picked) <- expandSide from
   ]
   where
@@ -1571,7 +1576,7 @@ checkAlternatives inits events =
       [ misplaced "a target sets one state, so it has no alternatives; pick one variant" p
       | Event _ _ transitions <- events
       , Transition _ branches <- NE.toList transitions
-      , Branch _ _ to _ _ <- NE.toList branches
+      , Branch _ _ to _ _ _ <- NE.toList branches
       , p <- NE.toList to
       ]
     <> concatMap inGroups (inits <> concatMap eventPatterns events)
@@ -1700,7 +1705,7 @@ checkEvents env spec events =
 checkTransitions :: Model -> [Flat] -> [CheckError]
 checkTransitions env = concatMap checkTransition
   where
-    checkTransition (Flat _ input from to guard _) =
+    checkTransition (Flat _ input from to guard _ _) =
       checkPrimes Source from
         <> checkPrimes Target to
         <> misplacedValues from
@@ -1762,7 +1767,7 @@ checkWrittenKeys (Event _ _ transitions) =
            | (h, k@(keyName -> x)) <- concatMap manyKeys (maybe [] guardPatterns guard)
            ]
     | Transition _ branches <- NE.toList transitions
-    , Branch _ guard to _ _ <- NE.toList branches
+    , Branch _ guard to _ _ _ <- NE.toList branches
     ]
 
 -- | @L[each]@ or @L[each in xs]@ with the key named @p@, for a message
@@ -2041,7 +2046,7 @@ checkListPlaces defs inits transitions =
     <> concatMap patternLists inits
     <> concat
       [ concatMap patternLists (maybe [] pure i <> [from, to])
-      | Flat _ i from to _ _ <- transitions
+      | Flat _ i from to _ _ _ <- transitions
       ]
   where
     report term = errorAt (termName term)
@@ -2494,7 +2499,7 @@ eventPatterns (Event _ input transitions) =
     <> concat
       [ NE.toList from <> foldMap guardPatterns guard <> NE.toList to
       | Transition _ branches <- NE.toList transitions
-      , Branch from guard to _ _ <- NE.toList branches
+      , Branch from guard to _ _ _ <- NE.toList branches
       ]
 
 -- | @Head(#n)@ needs a head that holds one value.
@@ -3051,7 +3056,7 @@ listPlaces env root =
 warnListElements :: Model -> Maybe Text -> [Flat] -> [CheckError]
 warnListElements env root transitions =
   [ warningAt h (nameText n <> " " <> message)
-  | Flat n _ from _ _ _ <- transitions
+  | Flat n _ from _ _ _ _ <- transitions
   , PatternPath (h :| _) args <- [bare from]
   , Just message <- [firstJust (map (problem (nameText h) args) (placesOf (nameText h)))]
   ]
@@ -3385,10 +3390,10 @@ reachable env initial transitions =
     go found =
       let found' = found <> foldMap fire [t | t <- transitions, enabled found t]
       in  if found' == found then found else go found'
-    enabled (labels, live) (Flat _ _ from _ _ _) =
+    enabled (labels, live) (Flat _ _ from _ _ _ _) =
       patternKey from `Set.member` live
         && sourceVariants env from `Set.isSubsetOf` labels
-    fire (Flat _ input from to _ _) =
+    fire (Flat _ input from to _ _ _) =
       reach
         env
         (Map.fromList [(nameText n, k) | (n, k) <- transitionNames env input from])
@@ -3441,7 +3446,8 @@ keyBlockedTransitions env initial transitions
     heads =
       Map.fromListWith
         Set.union
-        [(nameText n, Set.singleton (patternKey from)) | Flat n _ from _ _ _ <- transitions]
+        [ (nameText n, Set.singleton (patternKey from)) | Flat n _ from _ _ _ _ <- transitions
+        ]
     severalHeads n = maybe False ((> 1) . Set.size) (Map.lookup (nameText n) heads)
 
     field names wanted p = case p of
@@ -3481,7 +3487,7 @@ keyBlockedTransitions env initial transitions
           Just v -> [if v == key then present else old]
           Nothing -> [old, present]
 
-    keyBindings t (Flat _ input from _ guard _) =
+    keyBindings t (Flat _ input from _ guard _ _) =
       Map.fromList $
         [ (nameText n, v)
         | p <- from : maybeToList input
@@ -3498,7 +3504,7 @@ keyBlockedTransitions env initial transitions
         equals n ps =
           [(nameText n, v) | Just v <- [concrete t (PatternPath ps [])]]
 
-    matches list keyType key phase ignoreKey f@(Flat _ _ from _ guard _) (variant, present) =
+    matches list keyType key phase ignoreKey f@(Flat _ _ from _ guard _ _) (variant, present) =
       positive from && any clause (maybe [([], [])] patternClauses guard)
       where
         names = transitionNameMap env f
@@ -3545,7 +3551,7 @@ keyBlockedTransitions env initial transitions
             next = states <> more
           in
             if next == states then states else close next
-        successors states f@(Flat n _ from target _ _) =
+        successors states f@(Flat n _ from target _ _ _) =
           Set.fromList
             [ (v', k')
             | state@(v, k) <- Set.toList states
@@ -3601,7 +3607,7 @@ warnReachability env inits transitions = case inits of
           dead =
             [ warningAt at $
                 nameText n <> ": this transition can never happen: " <> reason
-            | (index, Flat n _ from _ _ at) <- indexed
+            | (index, Flat n _ from _ _ at _) <- indexed
             , Just reason <-
                 [ case Map.lookup index blocked of
                     Just k -> Just ("its key test on " <> k <> " cannot hold in any reachable state")
@@ -3654,22 +3660,26 @@ warnOverlaps env transitions =
                then "make their sources or guards exclude each other"
                else "give their sources different variants"
            )
-  | (i, t@(Flat n _ _ _ guard at)) <- indexed
-  , Just (Flat _ _ _ _ earlierGuard earlierAt) <-
+  | (i, t@(Flat n _ _ _ guard at _)) <- indexed
+  , Just (Flat _ _ _ _ earlierGuard earlierAt _) <-
       [find (overlaps t) [e | (j, e) <- indexed, j < i]]
   ]
   where
     indexed = zip [0 :: Int ..] transitions
-    overlaps t@(Flat n _ from _ _ _) u@(Flat m _ other _ _ _) =
+    overlaps t@(Flat n _ from _ _ _ a) u@(Flat m _ other _ _ _ b) =
       nameText n == nameText m
         && patternKey from == patternKey other
+        && not (fallbackAndSibling a b)
         && mayOverlap env t u
+    fallbackAndSibling (Just a) (Just b) =
+      guardGroupPos a == guardGroupPos b && guardIsOtherwise a /= guardIsOtherwise b
+    fallbackAndSibling _ _ = False
 
 -- | Whether two transitions can apply to the same state: their sources
 -- pick no different variants at one place, and their guards can hold
 -- together.
 mayOverlap :: Model -> Flat -> Flat -> Bool
-mayOverlap env t@(Flat _ _ from _ g _) u@(Flat _ _ other _ h _) =
+mayOverlap env t@(Flat _ _ from _ g _ _) u@(Flat _ _ other _ h _ _) =
   not (excludes (fixedVariants from) (fixedVariants other))
     && guardsMayHold env (transitionNameMap env t, g) (transitionNameMap env u, h)
 
@@ -3926,7 +3936,7 @@ guardsMayHold env (names1, g) (names2, h) =
 -- | The names a transition can use: the ones its input and its source
 -- bind, with the type of each.
 transitionNameMap :: Model -> Flat -> Names
-transitionNameMap env (Flat _ input from _ _ _) =
+transitionNameMap env (Flat _ input from _ _ _ _) =
   Map.fromList [(nameText n, k) | (n, k) <- transitionNames env input from]
 
 -- | A guard is read where the source is, so each pattern in it (already
@@ -3950,7 +3960,7 @@ checkGuards env transitions =
            ]
         <> concat [checkComparison env names op l r | (op, l, r) <- guardComparisons g]
         <> concat [checkMembership env names l ys | (l, ys) <- guardMemberships g]
-    | t@(Flat _ _ from _ (Just g) _) <- transitions
+    | t@(Flat _ _ from _ (Just g) _ _) <- transitions
     , let names = transitionNameMap env t
     ]
   where
