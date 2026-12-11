@@ -23,6 +23,7 @@
     in
     {
       packages.default = sumspecWithGraphviz;
+      packages.unwrapped = sumspec;
 
       apps.default = flake-utils.lib.mkApp { drv = sumspecWithGraphviz; exePath = "/bin/sumspec"; };
 
@@ -38,7 +39,9 @@
             # pkgs.pkg-config
           ];
           shellHook = ''
-            source ./.env
+            if [ -f ./.env ]; then
+              source ./.env
+            fi
           '';
         };
 

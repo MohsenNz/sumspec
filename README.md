@@ -222,6 +222,16 @@ installing again fails with "already added".
 Or run it without installing: `nix run . -- check FILE`. To build it with
 cabal, run the tests, or contribute, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
+### Download a release binary
+
+Download the archive for your system from the [latest GitHub Release](https://github.com/MohsenNz/sumspec/releases/latest),
+extract it, and run `./sumspec` from the extracted directory. On Ubuntu 24.04
+x86-64, install the runtime libraries with
+`sudo apt-get install libgmp10 libffi8 libelf1t64 libdw1t64 libnuma1`.
+On Apple Silicon macOS 15, keep the archive's `lib` directory alongside
+`sumspec`. Install Graphviz and put `dot` on your `PATH` for HTML and SVG
+diagram rendering.
+
 ### Add SumSpec to a project's Nix dev shell
 
 Add `sumspec` as a flake input and include `sumspec.packages.${system}.default`

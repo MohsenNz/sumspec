@@ -98,9 +98,10 @@ tool.
 
 ## Releasing
 
-1. Decide the language version of the release: unchanged if no entry
-   under **Unreleased** is a language change, the next minor version if
-   all the language changes are additive, or the next major version.
+1. Use language version 1.0 for the first release. For later releases,
+   keep the language version if there are no language changes, bump the
+   minor version for additive changes, or bump the major version for
+   breaking changes.
 2. Move the **Unreleased** entries in `CHANGES.md` under the new tool
    version, with the date and the language version.
 3. Set `version:` in `sumspec.cabal` to the new tool version. If the
@@ -108,7 +109,13 @@ tool.
    `src/SumSpec/Version.hs`.
 4. Add the "Added in" notes for the release's language features, and
    update the version stated at the top of `spec-v<major>.md`.
-5. Commit, and tag the commit `v<tool version>` (e.g. `v0.1.0.0`).
+5. Push the release commit to `main`. Run **Build SumSpec** from GitHub
+   Actions with the **publish** input enabled.
+6. After the Linux and macOS archives pass their checks, GitHub Actions
+   creates the tag for the version in `sumspec.cabal` (for example
+   `v0.1.0.0`), attaches the archives and `SHA256SUMS`, and marks the
+   release as **Latest**. Leave **publish** disabled for a manual build
+   that only uploads workflow artifacts.
 
 Tags are for tool releases only; `CHANGES.md` says which language
 version each release implements.

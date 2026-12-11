@@ -291,6 +291,8 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- GitHub Releases provides downloadable SumSpec binaries for Linux x86-64
+  and Apple Silicon macOS.
 - `sumspec diagram FILE --format mermaid` exports a grouped whole-spec diagram.
   The offline HTML report includes a pannable, zoomable overview with links to
   workflow and event details. Whole-spec SVG and DOT exports are also available.

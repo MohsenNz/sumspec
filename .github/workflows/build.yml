@@ -1,0 +1,141 @@
+name: Build SumSpec
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the Cabal version as the latest GitHub Release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux-x86_64
+          - runner: macos-15
+            platform: macos-aarch64
+    runs-on: ${{ matrix.runner }}
+    env:
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - name: Build and check the Nix package
+        run: |
+          nix build .#default
+          ./result/bin/sumspec check example/git.sumspec
+      - name: Run the Cabal tests
+        if: runner.os == 'Linux'
+        run: |
+          nix develop -c cabal update
+          nix develop -c cabal build all --enable-tests
+          nix develop -c cabal test all --test-show-details=failures
+      - name: Prepare the release archive
+        shell: bash
+        run: |
+          version=$(awk '$1 == "version:" { print $2; exit }' sumspec.cabal)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]
+
+          archive="sumspec-v$version-$PLATFORM"
+          package_dir="$RUNNER_TEMP/$archive"
+          mkdir -p "$package_dir" dist
+          nix build .#unwrapped --out-link "$RUNNER_TEMP/sumspec-unwrapped"
+          install -m 755 "$RUNNER_TEMP/sumspec-unwrapped/bin/sumspec" "$package_dir/sumspec"
+          cp example/git.sumspec "$package_dir/example.sumspec"
+
+          case "$RUNNER_OS" in
+            Linux)
+              nix shell --inputs-from . nixpkgs#patchelf -c patchelf \
+                --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath "$package_dir/sumspec"
+              ;;
+            macOS)
+              nix shell --inputs-from . nixpkgs#macdylibbundler -c dylibbundler \
+                --bundle-deps --fix-file "$package_dir/sumspec" \
+                --create-dir --dest-dir "$package_dir/lib" --install-path '@executable_path/lib/'
+              ;;
+          esac
+
+          tar -czf "dist/$archive.tar.gz" -C "$RUNNER_TEMP" "$archive"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sumspec-${{ matrix.platform }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  smoke-test:
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux-x86_64
+          - runner: macos-15
+            platform: macos-aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: sumspec-${{ matrix.platform }}
+      - name: Install Linux runtime libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgmp10 libffi8 libelf1t64 libdw1t64 libnuma1
+      - name: Run the extracted binary without Nix
+        shell: bash
+        run: |
+          tar -xzf sumspec-*.tar.gz
+          cd sumspec-*/
+          ./sumspec check example.sumspec
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: smoke-test
+    runs-on: ubuntu-24.04
+    concurrency: publish-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: sumspec-*
+          merge-multiple: true
+      - name: Publish the GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(awk '$1 == "version:" { print $2; exit }' sumspec.cabal)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          tag_ref="refs/tags/$tag"
+          tag_commit=$(git ls-remote --tags origin "$tag_ref" "$tag_ref^{}" | awk -v ref="$tag_ref" '
+            $2 == ref { object = $1 }
+            $2 == ref "^{}" { commit = $1 }
+            END { print commit ? commit : object }
+          ')
+          if [[ -n "$tag_commit" && "$tag_commit" != "$GITHUB_SHA" ]]; then
+            echo "$tag already points to a different commit" >&2
+            exit 1
+          fi
+
+          archives=("sumspec-$tag-linux-x86_64.tar.gz" "sumspec-$tag-macos-aarch64.tar.gz")
+          sha256sum -- "${archives[@]}" > SHA256SUMS
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest --generate-notes --title "$tag" \
+            -- "${archives[@]}" SHA256SUMS

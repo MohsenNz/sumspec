@@ -75,7 +75,8 @@ The plan is in `docs/lsp.md`. In order:
 - [ ] {Optional, later} A tree-sitter grammar.
 
 ### Versioning
-- [ ] Release 0.1.0.0: date it in `CHANGES.md`, then tag `v0.1.0.0`.
+- [ ] Release 0.1.0.0: date it in `CHANGES.md`, then run **Build SumSpec**
+      with publishing enabled.
 
 ### Later (`spec/proposals.md`)
 Not part of v1. Each one changes the semantics, so it needs a spec
