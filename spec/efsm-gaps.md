@@ -41,10 +41,10 @@ Rules:
 
 1. A local transition changes exactly one occurrence of its type, never
    all of them. An element path over several elements (`L[each #x in xs]`
-   in `spec-v1.md`) changes each listed element instead.
+   in `sumspec.md`) changes each listed element instead.
 2. Inside a list, the element is picked by comparing its key with a
    named input; without that, which element changes isn't said.
-   Decided; see "Keys" under "Named values" in `spec-v1.md`:
+   Decided; see "Keys" under "Named values" in `sumspec.md`:
 
        toggleTodo TodoId#id :: Todo(id * Completion.Active) -> Todo(Completion.Completed)
 
@@ -53,7 +53,7 @@ Rules:
    the element can't pick an element of an outer list: decided,
    with keyed lists (`Todos = [Todo by TodoId]`) and element paths
    (`Projects[p](Todos[t](...))`); see "Keyed lists" and "Element
-   paths" in `spec-v1.md`.
+   paths" in `sumspec.md`.
 
 3. The checker rejects a local transition whose type occurs at more than
    one place of the root that isn't the same list. Such a transition is
@@ -86,8 +86,8 @@ To decide:
 ## 3. Updates say what changes, not how
 
 Status: Part A (named values) decided (see "Named values" in
-`spec-v1.md`); Part B replaced by arithmetic in targets, now in v1 (see
-"Computed values" in `spec-v1.md`); Part C open.
+`sumspec.md`); Part B replaced by arithmetic in targets, now in v1 (see
+"Computed values" in `sumspec.md`); Part C open.
 
 `Todos'` says the todos get a new value. It doesn't say a todo was added,
 removed or edited, or how `ItemsLeft'` relates to `Todos'`. An EFSM's
@@ -127,7 +127,7 @@ values, with the TodoMVC example and the syntax under discussion.
 
 **Part C, list updates.** Empty list values, single-key insert and
 delete, and bulk deletion are in v1. See
-[inserting and deleting elements](spec-v1.md#inserting-and-deleting-elements).
+[inserting and deleting elements](sumspec.md#inserting-and-deleting-elements).
 The earlier action-clause sketch follows.
 
 An action clause, between
@@ -141,7 +141,7 @@ the source and the target, says how a value changes, like an EFSM's
 
 - An action works on a named value from the source (`ts`). `ts[id]` is
   the element whose key is `id`, as in "Element paths" in
-  `spec-v1.md`.
+  `sumspec.md`.
 - A part changed by an action isn't primed or set in the target: the
   action is the only place that says how it changes (`Todos'` is gone
   above).
@@ -156,7 +156,7 @@ the source and the target, says how a value changes, like an EFSM's
 
 `__each` is in v1 as an element path: `L[each] => P` applies `P` to every
 element that matches its source (see "Every element that matches" in
-`spec-v1.md`).
+`sumspec.md`).
 
 The action doesn't make the second transition of `deleteTodo` (to
 `Screen.NoTodos` when the last todo goes) or `ToggleAll'` and `Footer'`
@@ -180,7 +180,7 @@ Open questions for C (the questions about derivations went with Part B):
 ## 4. Event inputs and outputs
 
 Status: inputs decided (see "Event inputs" in
-`spec-v1.md`); outputs decided: not in the language.
+`sumspec.md`); outputs decided: not in the language.
 
 An event is only a name. It takes no input, so the typed text in
 `NewTodo.Typing(Text)` appears only as "Text has some value". It
@@ -200,7 +200,7 @@ To decide:
     (`saved`, `failed`).
   - What the types can't say (which API, a debounce) is metadata, so
     it goes in an annotation on the transition (see "Annotations
-    (@name)" in `spec-v1.md`), not in a second, typed mechanism.
+    (@name)" in `sumspec.md`), not in a second, typed mechanism.
   - Considered and dropped: an `__effects` block with typed payloads
     and a `! effect(x)` clause on transitions. It adds checking
     (payload types, every effect emitted) at the cost of a block, a
@@ -233,14 +233,14 @@ To decide:
   model), `rebaseContinue` and `rebaseFinished` (until a guard can test
   that a list is empty). The transitions of an
   event are already written together, in order (see "Several
-  transitions for one event" in `spec-v1.md`).
+  transitions for one event" in `sumspec.md`).
 - The checker already warns about two transitions of one event, on
   the same type, whose sources can match the same state (see "Several
-  transitions for one event" in `spec-v1.md`).
+  transitions for one event" in `sumspec.md`).
 
 ## 6. Initial state
 
-Status: decided (see "Initial state" in `spec-v1.md`).
+Status: decided (see "Initial state" in `sumspec.md`).
 
 An EFSM has an initial control state and initial values for its
 variables. `App` used to be the type of every state, not the state the
@@ -256,12 +256,12 @@ Still open:
 - Empty values: whether a list left out of `__init` starts empty
   (ties in with 7).
 - The checker warns about variants the app never reaches, from
-  `__init` (see "Initial state" in `spec-v1.md`).
+  `__init` (see "Initial state" in `sumspec.md`).
 
 ## 7. Values inside a new state
 
 Status: decided in part. Literals, constants and arithmetic in targets
-and `__init` are in v1 (see "Computed values" in `spec-v1.md`); the
+and `__init` are in v1 (see "Computed values" in `sumspec.md`); the
 warning below is still open.
 
 Inside a new state, a part that's left out may have any value:
@@ -281,7 +281,7 @@ Decision:
   `About __default Closed`, `Zoom = Int __default 16`, which the checker
   checks: a part a new state or `__init` leaves out takes its type's
   default, and is unspecified only without one (see "Defaults" in
-  `spec-v1.md`).
+  `sumspec.md`).
 - **A literal in a target sets the value**, as a constant that fits its
   type: `Footer(ItemsLeft(1))`. It only narrows "any value" to one value,
   as a variant in a target already does. It also works in `__init`

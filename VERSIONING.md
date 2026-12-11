@@ -4,7 +4,7 @@ SumSpec has two version numbers that change for different reasons.
 
 | | Example | Changes when | Recorded in |
 |---|---|---|---|
-| **Language version** | `1.0`, `1.1`, `2.0` | The language changes | `spec/spec-v<major>.md`, `CHANGES.md` |
+| **Language version** | `1.0`, `1.1`, `2.0` | The language changes | [Language specification](spec/sumspec.md), `CHANGES.md` |
 | **Tool version** | `0.1.0.0` | Every release of `sumspec` | `sumspec.cabal`, `CHANGES.md` |
 
 The language version belongs to the language, not to the `sumspec`
@@ -18,7 +18,7 @@ the language, so none of the rules below apply yet. The language is
 **1.0, in development**:
 
 - Every change, additive or breaking, goes straight into 1.0 and
-  `spec/spec-v1.md`.
+  `spec/sumspec.md`.
 - No version checks in the tool, no "Added in" notes, and no warnings
   kept for older forms. A form that's removed is just an error.
 - `CHANGES.md` describes the language as it is, under **Unreleased**.
@@ -43,13 +43,16 @@ document don't change the language, so they don't change its version.
 A spec written for `1.1` is valid in `1.2` and every later `1.x`, with
 the same meaning. It isn't necessarily valid in `1.0` or in `2.0`.
 
-### One document per major version
+### Language specification files
 
-- `spec/spec-v1.md` is the complete definition of every `1.x` version.
-  It's a living document: each minor version adds to it.
-- When `2.0` starts, `spec/spec-v2.md` is written as a complete
-  document, not a diff. `spec-v1.md` is then frozen; only corrections
-  go into it.
+- [`spec/sumspec.md`](spec/sumspec.md) defines the language throughout
+  the 1.x series. Each minor version adds to the document.
+- When 2.0 ships, move the 1.x definition to `spec/sumspec-v1.md`, put
+  the full 2.x definition in `spec/sumspec-v2.md`, and turn
+  `spec/sumspec.md` into an index linking to the current definition and
+  older versions. Later major versions get their own files and index
+  entries. Limit edits to older definitions to corrections and
+  clarifications.
 - `spec/grammar.ebnf` describes the current language version.
 - `spec/proposals.md` holds ideas that are in no version yet. Each
   proposal says whether it's additive (next minor version) or breaking
@@ -59,7 +62,7 @@ the same meaning. It isn't necessarily valid in `1.0` or in `2.0`.
 
 Everything in a major version's first release (`1.0`, `2.0`) needs no
 note. Every feature added in a later minor version gets a line under
-its section heading in `spec-v<major>.md`:
+its section heading in the current language definition.
 
 ```
 ## Event inputs
@@ -108,7 +111,7 @@ tool.
    language version changed, also set `latestVersion` in
    `src/SumSpec/Version.hs`.
 4. Add the "Added in" notes for the release's language features, and
-   update the version stated at the top of `spec-v<major>.md`.
+   update the version stated at the top of the current language definition.
 5. Push the release commit to `main`. Run **Build SumSpec** from GitHub
    Actions with the **publish** input enabled.
 6. After the Linux and macOS archives pass their checks, GitHub Actions
@@ -124,9 +127,11 @@ version each release implements.
 
 1. Collect the breaking changes and release them together, not one at a
    time.
-2. Copy `spec/spec-v<N>.md` to `spec/spec-v<N+1>.md`, apply the changes,
-   and remove the "Added in" notes (everything in `<N+1>.0` is part of
-   it from the start).
+2. Copy the current definition to `spec/sumspec-v<N+1>.md`, apply the
+   changes, and remove the "Added in" notes for features carried into the
+   new major version. For 2.0, also move the 1.x definition to
+   `spec/sumspec-v1.md` and create the index at `spec/sumspec.md`. For
+   later major versions, update the index.
 3. Update `spec/grammar.ebnf`, the checker and the tests.
 4. Update the examples in `example/` to the new version. Older versions
    of them stay in the git history.

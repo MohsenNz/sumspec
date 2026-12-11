@@ -9,7 +9,7 @@
 --
 -- On the target side of a transition, a part that is left out, or
 -- written without a prime, keeps its value; a primed part (Files') gets
--- a new value. See "Source and target" in spec/spec-v1.md.
+-- a new value. See "Source and target" in spec/sumspec.md.
 --
 -- Files and Branches are keyed lists: a file is identified by its Path,
 -- and a branch by its BranchName. An event on one file takes a Path

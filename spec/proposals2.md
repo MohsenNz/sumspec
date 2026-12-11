@@ -1,6 +1,6 @@
 # SumSpec: proposed features
 
-Gaps found while auditing the Parvaz specs against `sumspec-spec-v1.md` (2026-11). Each
+Gaps found while auditing the Parvaz specs against `sumspec.md` (2026-11). Each
 names the problem it solves, a sketch of the syntax, and what the checker would gain.
 Ordered by value to the Parvaz specs.
 
@@ -9,7 +9,7 @@ Ordered by value to the Parvaz specs.
 Implemented in v1. Parvaz's run panel reads mission measurements through
 `core.Missions[core.Run.Active / core.At]`. The projection is absent when
 the key path cannot be read or the list has no matching entry. See
-[Keys from base state](spec-v1.md#projections-__from).
+[Keys from base state](sumspec.md#projections-__from).
 
 ## 2. Computed values
 
@@ -85,9 +85,9 @@ key, and `-L[k]` deletes an element at a present key. Parvaz uses these
 operations in `addMission`, `copyMission`, `deleteMission`, and
 `removeDevice`.
 
-See the language rules for [empty list values](spec-v1.md#empty-list-values)
-and [inserting and deleting elements](spec-v1.md#inserting-and-deleting-elements),
+See the language rules for [empty list values](sumspec.md#empty-list-values)
+and [inserting and deleting elements](sumspec.md#inserting-and-deleting-elements),
 and the [implementation plan](list-updates.md). The language also supports
-[bulk deletion](spec-v1.md#bulk-deletion) and
-[reachability for concrete enum keys](spec-v1.md#key-tests-and-reachability).
+[bulk deletion](sumspec.md#bulk-deletion) and
+[reachability for concrete enum keys](sumspec.md#key-tests-and-reachability).
 Parvaz's log capacity is an implementation choice.

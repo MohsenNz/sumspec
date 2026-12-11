@@ -2,12 +2,12 @@
 
 A literal pattern says "the value is this literal": `Count(0)`,
 `Name("main")`. It would be usable where a pattern is, and a named
-constant is a name for one (see "Named constants" in `spec-v1.md`).
+constant is a name for one (see "Named constants" in `sumspec.md`).
 
 Answer each question under its **Answer:** line. The result is written
 into `proposals.md` as "Literal patterns" (question
 13, arithmetic in targets, is in v1 as "Computed values" in
-`spec-v1.md`). This file is the record of the decisions. `Leaning` is only a
+`sumspec.md`). This file is the record of the decisions. `Leaning` is only a
 starting point.
 
 ## 1. Syntax
@@ -33,7 +33,7 @@ type is always named.
 `__int` and `__text`: yes. And `__float` (float equality; an integer
 literal for a float; a decimal)? A newtype over a base (`Title("x")`
 where `Title = Text`)? An atomic with no base (none)? Reuse the
-literal-fit table in "Comparing values" in `spec-v1.md`?
+literal-fit table in "Comparing values" in `sumspec.md`?
 
 Leaning: the same table as comparisons; `__float` allowed, since the
 comparison `==` already allows it.
@@ -221,7 +221,7 @@ Leaning: yes, kept small.
 
 **Answer:** Yes, small. It is in v1 now, together with literals and
 constants as values in a target and `__init` (see "Computed values" in
-`spec-v1.md`). Unlike the first proposal below, a computed value is
+`sumspec.md`). Unlike the first proposal below, a computed value is
 always the whole argument of a head that holds one value
 (`Attempts(n + 1)`, `Link.Failed(n + 1)`), never a bare factor such as
 `(attm + 1)`; under such a head `*` multiplies, since it takes no

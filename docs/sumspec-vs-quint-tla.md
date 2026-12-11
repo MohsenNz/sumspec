@@ -223,7 +223,7 @@ one way to say each thing is easier for an AI to translate faithfully.
   weaker copy. Guards and arithmetic for describing an app are fine;
   stop before proofs.
 - **AI familiarity.** Models have seen TLA+ and some Quint, but no
-  SumSpec. The language is small, though, so the spec and `spec-v1.md`
+  SumSpec. The language is small, though, so the spec and `sumspec.md`
   fit in context.
 
 ## Position: a complement, not a rival

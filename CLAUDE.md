@@ -10,7 +10,7 @@ ones as the work changes.
 
 ## Source of truth: `spec/` and `example/`
 
-- `spec/spec-v1.md`: the language definition.
+- `spec/sumspec.md`: the language definition.
 - `spec/grammar.ebnf`: the v1 grammar (ISO EBNF). It's frozen for the
   implementation; don't change it without being asked.
 - Example specs, in `example/` at the project root. Each must parse and
@@ -24,12 +24,12 @@ ones as the work changes.
   implement them unless asked. Each says whether it's additive or
   breaking.
 
-A language change touches `spec-v1.md`, `grammar.ebnf` and the example
+A language change touches `sumspec.md`, `grammar.ebnf` and the example
 specs together; keep them in sync. A change to the language's words or
 operators also touches `syntax/sumspec.vim` in the `sumspec.nvim`
 repository. The type checker's rules are listed in
 the notes at the end of `grammar.ebnf`; the pattern rules are in
-`spec-v1.md` ("Arguments in state patterns").
+`sumspec.md` ("Arguments in state patterns").
 
 ## Versioning
 
@@ -40,9 +40,10 @@ See `VERSIONING.md`. In short:
   checks, "Added in" notes or warnings for old forms. The rules below
   apply from the first release.
 - The language version is `major.minor` (currently 1.0). A breaking
-  change raises the major version and starts `spec-v<major>.md`; an
-  additive change raises the minor version and goes into the current
-  `spec-v<major>.md` with an "Added in 1.x" line under its heading.
+  change raises the major version and starts a new versioned definition
+  as described in `VERSIONING.md`. An additive change raises the minor
+  version and goes into the current definition with an "Added in" line
+  under its heading.
 - The language version is independent of the tool version in
   `sumspec.cabal`.
 - Record every user-visible change under **Unreleased** in `CHANGES.md`,

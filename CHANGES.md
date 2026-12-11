@@ -291,6 +291,7 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- The language specification now lives at [`spec/sumspec.md`](spec/sumspec.md).
 - GitHub Releases provides downloadable SumSpec binaries for Linux x86-64
   and Apple Silicon macOS.
 - `sumspec diagram FILE --format mermaid` exports a grouped whole-spec diagram.
@@ -451,7 +452,7 @@ Language version 1.0.
 
 ### Language
 
-- First definition of the language, version 1.0, in `spec/spec-v1.md` and
+- First definition of the language, version 1.0, in `spec/sumspec.md` and
   `spec/grammar.ebnf`:
   - type definitions: sums, products, newtypes and lists, with inline
     payloads nested to any depth;

@@ -227,7 +227,7 @@ renderCheckErrors source = unlines . map render
 -- ---------- Layered specs ----------
 
 -- | The imports: one per qualifier, and a file each can read, parse and
--- check, reached through one import only. See "Import" in spec-v1.md.
+-- check, reached through one import only. See "Import" in sumspec.md.
 checkImports :: [Imported] -> [CheckError]
 checkImports imports =
   [ errorAt n $
@@ -305,7 +305,7 @@ unknownQualified env n q kind = case Map.lookup q (modelImports env) of
         <> nameLocal (nameText n)
 
 -- | The rules of a layer over its bases (see "Layered specs" in
--- spec-v1.md): the root holds each base's root, nothing but the base's
+-- sumspec.md): the root holds each base's root, nothing but the base's
 -- events writes the base's state, reactions and dispatches name the
 -- base's events, and a dispatch gives the input they take.
 checkLayer :: Model -> [(Name, Pattern)] -> [Event] -> [Event] -> [CheckError]
@@ -437,7 +437,7 @@ checkLayerRoot env inits =
       TermList t key -> termNamesIn t <> maybeToList key
 
 -- | A reaction names an event of a base, writes its input with that
--- event's input type, and fires nothing. See "Reactions" in spec-v1.md.
+-- event's input type, and fires nothing. See "Reactions" in sumspec.md.
 checkReaction :: Model -> Event -> [CheckError]
 checkReaction env (Event n input transitions) = case baseEvent env n of
   Left err -> [err]
@@ -487,7 +487,7 @@ dispatches (Event n input transitions) =
 
 -- | A dispatch names an event of a base and gives the input it takes:
 -- one name or value of the input's type, or the input type's arguments.
--- See "Dispatch" in spec-v1.md.
+-- See "Dispatch" in sumspec.md.
 checkDispatch :: Model -> Flat -> Dispatch -> [CheckError]
 checkDispatch env f (Dispatch e args) = case baseEvent env e of
   Left err -> [err]
@@ -564,7 +564,7 @@ subPatterns p =
 -- its path ('ownVariants'), include those of one of the event's sources;
 -- where they leave a sum open that a source fixes, each of the sum's
 -- variants leads to a source. The event's guards and input are taken to
--- hold. See "Dispatch" in spec-v1.md.
+-- hold. See "Dispatch" in sumspec.md.
 checkDispatchSource :: Model -> Flat -> Dispatch -> [CheckError]
 checkDispatchSource env (Flat _ _ from _ guard _ _) (Dispatch e _) =
   case baseEvent env e of
@@ -754,7 +754,7 @@ warnDispatches env events =
 -- projection outside another reads from the base's root, one inside
 -- another from where its parent reads. Its body fits its source: some of
 -- a product's factors, every variant of a sum, a keyed list's element.
--- No target and no @__init@ names one. See "Projections" in spec-v1.md.
+-- No target and no @__init@ names one. See "Projections" in sumspec.md.
 checkProjections :: Model -> [Pattern] -> [Pattern] -> [CheckError]
 checkProjections env inits targets =
   misplaced <> checkProjectionTypes env inits targets <> checkProjectionKeys env
@@ -1209,7 +1209,7 @@ annotationUses spec = concatMap fromDefinition (specDefinitions spec)
 -- | A spec has exactly one @__init :: P@. @P@ is a whole new state: there's
 -- no old value and no input, so nothing in it takes a prime, a naming, a
 -- name or an element path. Apart from those it's checked like a target.
--- See "Initial state" in spec-v1.md.
+-- See "Initial state" in sumspec.md.
 checkInit :: FilePath -> Model -> [(Name, Pattern)] -> [CheckError]
 checkInit file env inits = case inits of
   [] ->
@@ -1342,7 +1342,7 @@ constValueErrors env (ConstDef _ ty value)
 -- a value: a sum takes one of its variants, a newtype of an atomic with a
 -- base a literal that fits it, and either a constant of the type. A
 -- product's default is its factors', and a list, an atomic with no base
--- and a projection take none. See "Defaults" in spec-v1.md.
+-- and a projection take none. See "Defaults" in sumspec.md.
 checkDefaults :: Model -> [TypeDef] -> [CheckError]
 checkDefaults env defs =
   concat [check d k v | d@TypeDef {typeDefDefault = Just (Default k v)} <- defs]
@@ -1817,7 +1817,7 @@ elementSegmentIn h k = nameText h <> renderKey k
 -- | The two sides of a transition are states of the same type: they're
 -- headed by the same type name (an element path by its list type). An
 -- unknown type or name is reported elsewhere, so it isn't compared. See
--- "Arguments in state patterns" in spec-v1.md.
+-- "Arguments in state patterns" in sumspec.md.
 checkSides :: Model -> Names -> Pattern -> Pattern -> [CheckError]
 checkSides env names from to =
   [ errorAt (patternHead to) $
@@ -1906,7 +1906,7 @@ type Position = [Text]
 -- doesn't go inside a new state: a variant on the target side that the
 -- source doesn't fix. Nothing there has an old value to change. Other
 -- misplaced primes are reported by 'checkPrimes', and sides of different
--- types by 'checkSides'. See "Source and target" in spec-v1.md.
+-- types by 'checkSides'. See "Source and target" in sumspec.md.
 checkNewStateWrites :: Pattern -> Pattern -> [CheckError]
 checkNewStateWrites from to
   | patternKey from /= patternKey to = []
@@ -2762,7 +2762,7 @@ checkElementArgs env names label element at args = case element of
 -- | Written arguments must match the node: one argument for a single
 -- payload or newtype, some or all of the factors of a product, none for a
 -- sum (pick a variant with "." instead). What left-out parts mean depends
--- on the side (see "Source and target" in spec-v1.md); either way they
+-- on the side (see "Source and target" in sumspec.md); either way they
 -- are valid.
 checkArgs :: Model -> Names -> Node -> Name -> [Pattern] -> [CheckError]
 checkArgs _ _ _ _ [] = []
@@ -3212,7 +3212,7 @@ anyType env start = (foldMap labelsOf types, types)
 -- (@__default@), and without one it is built from its parts: each factor
 -- of a product, any variant of a sum with a fresh payload, the base of a
 -- newtype. A list or an atomic may have any value, and so may a base's
--- part in a layer. See "Defaults" in spec-v1.md.
+-- part in a layer. See "Defaults" in sumspec.md.
 freshType :: Model -> Text -> (Set Label, Set Text)
 freshType env t = freshAt env t (typeBody env t)
 
@@ -3987,7 +3987,7 @@ transitionNameMap env (Flat _ input from _ _ _ _) =
 -- It may use a name the transition binds (an element path @Files[p]@, a
 -- value in a comparison), but binds none. A comparison needs two values of
 -- one type, or a value and a literal or variant that fit it. Apart from
--- that it is checked like any pattern. See "Guards" in spec-v1.md.
+-- that it is checked like any pattern. See "Guards" in sumspec.md.
 checkGuards :: Model -> [Flat] -> [CheckError]
 checkGuards env transitions =
   concat

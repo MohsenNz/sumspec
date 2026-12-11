@@ -19,7 +19,7 @@ Version impact: additive.
 
 Version impact: additive.
 
-It builds on shared paths, which are in v1 (see "Shared path" in `spec-v1.md`):
+It builds on shared paths, which are in v1 (see "Shared path" in `sumspec.md`):
 
     X / Y => A' * B' <-
 
@@ -30,7 +30,7 @@ Means:
 ## Layered specs, more
 
 Version impact: additive. Builds on layered specs (see "Layered specs
-(__imports)" in `spec-v1.md`), which allow what a layer over one core needs
+(__imports)" in `sumspec.md`), which allow what a layer over one core needs
 and nothing more. Each item below lifts one restriction, so a spec valid
 today keeps its meaning.
 
@@ -56,7 +56,7 @@ today keeps its meaning.
 
 Version impact: additive (a warning; no valid spec becomes invalid).
 
-Builds on defaults (see "Defaults (__default)" in `spec-v1.md`). A part
+Builds on defaults (see "Defaults (__default)" in `sumspec.md`). A part
 that `__init` or a new state leaves out, or writes bare, takes its type's
 default; without one it may have any value, silently. The checker would
 warn when that part is a sum with no default, since the app may then
@@ -116,17 +116,17 @@ Syntax:
 
 - Only the form `Type(literal)`. A bare `0` is not a pattern.
 - A literal is an integer (`15`, `-1`), a decimal (`1.5`) or a string
-  (`"abc"`), as in "Comparing values" in `spec-v1.md`.
+  (`"abc"`), as in "Comparing values" in `sumspec.md`.
 - A payload pattern starts with an uppercase type name, and a literal
   with a digit, `-` or `"`, so the first token after `(` tells them apart.
   `A(1)` already parses (a value in a target, see "Computed values" in
-  `spec-v1.md`), and the checker rejects it in a source today, so no
+  `sumspec.md`), and the checker rejects it in a source today, so no
   spec changes meaning.
 - A literal is not the payload of a variant directly: write
   `NewTodo.Typing(Text("hi"))`, not `NewTodo.Typing("hi")`. (Open: a
   value in a target already takes the second form, since a variant
   carrying one type is a head that holds one value; see "Computed
-  values" in `spec-v1.md`.)
+  values" in `sumspec.md`.)
 - No alternation (`Count(0 | 1)`), no range (`Count(0..9)`), and no
   binding (`Count(0)#c`): the value is known. Use two transitions or a
   guard, or write the literal where the value is needed.
@@ -155,7 +155,7 @@ Where it may appear:
 - an element key: `Slots[Slot(0)]` is the element with that key (only a
   key type with a base takes a literal);
 - a target and an `__init`, as a value: in v1 (see "Computed values" in
-  `spec-v1.md`).
+  `sumspec.md`).
 
 The checker orders patterns as it does variants. A literal behaves like
 a variant of an unbounded sum of its type:
@@ -177,7 +177,7 @@ The printer keeps the literal's spelling. A code generator tests exact
 equality for every type: integers, strings character by character with
 no normalization, and floats with the target's own float equality.
 
-A named constant (see "Named constants" in `spec-v1.md`) defined as
+A named constant (see "Named constants" in `sumspec.md`) defined as
 `__const Zero = Count(0)` is a pattern equal to `Count(0)`, and one defined as
 `GPSFix.Fix3D` is a pattern equal to that variant. As a pattern head it
 takes no arguments, and it may appear where the literal pattern may. Today
@@ -188,7 +188,7 @@ patterns exist.
 
 Version impact: additive.
 
-Arithmetic in targets is in v1 (see "Computed values" in `spec-v1.md`).
+Arithmetic in targets is in v1 (see "Computed values" in `sumspec.md`).
 What is left:
 
 - Division, and `min`/`max`, if a spec needs them (zero, integer or
@@ -227,15 +227,15 @@ Version impact: additive.
 Version impact: additive.
 
 Guards on patterns and comparisons of values are in v1 (see "Guards" and
-"Comparing values" in `spec-v1.md`). What is left:
+"Comparing values" in `sumspec.md`). What is left:
 
-- **Membership**, `x in ys`: done, see "Membership" in `spec-v1.md`. A form
+- **Membership**, `x in ys`: done, see "Membership" in `sumspec.md`. A form
   for "some element satisfies a comparison" is still open, and so is testing a
   key of a list given as an input (an element path reads the list in the state).
 - **Named constants**, such as `BatteryLowThreshold`: done, see "Named
-  constants" in `spec-v1.md`.
+  constants" in `sumspec.md`.
 - **Arithmetic and calls**, such as `a + 1` (see "Computed values" in
-  `spec-v1.md`, which defines the expressions, and "Arithmetic, more")
+  `sumspec.md`, which defines the expressions, and "Arithmetic, more")
   or `further(p, b)`, and
   whether guards share the predicate language of the dependent type
   above.
@@ -308,7 +308,7 @@ Version impact: additive.
 
 Version impact: additive. On hold: a variant carrying a named product
 (`| Drawn PlotDrawn`) takes the product's factors directly (see "Arguments
-in state patterns" in `spec-v1.md`), which covers what refinement was for
+in state patterns" in `sumspec.md`), which covers what refinement was for
 and keeps the payload visible in the sum.
 
     PMode.ShowMission = List | Selected Mission

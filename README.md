@@ -199,7 +199,7 @@ Tip: For frontend development it is the best practice to follow TEA (The Elm Arc
 
 ## Tutorial
 
-Check out `./spec/spec-v1.md`.
+Read the [SumSpec language specification](spec/sumspec.md).
 
 ## The `sumspec` tool
 
@@ -296,7 +296,7 @@ sumspec diagram example/git.sumspec --scope Repository.Initialized/Operation --f
 
 ## The language
 
-- `spec/spec-v1.md`: the language definition (version 1.0, in
+- `spec/sumspec.md`: the language definition (version 1.0, in
   development).
 - `spec/grammar.ebnf`: the grammar.
 - `spec/proposals.md`: ideas for later versions.
@@ -308,7 +308,7 @@ The files that are human revised vs fully vibe coded:
 | File                      | Human Revised
 |---------------------------|--------------
 | `./README.md`             | Yes+
-| `./spec/spec-v1.md`       | Yes+
+| `./spec/sumspec.md`       | Yes+
 | `./example/*`             | Yes+
 | `./flake.nix`             | Yes+
 | `./DEVELOPMENT.md`        | Yes

@@ -1,4 +1,4 @@
--- The example from the "Initial state" section of spec/spec-v1.md.
+-- The example from the "Initial state" section of spec/sumspec.md.
 __atomics {
   A
   B

@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Reads a spec and the base specs it imports (see "Layered specs" in
--- spec/spec-v1.md). Each import's file is found relative to the importing
+-- spec/sumspec.md). Each import's file is found relative to the importing
 -- file, read, parsed and checked on its own, with its own imports, before
 -- the importing spec is checked against it. Nothing here throws for an
 -- import: a file that can't be read, doesn't parse or makes a cycle is an

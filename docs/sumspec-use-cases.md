@@ -9,7 +9,7 @@ E2E test design is the strongest next use case for SumSpec. It also fits release
 | **Kubernetes** | Describe an application's rollout and recovery policy. Keep a release in verification while an application-level health check runs, then promote it or request a rollback based on the result. | Kubernetes controllers reconcile resources and manage the rollout. [Kubernetes Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) |
 | **Multi-agent work** | Describe how work changes hands. A task can move from `Assigned` to `Submitted` to `Accepted`, with acceptance tied to the reviewed revision. This gives agents and humans a shared definition of done. | An orchestrator starts agents, enforces permissions, and handles concurrent claims and retries. |
 
-SumSpec already has initial states, typed event inputs, guards, and transitions. Its checker validates the specification. A running E2E test verifies that the application behaves as modeled by checking outcomes visible through the browser or API. [Language specification](../spec/spec-v1.md) · [CLI documentation](../README.md#the-sumspec-tool)
+SumSpec already has initial states, typed event inputs, guards, and transitions. Its checker validates the specification. A running E2E test verifies that the application behaves as modeled by checking outcomes visible through the browser or API. [Language specification](../spec/sumspec.md) · [CLI documentation](../README.md#the-sumspec-tool)
 
 ## TodoMVC pilot
 

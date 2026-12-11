@@ -20,7 +20,7 @@ header_block  = atomics_block | events_block | annotations_block
               | imports_block ;
 
 (* The base specs this spec layers over (see "Layered specs" in
-   spec-v1.md). In each, LOWER is the qualifier for the names it
+   sumspec.md). In each, LOWER is the qualifier for the names it
    declares; the string is the file, relative to this one:
      __imports { core "todo-core.sumspec" }                             *)
 imports_block = "__imports" , "{" , { import } , "}" ;
@@ -40,7 +40,7 @@ primitive     = "__int" | "__float" | "__text" ;
 
 events_block  = "__events" , "{" , { LOWER } , "}" ;
 
-(* The annotations a spec may use (see "Annotations" in spec-v1.md):
+(* The annotations a spec may use (see "Annotations" in sumspec.md):
      __annotations { @control  @range  @effect }                        *)
 annotations_block = "__annotations" , "{" , { ANNOTATION } , "}" ;
 
@@ -57,7 +57,7 @@ definition    = init_state
 init_state    = "__init" , "::" , pattern ;
 
 (* A named pattern: a state pattern with a name and parameters, expanded
-   wherever it is used (see "Named patterns" in spec-v1.md). The body
+   wherever it is used (see "Named patterns" in sumspec.md). The body
    names nothing, and its LOWERs are its parameters:
      __pattern Setting(v) = App(PlotEditor(core.Plot.Drawn(core.RouteSettings(v))))
      __pattern Ready      = App(Link.Up)
@@ -70,7 +70,7 @@ pattern_def   = "__pattern" , UPPER ,
 
 (* A named shared path: segments written as they are used, joined by "/".
    Its name stands, among a transition's shared paths, for its segments
-   (see "Named paths" in spec-v1.md); it goes nowhere else:
+   (see "Named paths" in sumspec.md); it goes nowhere else:
      __path Editor = App / Page.Plan / PlanPage.Plot
      pointSelect Point#p :: Editor => PointSelection.Empty -> ...        *)
 path_def      = "__path" , UPPER , "=" , path , { "/" , path } ;
@@ -80,12 +80,12 @@ path_def      = "__path" , UPPER , "=" , path , { "/" , path } ;
 
 (* Annotations after the name belong to the type; so do those after the
    body of a newtype or a list. A default goes in the same places, before
-   the annotations, once per type (see "Defaults" in spec-v1.md):
+   the annotations, once per type (see "Defaults" in sumspec.md):
      Plot __default Empty @control tabs = Empty | Drawn Shape
      PortSetting = Port __default 14550 @range 1..65535
    "__from" right after the name makes the type a projection: it reads
    the part of a base's state at the path, the base's types joined by
-   "/", and is never written (see "Projections" in spec-v1.md):
+   "/", and is never written (see "Projections" in sumspec.md):
      HomeAircraft __from core.Core / core.AircraftLink @view tiles
        = Disconnected | Connected (core.BatteryReserve * Battery)        *)
 type_def      = UPPER , [ "__from" , type_path ] , [ default ] ,
@@ -111,7 +111,7 @@ projection_key = path , { "/" , path } ;
 
 (* A named constant: a fixed value with a name, used as a side of a
    comparison in a guard or as a value in a target (see "Named
-   constants" in spec-v1.md). The
+   constants" in sumspec.md). The
    value is a literal of a type, or a variant of a sum:
      __const BatteryLowThreshold = BatteryCharge(15)
      __const MinimumFix          = GPSFix.Fix3D                         *)
@@ -150,12 +150,12 @@ product       = factor , "*" , factor , { "*" , factor } ;
 factor        = type_term , { annotation } ;
 
 (* A list, [T], or a keyed list, [T by K], whose elements are identified
-   by a unique key of type K (see "Keyed lists" in spec-v1.md). "by" is
+   by a unique key of type K (see "Keyed lists" in sumspec.md). "by" is
    a terminal only here; it isn't reserved:
      Todos = [Todo by TodoId]
    The grammar reads a list wherever a type_term goes; the type checker
    allows a list only as the whole body of a type definition (see
-   "List" in spec-v1.md).                                              *)
+   "List" in sumspec.md).                                              *)
 type_term     = type_name
               | "[" , type_term , [ "by" , type_name ] , "]" ;
 
@@ -175,7 +175,7 @@ type_name     = UPPER | QUPPER ;
    A transition starts with "::", which can't begin a definition, so
    layout doesn't matter.
    A qualified name, QLOWER, gives a reaction: transitions this layer
-   adds to an event of a base spec (see "Reactions" in spec-v1.md):
+   adds to an event of a base spec (see "Reactions" in sumspec.md):
      core.clearCompleted :: App => View.Editing -> View.List            *)
 event_def     = ( LOWER | QLOWER ) , [ input ] , transition ,
                 { transition } ;
@@ -211,7 +211,7 @@ shared_guard_branch = guard , shared_target ;
 
 (* After the target: the event of a base spec this transition fires, in
    the same step, with its input in parentheses (see "Dispatch" in
-   spec-v1.md):
+   sumspec.md):
      clearClicked :: App => Filter -> Filter.All  >> core.clearCompleted
      finish :: App => View.Editing(EditText(#e) * core.TodoId#id)
             -> View.List  >> core.rename(id * e)                         *)
@@ -219,7 +219,7 @@ dispatch      = DISPATCH , QLOWER , [ "(" , arguments , ")" ] ;
 
 (* A guard is a condition on the current state, after the source and
    before "->": the transition applies only while it holds (see "Guards"
-   in spec-v1.md). It is read where the source is: after "P =>", its
+   in sumspec.md). It is read where the source is: after "P =>", its
    patterns are arguments of the innermost shared path, like the source's.
    Its words are words only here, like "by":
      back :: App => Page.Plan // not Link.Off -> Page.Home
@@ -243,14 +243,14 @@ negation      = "not" , negation
               | type_pattern
               | list_update ;
 
-(* A comparison of two values (see "Comparing values" in spec-v1.md). A
+(* A comparison of two values (see "Comparing values" in sumspec.md). A
    path is a variant, Type.Variant, or a single name, a named constant.
    A path with no CMP or "in" after it is a type_pattern, not an operand:
      c <= 15        g >= GPSFix.Fix3D        n != "main"
      c <= BatteryLowThreshold                                           *)
 comparison    = operand , CMP , operand ;
 
-(* A value is in a list value (see "Membership" in spec-v1.md). "in" is a
+(* A value is in a list value (see "Membership" in sumspec.md). "in" is a
    word only here, like "not":
      i in ids        not (i in ids)          "main" in names             *)
 membership    = operand , "in" , LOWER ;
@@ -268,7 +268,7 @@ shared        = path , [ element_key ] ;
    multiplication (the type checker tells them apart by the head). With
    "+" or "-", the whole is one computed value, and every pattern in it
    is a value: a LOWER, a literal, a lone UPPER (a constant) or a
-   parenthesized arith. See "Computed values" in spec-v1.md:
+   parenthesized arith. See "Computed values" in sumspec.md:
      Item(i * State.Off)       factors
      Attempts(n * 2)           a multiplication: Attempts holds one Int
      Attempts(n + 1 * 2)       n + (1 * 2)                              *)
@@ -289,28 +289,28 @@ input         = ( type_pattern | list_update ) , [ NAMING ]
    A prime (') marks a new value on the target side. The grammar allows
    primes after any pattern; the type checker allows one prime, on a bare
    type name, on the target side. What a left-out or unprimed part means
-   is in "Source and target" in spec-v1.md.
+   is in "Source and target" in sumspec.md.
    A LOWER is a named value, and NAMING after a pattern names its value
-   (see "Named values" in spec-v1.md):
+   (see "Named values" in sumspec.md):
      Todo(id * RowMode.Editing(EditText(Text#e)))
      Todo(Title(e) * RowMode.Viewing)
    NAMING as the whole argument names the one value inside the head,
-   without writing its type (see "Bare binding" in spec-v1.md):
+   without writing its type (see "Bare binding" in sumspec.md):
      Attempts(#n)        means  Attempts(Int#n)
    An element_key after a path picks one element of a list type by key.
    With "each", it picks several: with "in", every element whose key is
    in a list; without, every element that matches. NAMING, optional,
    names the key of each. "each" is read as a word there, so it is never
-   a value's name (see "Element paths" in spec-v1.md):
+   a value's name (see "Element paths" in sumspec.md):
      Projects[p](Todos[t](Completion.Active))
      Files[each in ps] => FileState.Unmodified -> FileState.Conflicted
      Files[each #p] -> Files[p](FileState.Unmodified)
    ".{" after a path names some variants of the sum there, each written
-   from it (see "Alternatives" in spec-v1.md):
+   from it (see "Alternatives" in sumspec.md):
      Flight.{Arming | Flying(FPhase.{Approaching | Holding})}          *)
 (* [] is the empty value of a named list type, as in Todos([]).
    A literal or a parenthesized arith is a value, set on the target side
-   (see "Computed values" in spec-v1.md). A lone LOWER in parentheses is
+   (see "Computed values" in sumspec.md). A lone LOWER in parentheses is
    a name, and a lone UPPER a constant or a type, as without them.
    Inside parentheses "*" multiplies and binds tighter than "+" and "-";
    all three group from the left:
@@ -334,7 +334,7 @@ arith_product = arith_atom , { "*" , arith_atom } ;
 arith_atom    = LOWER | literal | UPPER | "(" , arith , ")" ;
 
 (* A "," separates the arguments of a named pattern, one per parameter
-   (see "Named patterns" in spec-v1.md):  Edit(Doc, Mode.Viewing)        *)
+   (see "Named patterns" in sumspec.md):  Edit(Doc, Mode.Viewing)        *)
 type_pattern  = path , "." , "{" , alternatives , "}"
               | path , [ element_key ] ,
                 [ "(" , ( NAMING | arguments , { "," , arguments } ) , ")" ]
@@ -468,7 +468,7 @@ character     = ? any Unicode character ? ;
    transition with the same source. The fallback guard is the negation
    of the disjunction of the explicit guards. A problem in shared syntax
    is reported once:
-   - projections (see "Projections" in spec-v1.md): a projection is in a
+   - projections (see "Projections" in sumspec.md): a projection is in a
      spec with __imports; its path's types are a base's; outside any
      projection it starts with a
      base's root, inside one with the type of the parent's source part
@@ -492,7 +492,7 @@ character     = ? any Unicode character ? ;
      projection. "__from" in an annotation's arguments is reported: it
      goes before the annotations. A projection's variants count as
      reached from the start;
-   - named paths (see "Named paths" in spec-v1.md): a path's name is new
+   - named paths (see "Named paths" in sumspec.md): a path's name is new
      to the spec (no type, atomic, constant, pattern or other path has
      it); a segment of one name may be another path, but no path uses
      itself. A path's name goes only among a transition's shared paths,
@@ -500,7 +500,7 @@ character     = ? any Unicode character ? ;
      pattern goes; a pattern's name among shared paths is reported. An
      error in a path's segments is reported at the use, pointing into
      the path. A base's paths aren't visible to a layer;
-   - named patterns (see "Named patterns" in spec-v1.md): a pattern's
+   - named patterns (see "Named patterns" in sumspec.md): a pattern's
      name is new to the spec (no type, atomic, constant or other pattern
      has it); its parameters are distinct and each is used in the body;
      the body names nothing (no NAMING, Head(#x) or [each #x]), and each
@@ -523,7 +523,7 @@ character     = ? any Unicode character ? ;
      type of every state; App is an ordinary name. Its pattern is checked
      like a target, but it's a whole new state with no input: it has no
      prime, no naming, no name and no element path. See "Initial state"
-     in spec-v1.md;
+     in sumspec.md;
    - every type name used in a definition or pattern is an atomic or a
      defined type;
    - no type is both atomic and defined, and no type is defined twice;
@@ -535,7 +535,7 @@ character     = ? any Unicode character ? ;
      value, not a type: it is only a side of a comparison or a value
      on the target side or in __init, never a factor, a payload, a
      pattern, an input or a list element. See "Named constants" in
-     spec-v1.md;
+     sumspec.md;
    - a default fits its type: on a sum (or a newtype of one), a variant
      of it, a dotted path picking one inside an inline payload; on a
      newtype of an atomic with a base, a literal that fits it as a
@@ -545,15 +545,15 @@ character     = ? any Unicode character ? ;
      or written there bare, takes its type's default; without one it is
      built from its parts (a product's factors, a sum's variants with
      their payloads, a newtype's base), and a list or an atomic is any
-     value. See "Defaults" in spec-v1.md;
+     value. See "Defaults" in sumspec.md;
    - no name is listed twice in __atomics, __events or __annotations;
    - every annotation used is listed in __annotations (a spec without
      the block uses none). Its arguments are not checked. See
-     "Annotations" in spec-v1.md;
+     "Annotations" in sumspec.md;
    - every event is listed in __events, and every name in __events has
      at least one transition; a reaction (a qualified event_def) isn't
      listed;
-   - imports (see "Layered specs" in spec-v1.md): each qualifier is
+   - imports (see "Layered specs" in sumspec.md): each qualifier is
      imported once; the file exists, parses and checks with no errors
      (else one error on its entry); no import cycle, and no file
      reached through two imports. A qualified name has an imported
@@ -564,7 +564,7 @@ character     = ? any Unicode character ? ;
      as a factor, and a base's root is used nowhere else;
    - no target and no __init writes inside a base's root (no pattern
      headed by it there, primed or not). See "The base's state" in
-     spec-v1.md;
+     sumspec.md;
    - a reaction names an event of the base; its input, if written, is
      headed by that event's input type; it has no dispatch;
    - a dispatch (>>) names an event of a base, and is written in an
@@ -580,17 +580,17 @@ character     = ? any Unicode character ? ;
      projection establishes the variants selected before any lookup.
      Negated tests on partial projections give no base-variant facts.
      See "Dispatch" in
-     spec-v1.md;
+     sumspec.md;
    - an event is defined once (one event_def), with all its
      transitions. See "Several transitions for one event" in
-     spec-v1.md;
+     sumspec.md;
    - an event's input is headed by an atomic or a defined type. See
-     "Event inputs" in spec-v1.md;
+     "Event inputs" in sumspec.md;
    - a value is named (P#x) only in the input or on the source side,
      once per transition, and only after a type pattern; a name used (x)
      is named in the same transition and has the type expected where it
      is used (as a factor, it stands for the factor of its type). See
-     "Named values" in spec-v1.md;
+     "Named values" in sumspec.md;
    - variant names are unique within one sum, and type names are unique
      within one product (T = A * A is invalid), including inline
      payloads;
@@ -604,17 +604,17 @@ character     = ? any Unicode character ? ;
      directly, one level deep (Plot.Drawn(Boundary) for
      Plot.Drawn(PlotDrawn(Boundary)); a lone name stands for the whole or
      a factor, by its type); none for a sum, an atomic, or a variant
-     without a payload. See "Arguments in state patterns" in spec-v1.md;
+     without a payload. See "Arguments in state patterns" in sumspec.md;
    - the source and target of a transition are headed by the same type
      (an element path L[x] by its list type L). See "Arguments in state
-     patterns" in spec-v1.md;
+     patterns" in sumspec.md;
    - a pattern in a guard is checked as if it were written in the source,
      with the shared paths around it: it describes the same type as the
      source, so with no shared path it is headed by the source's type. It
      binds no value (the grammar has no naming, prime or lowercase name
      at its top, and a naming or a prime in its arguments is an error),
      may use a name the transition binds, and is not a list. See "Guards"
-     in spec-v1.md;
+     in sumspec.md;
    - a comparison has two sides of one type, or a value and a literal or
      variant that fits it. A name is a value the transition binds, and
      its type resolves through newtypes to an atomic with a base
@@ -627,19 +627,19 @@ character     = ? any Unicode character ? ;
      in a condition. A constant stands for its value, with the type it names.
      xs.len reads the nonnegative integer length of a bound list. It
      compares with integer literals, __int values and other lengths.
-     See "Comparing values" in spec-v1.md;
+     See "Comparing values" in sumspec.md;
    - x in ys: ys is a name whose type resolves through newtypes to a
      list type, keyed or not. x has its element type; a literal fits as
      in a comparison. A key is tested with an
-     element path. See "Membership" in spec-v1.md;
+     element path. See "Membership" in sumspec.md;
    - Head(#n) needs a head that holds one value: a newtype, a variant
      carrying one type, or an element that isn't a product. It means
      Head(T#n), where T is that type, and every rule for names applies
-     to it. See "Bare binding" in spec-v1.md;
+     to it. See "Bare binding" in sumspec.md;
    - a prime goes only on a bare type name, at most once, and only on
      the target side, outside a new state (a variant the source doesn't
      fix, as Plan in Page -> Page.Plan(PMode')). See "Source and target"
-     in spec-v1.md;
+     in sumspec.md;
    - values joined by "*" (names, literals, constants, parenthesized
      ariths) under a head that holds one value (a newtype, a variant
      carrying one type, an element that isn't a product) are a
@@ -654,23 +654,23 @@ character     = ? any Unicode character ? ;
      that resolves to an __int or a __float. A lone constant on the
      target side or in __init is a value, as the whole argument of a
      head or, like a name, as the factor of its type. See "Computed
-     values" in spec-v1.md;
+     values" in sumspec.md;
    - a list ([T], [T by K]) is only the whole body of a type definition
      (Points = [Point]); its element is a type name; it isn't a factor,
      a payload or a pattern (in an input or on a side). The empty list
      value [] goes only as the sole argument of a named list type in a
      target or __init, including a newtype of a list. See "List" in
-     spec-v1.md;
+     sumspec.md;
    - the key type of a keyed list ([T by K]) is an atomic or a defined
      type. [T by K] and [T] are different types. See "Keyed lists" in
-     spec-v1.md;
+     sumspec.md;
    - an element path L[x] is written where L is expected, on the source
      or target side, never in the input: L is one name, of a type
      defined as a keyed list; x is a name of the transition, of the
      list's key type; the arguments are the element's factors when it
      is a product, or else one argument headed by the element type; the
      element takes no prime and no naming. See "Element paths" in
-     spec-v1.md;
+     sumspec.md;
    - L#xs[x] goes only in a source. It uses the same key check as L[x]
      and names the whole list of type L as xs;
    - a keyed list update goes only on the target side, where L fits.
@@ -679,7 +679,7 @@ character     = ? any Unicode character ? ;
      must establish the required key fact on every alternative. L must
      already exist in the source state, and the target cannot also
      write another value or element at that list location. See
-     "Inserting and deleting elements" in spec-v1.md;
+     "Inserting and deleting elements" in sumspec.md;
    - -L[each](P) deletes all matching elements of a named list. The
      filter takes the element's arguments and binds and writes no
      values. -L[each] without a filter deletes all elements. Bulk
@@ -693,7 +693,7 @@ character     = ? any Unicode character ? ;
      target (which writes L[x] or uses -L[each] to delete by a filter)
      or in a guard. A transition has at most
      one. See "Several elements" and "Every element that matches" in
-     spec-v1.md.
+     sumspec.md.
 
    Warnings (the checker reports them, but the spec is valid):
    - a transition on a part inside a list element (of a list reachable
@@ -703,10 +703,10 @@ character     = ? any Unicode character ? ;
      is inside another list. The warning suggests an element path
      (L[id], or L[each] for every element that matches), and a key for a
      named list without one. See "Keys" and "Element paths" in
-     spec-v1.md;
+     sumspec.md;
    - a space before a prime or a naming (A ', Text #t); it's read the
      same, and the canonical form writes A' and Text#t. See "Source and
-     target" and "Named values" in spec-v1.md;
+     target" and "Named values" in sumspec.md;
    - a variant of a type inside the root that the app never reaches:
      neither __init nor a transition that can happen puts the app
      there. A part that takes its default reaches only what the default

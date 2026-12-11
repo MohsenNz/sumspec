@@ -13,7 +13,7 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
 - [x] How updates change values, Part A: named values.
 - [x] How updates change values, Part B: derived values (replaced by
       arithmetic in targets, now in v1: "Computed values" in
-      `spec/spec-v1.md`).
+      `spec/sumspec.md`).
 - [x] How updates change values, Part C, step 1: empty list values.
 - [x] How updates change values, Part C, step 2: keyed insert and delete
       (see `spec/list-updates.md`).
@@ -27,7 +27,7 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
 
 ### Guards on data, in steps
 The design is in `spec/proposals.md` ("Guard on data", "Prelude"). Do
-the steps in order; each one moves `spec-v1.md`, `grammar.ebnf`, the
+the steps in order; each one moves `sumspec.md`, `grammar.ebnf`, the
 examples, the golden tests and `CHANGES.md` together.
 - [x] 1. Primitive types: `__int`, `__float`, `__text` as the base of an
       atomic in `__atomics` (`Port = __int`). Types only: the atomic is
@@ -91,7 +91,7 @@ update before any code:
       checked, arguments opaque.
 - [x] Layered specs (core and UI): `__imports`, qualified names, events
       that dispatch base events (`>>`) or react to them (see "Layered
-      specs" in `spec/spec-v1.md`).
+      specs" in `spec/sumspec.md`).
 - [ ] Layered specs, more: occurrences and the "never dispatched"
       warning, several dispatches, modules (shared bases, transitive
       dispatch, `as`), splitting the drone example (see "Layered specs,
@@ -108,7 +108,7 @@ update before any code:
       mission the run flies (see `spec/proposals2.md`).
 - [x] `__from`: projections, a layer's types that read a part of a base's
       state and are never written (see "Projections" in
-      `spec/spec-v1.md`). Presentation goes on them, in the layer.
+      `spec/sumspec.md`). Presentation goes on them, in the layer.
 - [x] `__from` takes its own `type_path` rule.
 - [x] Variant payload selection in `__from` paths (see `spec/proposal3.md`).
 - [x] `__path`: named shared paths, `__path Editor = App / Page.Plan /
@@ -136,7 +136,7 @@ update before any code:
 - [x] `__pattern`: a named state pattern with parameters, expanded
       before checking: `__pattern Setting(v) = App(PlotEditor(core.Plot.Drawn(core.RouteSettings(v))))`,
       used as `Setting(v)`, the arguments separated by commas (see "Named
-      patterns" in `spec/spec-v1.md`). The Parvaz core uses it.
+      patterns" in `spec/sumspec.md`). The Parvaz core uses it.
 - [x] A layer uses a base's patterns (`core.ReadyToFly`), their bodies
       qualified as the base's events are. Its paths stay local.
 - [ ] Warn about a `__pattern` that is never used; its body is checked
@@ -144,26 +144,26 @@ update before any code:
 - [ ] Dependent types and generic types.
 - [x] Arguments through a named product: a variant or a newtype that holds
       a named product takes the product's factors directly, one level
-      only (see "Arguments in state patterns" in `spec/spec-v1.md`).
+      only (see "Arguments in state patterns" in `spec/sumspec.md`).
       Preferred over variant refinement and a type `__alias`.
 - [ ] Variant refinement (`PMode.ShowMission = ...`): on hold, see
-      "Arguments in state patterns" in `spec/spec-v1.md`.
+      "Arguments in state patterns" in `spec/sumspec.md`.
 - [ ] Several events with one transition (`g, h :: Y -> Z`).
 - [ ] `<-` shorthand.
 - [x] Named constants (`__const BatteryLowThreshold = BatteryCharge(15)`): in
       v1 as comparison sides in guards (see "Named constants" in
-      `spec/spec-v1.md`).
+      `spec/sumspec.md`).
 - [x] Bare binding (`Attempts(#n)`): in v1 (see "Bare binding" in
-      `spec/spec-v1.md`).
+      `spec/sumspec.md`).
 - [x] Bind a keyed list and test a key in one source pattern (`L#xs[k]`).
 - [x] Read a bound list’s length in guards (`xs.len`).
 - [x] Membership in guards (`i in ids`): in v1 (see "Membership" in
-      `spec/spec-v1.md`).
+      `spec/sumspec.md`).
 - [x] Equality on every type (`==` and `!=` on products, lists and sums
-      with payloads): in v1 (see "Comparing values" in `spec/spec-v1.md`).
+      with payloads): in v1 (see "Comparing values" in `spec/sumspec.md`).
 - [x] Arithmetic in targets (`Attempts(n + 1)`, `Attempts(0)`,
       `Attempts(n * 2)`, inside a head that holds one value): in v1 (see "Computed values" in
-      `spec/spec-v1.md`).
+      `spec/sumspec.md`).
 - [ ] Arithmetic in guards, with the same expressions (see "Arithmetic,
       more" in `spec/proposals.md`).
 - [ ] Literal patterns in sources, guards and inputs (see "Literal
