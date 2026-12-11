@@ -1,0 +1,24 @@
+__atomics { Id Count = __int }
+__events { remove compare choose }
+__const One = Count(1)
+
+__init :: App
+
+App = Items * Counts
+Items = [Item by Id]
+Item = Id * Count
+Counts = [Count]
+Wrapped = Counts
+
+remove Id#id
+  :: App => Items#xs[id]
+  // xs.len > One -> -Items[id]
+  // 1 == xs.len -> Items([])
+
+compare Wrapped#input
+  :: App => Counts#counts
+  // input.len == counts.len and counts.len in counts -> Counts'
+
+choose Count#limit
+  :: App => Counts#counts
+  // counts.len >= limit -> Counts'

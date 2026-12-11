@@ -349,6 +349,7 @@ startMission :: App
 ```
 
 - A side is a **name** (`c`: a value bound with `#c` in the input or source), a **literal**, a **variant** without a payload (`GPSFix.Fix3D`), or a **constant** (`BatteryLowThreshold`, see "Named constants").
+- A list binding has a length operand, `xs.len`, with no space around the dot. It counts the elements in the bound value before the transition, including one element per key in a keyed list. It works through newtypes. The count is a nonnegative integer and can be compared with an integer literal, an `__int` value, or another length.
 - A literal is an integer (`15`, `-1`), a decimal (`1.5`) or a string (`"abc"`, no escapes, no quote or line break inside). A `-` touches its digits.
 - The type of a name resolves through newtypes: to an atomic with a base (`__int`, `__float`, `__text`), to a sum without payloads (an enumeration), to an atomic with no base, or to anything else (a product, a list, a sum with payloads).
 - Two values compare only if they have the same type: `Meters` and `Seconds` do not, though both are `__float`. A name compares with a literal or a variant that fits it:
@@ -401,7 +402,7 @@ unselect Id#i :: App => Ids#ids // i in ids       -> Ids'
 ```
 
 - The right side is a name whose type resolves through newtypes to a list type (keyed or not).
-- The left side is any side of a comparison: a name, a literal, a variant or a constant. It has the same type rules as `==`.
+- The left side is any side of a comparison: a name, a list length, a literal, a variant or a constant. It has the same type rules as `==`.
 - The left side has the element type. Items compare as `==` does.
 - `in` always tests an item, also in a keyed list, where it ignores the keys: two elements with different keys can be equal items. To test a key, use an element path (see "Guards"): `Todos[k]`, or `not Todos[k]`.
 
@@ -771,6 +772,10 @@ to that `Todo`: `Todo(Completion.Active)`.
   list: `Ring.Points(Points[i](...))`.
 - On the source side, `L[x]` is a precondition: the element exists and
   matches its arguments. Without arguments, it only has to exist.
+- On the source side, `L#xs[x]` requires the key `x` to exist and binds
+  `xs` to the whole list. For example, `Screen.WithTodos(Todos#ts[id])`
+  checks for `id` and lets a guard read `ts.len`. This form takes a single
+  key and applies wherever a keyed-list pattern fits in a source.
 - On the target side, `L[x](...)` is that element's new state.
   Without arguments, the element keeps its value.
 - An element takes no prime (`Todos[id]'`): prime its parts instead,
@@ -1370,7 +1375,7 @@ The check reads only variants: two sources that differ only in a named value (`T
 
 A guard can separate two transitions whose sources overlap. They do not overlap when their guards can never hold in the same state: one requires a variant and the other forbids it (`// Link.On` and `// not Link.On`), or they require different variants of one part. The check does not notice that several forbidden patterns together can cover every variant of a part, so it may warn about guards that really do exclude each other; write one of them as a positive pattern then.
 
-Comparisons of a name with a literal or a variant count too: `c < 15` and `c >= 15`, or `p == 1` and `p == 2`, exclude each other, and so do `n > 4` and `n < 5` on integers. Comparisons of two names are not read. Two transitions of one event that use the same name with the same type are taken to mean the same value.
+Comparisons of a name with a literal or a variant count too: `c < 15` and `c >= 15`, or `p == 1` and `p == 2`, exclude each other, and so do `n > 4` and `n < 5` on integers. Comparisons of a list length with an integer literal or constant also count. Comparisons of two names or two lengths are not read. Two transitions of one event that use the same name with the same type are taken to mean the same value.
 
 From `__init`, the type checker finds the variants the app can reach: a transition can happen once every variant its source writes has been reached, and its target then reaches the variants it writes. A part that may have any value (primed, or left out of `__init` or of a new state with no default) reaches every variant inside it; a part that takes its default reaches only what the default picks (see "Defaults"). In a layer, a base's part may have any of its values. The checker warns about a variant of a type inside the app's state that is never reached, and reports only the outermost one (not `Bolt` inside an unreached `Locked (Bolt | Chain)`). The variant analysis tests source parts one at a time. The checker can also rule out a transition using a [tracked key test](#key-tests-and-reachability). These analyses may count states as reachable when the app cannot reach them.
 

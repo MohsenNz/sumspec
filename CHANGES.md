@@ -10,6 +10,9 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- A source can bind a whole keyed list and require a key with `L#xs[k]`.
+- Guards can read the length of a bound list as `xs.len`.
+
 - Several guarded branches can share one source, including inside a
   shared path. An optional final `// otherwise` branch follows one or
   more explicit guards and applies when none of them hold.

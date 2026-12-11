@@ -1,12 +1,6 @@
-example/todomvc.sumspec:134:6:
+example/todomvc.sumspec:142:6:
     |
-134 |   :: Screen.WithTodos(Todos[id])
+142 |   :: Screen.WithTodos(Footer(ClearCompleted.Shown))
     |      ^
-warning: deleteTodo: this transition and the one on line 131 can apply to the same state, and which one happens isn't said; give their sources different variants
-
-example/todomvc.sumspec:144:6:
-    |
-144 |   :: Screen.WithTodos(Footer(ClearCompleted.Shown))
-    |      ^
-warning: clearCompleted: this transition and the one on line 139 can apply to the same state, and which one happens isn't said; give their sources different variants
+warning: clearCompleted: this transition and the one on line 137 can apply to the same state, and which one happens isn't said; give their sources different variants
 

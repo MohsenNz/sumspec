@@ -357,7 +357,7 @@ qualifySpec q raw =
       PatternList t key -> PatternList (term t) (qn <$> key)
       PatternEmptyList pos -> PatternEmptyList pos
       PatternName n -> PatternName n
-      PatternNamed p n -> PatternNamed (pat p) n
+      PatternNaming kind p n -> PatternNaming kind (pat p) n
       PatternBound n -> PatternBound n
       PatternAlts ns alts -> PatternAlts (headed ns) (fmap alt alts)
       PatternApply ns groups -> PatternApply (headed ns) (fmap (map pat) groups)

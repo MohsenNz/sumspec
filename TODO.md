@@ -154,6 +154,8 @@ update before any code:
       `spec/spec-v1.md`).
 - [x] Bare binding (`Attempts(#n)`): in v1 (see "Bare binding" in
       `spec/spec-v1.md`).
+- [x] Bind a keyed list and test a key in one source pattern (`L#xs[k]`).
+- [x] Read a bound list’s length in guards (`xs.len`).
 - [x] Membership in guards (`i in ids`): in v1 (see "Membership" in
       `spec/spec-v1.md`).
 - [x] Equality on every type (`==` and `!=` on products, lists and sums

@@ -492,7 +492,7 @@ pat env@(Env defs paths) = \case
       Just _ -> report h (afterDot "pattern" h)
       Nothing -> pure ()
     PatternAlts ns <$> traverse alt alts
-  PatternNamed p n -> (`PatternNamed` n) <$> pat env p
+  PatternNaming kind p n -> (\q -> PatternNaming kind q n) <$> pat env p
   PatternPrimed pos p -> PatternPrimed pos <$> pat env p
   p -> pure p
   where
@@ -600,7 +600,7 @@ substitute groups = go
       PatternAlts ns alts ->
         let results = map go (NE.toList alts)
         in  (PatternAlts ns (NE.fromList (map fst results)), concatMap snd results)
-      PatternNamed p n -> (`PatternNamed` n) `first` go p
+      PatternNaming kind p n -> (\q -> PatternNaming kind q n) `first` go p
       PatternPrimed pos p -> PatternPrimed pos `first` go p
       PatternListUpdate op pos p -> PatternListUpdate op pos `first` go p
       p -> (p, [])
@@ -644,7 +644,7 @@ mapPositions f = go
       PatternList t key -> PatternList (term t) (nm <$> key)
       PatternEmptyList pos -> PatternEmptyList (f pos)
       PatternName n -> PatternName (nm n)
-      PatternNamed p n -> PatternNamed (go p) (nm n)
+      PatternNaming kind p n -> PatternNaming kind (go p) (nm n)
       PatternBound n -> PatternBound (nm n)
       PatternAlts ns alts -> PatternAlts (fmap nm ns) (fmap go alts)
       PatternPrimed pos p -> PatternPrimed (f pos) (go p)

@@ -48,8 +48,9 @@ toggleAll :: ToggleAll.NotAllDone -> ToggleAll.AllDone
 startEditing TodoId#id :: Todos[id] => Title(#title) * RowMode.Viewing -> RowMode.Editing(EditText(title))
 finishEditing TodoId#id :: Todos[id] => RowMode.Editing(EditText(#e)) -> Title(e) * RowMode.Viewing
 cancelEditing TodoId#id :: Todos[id] => RowMode.Editing -> RowMode.Viewing
-deleteTodo TodoId#id :: Screen.WithTodos => Todos[id] -> Todos' * ToggleAll' * Footer'
-                     :: Screen.WithTodos(Todos[id]) -> Screen.NoTodos
+deleteTodo TodoId#id :: Screen.WithTodos(Todos#ts[id])
+                       // ts.len > 1 -> Screen.WithTodos(-Todos[id] * ToggleAll' * Footer')
+                       // ts.len == 1 -> Screen.NoTodos
 clearCompleted :: Screen.WithTodos => Footer(ClearCompleted.Shown) -> Todos' * ToggleAll.NotAllDone * Footer(ClearCompleted.Hidden)
                :: Screen.WithTodos(Footer(ClearCompleted.Shown)) -> Screen.NoTodos
 showAll :: Filter -> Filter.All

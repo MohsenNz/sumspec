@@ -1,0 +1,18 @@
+test/check/error-guard-list-length.sumspec:10:6:
+   |
+10 |   // n.len == 1 and missing.len == 0 and xs.len == 1.5 -> Counts'
+   |      ^
+n is a Count, so it has no list length
+
+test/check/error-guard-list-length.sumspec:10:21:
+   |
+10 |   // n.len == 1 and missing.len == 0 and xs.len == 1.5 -> Counts'
+   |                     ^
+unknown name missing; name a value with #missing in the input or on the source side
+
+test/check/error-guard-list-length.sumspec:10:52:
+   |
+10 |   // n.len == 1 and missing.len == 0 and xs.len == 1.5 -> Counts'
+   |                                                    ^
+xs.len is a __int (an __int), so it can't be compared with the decimal 1.5
+

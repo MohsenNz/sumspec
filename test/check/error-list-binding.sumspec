@@ -1,0 +1,12 @@
+__atomics { Id Other }
+__events { wrongKey ordered output }
+
+__init :: App
+
+App = Items * Ordered
+Items = [Id by Id]
+Ordered = [Id]
+
+wrongKey Other#id :: App => Items#xs[id] -> Items'
+ordered Id#id :: App => Ordered#xs[id] -> Ordered'
+output Id#id :: App => Items[id] -> Items#xs[id]

@@ -19,6 +19,7 @@ module SumSpec.Lexer
   , qualifiedEvent
   , dispatchOp
   , valueName
+  , listLengthName
   , naming
   , annotationDecl
   , annotation
@@ -127,6 +128,14 @@ qualifiedEvent =
 -- is a qualified name).
 valueName :: Parser Name
 valueName = unqualified <?> "value name"
+
+-- | The binding in @xs.len@, with no whitespace around the dot.
+listLengthName :: Parser Name
+listLengthName = try $ do
+  name <- rawIdentifier isAsciiLower
+  _ <- char '.'
+  keyword "len"
+  pure name
 
 -- | @LOWER.X@ with no space around the @.@: the qualifier and a name whose
 -- first letter satisfies the test, as one name at the qualifier's position.

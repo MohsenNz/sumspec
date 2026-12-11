@@ -1564,7 +1564,7 @@ expandAlts = \case
   PatternPath names args -> [(PatternPath names qs, picked) | (qs, picked) <- each args]
   PatternElement names key args ->
     [(PatternElement names key qs, picked) | (qs, picked) <- each args]
-  PatternNamed p n -> [(PatternNamed q n, picked) | (q, picked) <- expandAlts p]
+  PatternNaming kind p n -> [(PatternNaming kind q n, picked) | (q, picked) <- expandAlts p]
   PatternPrimed pos p -> [(PatternPrimed pos q, picked) | (q, picked) <- expandAlts p]
   PatternListUpdate op pos p -> [(PatternListUpdate op pos q, picked) | (q, picked) <- expandAlts p]
   p -> [(p, [])]
@@ -2177,7 +2177,7 @@ namings = \case
   PatternNamed (PatternName _) _ -> []
   PatternNamed (PatternExpr _) _ -> []
   -- Naming an element is an error, so it gives no type either.
-  PatternNamed p@PatternElement {} _ -> namings p
+  PatternNaming NamePattern p@PatternElement {} _ -> namings p
   PatternNamed p n -> (n, patternKey p) : namings p
   PatternPath _ args -> concatMap namings args
   PatternElement _ _ args -> concatMap namings args
@@ -2252,6 +2252,8 @@ named = \case
   -- Expanded before checking (see "SumSpec.Expand").
   PatternApply ns gs -> named (PatternPath ns (concat gs))
   PatternAlts _ alts -> concatMap named alts
+  PatternNaming NameKeyedList p@(PatternElement ns _ _) n ->
+    (PatternPath ns [], n) : named p
   PatternNamed p n -> (p, n) : named p
   PatternPath _ args -> concatMap named args
   PatternElement _ _ args -> concatMap named args
@@ -2413,7 +2415,7 @@ elaborate env = \case
     , Just e <- multiplied args ->
         PatternElement names key [PatternExpr e]
     | otherwise -> PatternElement names key (map (elaborate env) args)
-  PatternNamed p n -> PatternNamed (elaborate env p) n
+  PatternNaming kind p n -> PatternNaming kind (elaborate env p) n
   PatternListUpdate op pos p -> PatternListUpdate op pos (elaborate env p)
   PatternPrimed pos p -> PatternPrimed pos (elaborate env p)
   -- A binding inside alternatives is an error ('checkAlternatives'), so
@@ -2470,7 +2472,7 @@ elaborateValues env = \case
   PatternPath names args -> PatternPath names (map (valueArg env) args)
   PatternElement names key args -> PatternElement names key (map (valueArg env) args)
   PatternListUpdate op pos p -> PatternListUpdate op pos (elaborateValues env p)
-  PatternNamed p n -> PatternNamed (elaborateValues env p) n
+  PatternNaming kind p n -> PatternNaming kind (elaborateValues env p) n
   PatternPrimed pos p -> PatternPrimed pos (elaborateValues env p)
   p -> p
 
@@ -3827,12 +3829,19 @@ comparisonConstraint
 comparisonConstraint env names op l r = case (l, r) of
   (OperandName n, other) -> build n op other
   (other, OperandName n) -> build n (swapOp op) other
+  (OperandLength n, other) -> lengthConstraint n op other
+  (other, OperandLength n) -> lengthConstraint n (swapOp op) other
   _ -> Nothing
   where
     build n o other = do
       key <- Map.lookup (nameText n) names
       (domain, value) <- operandValue env (kindOf env key) other
       pure (Constraint (nameText n, key) domain o value)
+    lengthConstraint n o other = do
+      key <- Map.lookup (nameText n) names
+      _ <- listBody env key
+      (domain, value) <- operandValue env KInt other
+      pure (Constraint (nameText n <> ".len", key) domain o value)
 
 -- | A membership as a 'Member'. A left side or a list that isn't valid is
 -- unknown, so it may hold.
@@ -4086,6 +4095,13 @@ resolveSide env names = \case
   OperandName n -> case Map.lookup (nameText n) names of
     Nothing -> Left [unknownName n]
     Just key -> Right (CmpSide (namePos n) (nameText n) (Just key) (OfType (kindOf env key)))
+  OperandLength n -> case Map.lookup (nameText n) names of
+    Nothing -> Left [unknownName n]
+    Just key
+      | isJust (listBody env key) ->
+          Right (CmpSide (namePos n) (nameText n <> ".len") (Just "__int") (OfType KInt))
+      | otherwise ->
+          Left [errorAt n (nameText n <> " is a " <> key <> ", so it has no list length")]
   OperandLiteral pos lit -> Right $ CmpSide pos (renderLiteral lit) Nothing $ case lit of
     LitInt _ -> LiteralInt
     LitDecimal _ -> LiteralDecimal
@@ -4169,7 +4185,8 @@ checkComparison env names op l r =
 relateSides :: CmpSide -> CmpSide -> [CheckError]
 relateSides a b = case (sideType a, sideType b) of
   (Just ta, Just tb)
-    | ta /= tb ->
+    | ta /= tb
+    , not (("__int" `elem` [ta, tb]) && isInt a && isInt b) ->
         [ errorAtPos (sideAt b) $
             "cannot compare "
               <> sideText a
@@ -4183,6 +4200,9 @@ relateSides a b = case (sideType a, sideType b) of
         ]
   _ -> fits a b <> fits b a
   where
+    isInt side = case sideKind side of
+      OfType KInt -> True
+      _ -> False
     -- A literal fits a value whose kind has that kind of literal.
     fits typed lit = case (sideKind typed, sideKind lit) of
       (OfType k, LiteralInt) | k `notElem` [KInt, KFloat] -> mismatch typed lit "the integer"

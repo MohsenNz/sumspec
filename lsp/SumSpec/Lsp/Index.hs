@@ -226,6 +226,7 @@ guardOcc env scope = \case
   where
     operand = \case
       OperandName n -> [value scope n]
+      OperandLength n -> [value scope n]
       OperandLiteral _ _ -> []
       OperandVariant p -> fst (path env p)
 

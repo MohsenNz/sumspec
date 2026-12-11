@@ -185,6 +185,7 @@ renderGuard = \case
 renderOperand :: Operand -> Text
 renderOperand = \case
   OperandName name -> nameText name
+  OperandLength name -> nameText name <> ".len"
   OperandLiteral _ lit -> renderLiteral lit
   OperandVariant names -> T.intercalate "." (map nameText (NE.toList names))
 
@@ -248,6 +249,8 @@ renderPattern = \case
   PatternList term key -> renderList term key
   PatternEmptyList _ -> "[]"
   PatternName name -> nameText name
+  PatternNaming NameKeyedList (PatternElement names key args) name ->
+    renderPath names <> "#" <> nameText name <> renderKey key <> renderArgs args
   PatternNamed p name -> renderPattern p <> "#" <> nameText name
   PatternBound name -> "#" <> nameText name
   PatternAlts names alts ->

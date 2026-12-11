@@ -1,0 +1,18 @@
+test/check/error-list-binding.sumspec:10:38:
+   |
+10 | wrongKey Other#id :: App => Items#xs[id] -> Items'
+   |                                      ^
+id has type Other, but the key of Items is Id
+
+test/check/error-list-binding.sumspec:11:25:
+   |
+11 | ordered Id#id :: App => Ordered#xs[id] -> Ordered'
+   |                         ^
+Ordered has no key, so [id] can't pick an element; declare one, such as Ordered = [Id by Id]
+
+test/check/error-list-binding.sumspec:12:43:
+   |
+12 | output Id#id :: App => Items[id] -> Items#xs[id]
+   |                                           ^
+a value is named only in the input or on the source side; on the target side, write the name alone: xs
+

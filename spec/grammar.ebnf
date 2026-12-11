@@ -255,7 +255,8 @@ comparison    = operand , CMP , operand ;
      i in ids        not (i in ids)          "main" in names             *)
 membership    = operand , "in" , LOWER ;
 
-operand       = LOWER | literal | path ;
+operand       = LOWER | list_length | literal | path ;
+list_length   = LOWER , ".len" ;  (* No whitespace or comments inside. *)
 
 literal       = INTEGER | DECIMAL | STRING ;
 
@@ -275,7 +276,8 @@ arguments     = arg_term , { ( "+" | "-" ) , arg_term } ;
 
 arg_term      = pattern , { "*" , pattern } ;
 
-input         = ( type_pattern | list_update ) , [ NAMING ] ;
+input         = ( type_pattern | list_update ) , [ NAMING ]
+              | list_binding ;
 
 (* A state pattern. A path picks a type and then nested variants; the
    optional arguments give the payload (variant) or factors (product):
@@ -314,7 +316,11 @@ input         = ( type_pattern | list_update ) , [ NAMING ] ;
    all three group from the left:
      Attempts(0)    Attempts((n * 2))    Count(c - (Start * 2))          *)
 pattern       = ( list_update | type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
-                { "'" } , [ NAMING ] ;
+                { "'" } , [ NAMING ]
+              | list_binding ;
+
+(* Source only. The key must exist, and the binding names the whole list. *)
+list_binding  = type_name , NAMING , "[" , LOWER , "]" ;
 
 (* Prefix list updates write an existing list on the target side.
    A single-key deletion takes no payload. *)
@@ -619,6 +625,8 @@ character     = ? any Unicode character ? ;
      without a payload a value of its sum. < <= > >= need a number or an
      enumeration; == and != take every type, by structure. "not", "and", "or" and "in" are not value names
      in a condition. A constant stands for its value, with the type it names.
+     xs.len reads the nonnegative integer length of a bound list. It
+     compares with integer literals, __int values and other lengths.
      See "Comparing values" in spec-v1.md;
    - x in ys: ys is a name whose type resolves through newtypes to a
      list type, keyed or not. x has its element type; a literal fits as
@@ -663,6 +671,8 @@ character     = ? any Unicode character ? ;
      is a product, or else one argument headed by the element type; the
      element takes no prime and no naming. See "Element paths" in
      spec-v1.md;
+   - L#xs[x] goes only in a source. It uses the same key check as L[x]
+     and names the whole list of type L as xs;
    - a keyed list update goes only on the target side, where L fits.
      +L[x](...) constructs a fresh element at an absent key, and -L[x]
      removes a present key and takes no arguments. The source or guard
@@ -709,7 +719,8 @@ character     = ? any Unicode character ? ;
      two element paths are one element only if their keys have one name) and
      whose guards can hold in the same state (a guard is compared by the
      variants it requires and forbids, by the comparisons of a name with
-     a literal or variant, and by its memberships and element paths). A
+     a literal or variant or of a list length with an integer literal, and
+     by its memberships and element paths). A
      dispatching transition counts as a transition of the event it
      fires, for its reactions.
 

@@ -574,7 +574,7 @@ negation =
 
 -- comparison = operand , CMP , operand ;
 -- membership = operand , "in" , LOWER ;
--- operand = LOWER | literal | path ;
+-- operand = LOWER | list_length | literal | path ;
 --
 -- A condition starting with a name or a literal is known from its first
 -- token. One starting with a path is a pattern unless an operator or "in"
@@ -583,7 +583,7 @@ comparisonOrPattern :: Parser Guard
 comparisonOrPattern =
   choice
     [ afterOperand . uncurry OperandLiteral =<< literal
-    , afterOperand . OperandName =<< guardName
+    , afterOperand =<< namedOperand
     , do
         p <- listUpdate <|> typePattern
         case p of
@@ -603,14 +603,21 @@ operand :: Parser Operand
 operand =
   choice
     [ uncurry OperandLiteral <$> (numberLiteral <|> stringLiteral)
-    , OperandName <$> guardName
+    , namedOperand
     , OperandVariant <$> path
     ]
     <?> "a value, a literal or a variant"
 
+namedOperand :: Parser Operand
+namedOperand =
+  guardNameStart *> (OperandLength <$> listLengthName <|> OperandName <$> valueName)
+
 -- A LOWER in a condition: the words of a guard are not value names there.
 guardName :: Parser Name
-guardName = notFollowedBy (choice (map keyword ["not", "and", "or", "in"])) *> valueName
+guardName = guardNameStart *> valueName
+
+guardNameStart :: Parser ()
+guardNameStart = notFollowedBy (choice (map keyword ["not", "and", "or", "in"]))
 
 -- One operand, or two or more joined by a word, as one guard.
 operands :: (NonEmpty Guard -> Guard) -> Parser Guard -> Text -> Parser Guard
@@ -662,12 +669,12 @@ arguments = do
           "only a name, a literal, a constant or a value in parentheses goes in a "
             <> "computed value, not a type pattern, a naming or a prime"
 
--- input = ( type_pattern | list_update ) , [ NAMING ] ;
+-- input = ( type_pattern | list_update ) , [ NAMING ] | list_binding ;
 input :: Parser Pattern
 input = withNaming =<< (listUpdate <|> typePattern)
 
 -- pattern = ( list_update | type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
---           { "'" } , [ NAMING ] ;
+--           { "'" } , [ NAMING ] | list_binding ;
 --
 -- A lone name in parentheses is a 'PatternName', and a lone constant a
 -- 'PatternPath', as without them.
@@ -800,9 +807,18 @@ elementKey = brackets $ do
         <*> optional (keyword "in" *> valueName)
     else pure (KeyOne x)
 
--- [ NAMING ] after a pattern.
+-- A naming after a pattern, including the key test in list_binding.
 withNaming :: Pattern -> Parser Pattern
-withNaming p = maybe p (PatternNamed p) <$> optional naming
+withNaming p =
+  optional naming >>= \case
+    Nothing -> pure p
+    Just name -> case p of
+      PatternPath names@(_ :| []) [] -> do
+        key <- optional (brackets (notFollowedBy (keyword "each") *> valueName))
+        pure $ case key of
+          Just k -> PatternNaming NameKeyedList (PatternElement names (KeyOne k) []) name
+          Nothing -> PatternNamed p name
+      _ -> pure (PatternNamed p name)
 
 -- path = type_name , { "." , UPPER } ;
 path :: Parser (NonEmpty Name)

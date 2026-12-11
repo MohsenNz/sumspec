@@ -1,0 +1,10 @@
+__atomics {
+  Item
+}
+
+__events {
+  read
+}
+
+read :: App => Items#xs // 0 < xs.len and xs.len <= 3 -> Items'
+read Item#i :: App(Items#xs[i]) // xs.len > 0 -> App

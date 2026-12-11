@@ -1,0 +1,10 @@
+__atomics { Count = __int }
+__events { read }
+
+__init :: App
+
+App = Count * Counts
+Counts = [Count]
+
+read :: App => Count#n * Counts#xs
+  // n.len == 1 and missing.len == 0 and xs.len == 1.5 -> Counts'

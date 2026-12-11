@@ -1,5 +1,6 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE PatternSynonyms #-}
 
 -- | The abstract syntax of SumSpec v1 (see spec/grammar.ebnf).
 --
@@ -47,7 +48,8 @@ module SumSpec.Syntax
   , keyList
   , keyBinder
   , ListUpdate (..)
-  , Pattern (..)
+  , NamingKind (..)
+  , Pattern (.., PatternNamed)
   , Name (..)
   , nameQualifier
   , nameLocal
@@ -358,6 +360,8 @@ compareWord = \case
 data Operand
   = -- | @x@: a value named in the input or on the source side.
     OperandName Name
+  | -- | @xs.len@: the number of elements in a bound list.
+    OperandLength Name
   | -- | A literal, with the position it starts at.
     OperandLiteral SourcePos Literal
   | -- | @Type.Variant@: a variant of a sum without payloads.
@@ -435,6 +439,9 @@ keyList = \case
 data ListUpdate = InsertElement | DeleteElement
   deriving (Eq, Show)
 
+data NamingKind = NamePattern | NameKeyedList
+  deriving stock (Eq, Show)
+
 data Pattern
   = -- | A path such as @Page.Plan@, with the arguments written in
     -- parentheses after it. No parentheses means no arguments.
@@ -454,9 +461,9 @@ data Pattern
     PatternEmptyList SourcePos
   | -- | @x@: the value named @x@ in this transition.
     PatternName Name
-  | -- | @P#x@: matches @P@ and names its value @x@. The name is the one
-    -- after the @#@.
-    PatternNamed Pattern Name
+  | -- | @P#x@ names the matched value. @L#x[k]@ wraps an element test
+    -- and names its whole keyed list.
+    PatternNaming NamingKind Pattern Name
   | -- | @#x@, the whole argument of @Head(#x)@: names the one value inside
     -- @Head@ without writing its type. The checker reads it as the explicit
     -- @Head(T#x)@.
@@ -482,6 +489,28 @@ data Pattern
     -- The checker allows it only on the target side and in @__init@.
     PatternExpr Expr
   deriving stock (Eq, Show)
+
+-- | Traverse either naming form as a binding around a pattern.
+-- Constructing it writes the ordinary @P#x@ form.
+pattern PatternNamed :: Pattern -> Name -> Pattern
+pattern PatternNamed p n <- PatternNaming _ p n
+  where
+    PatternNamed p n = PatternNaming NamePattern p n
+
+{-# COMPLETE
+  PatternPath
+  , PatternElement
+  , PatternListUpdate
+  , PatternList
+  , PatternEmptyList
+  , PatternName
+  , PatternNamed
+  , PatternBound
+  , PatternAlts
+  , PatternPrimed
+  , PatternApply
+  , PatternExpr
+  #-}
 
 -- | An identifier and where it was written. A qualified name, @core.Todos@,
 -- is one name whose text holds the qualifier, at the qualifier's position.
