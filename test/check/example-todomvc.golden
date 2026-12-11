@@ -1,6 +1,1 @@
-example/todomvc.sumspec:142:6:
-    |
-142 |   :: Screen.WithTodos(Footer(ClearCompleted.Shown))
-    |      ^
-warning: clearCompleted: this transition and the one on line 137 can apply to the same state, and which one happens isn't said; give their sources different variants
-
+OK

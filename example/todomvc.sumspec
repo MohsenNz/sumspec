@@ -133,13 +133,14 @@ deleteTodo TodoId#id
   // ts.len == 1 -> Screen.NoTodos
 
 clearCompleted
-  :: Screen.WithTodos
-  => Footer(ClearCompleted.Shown)
-  -> Todos'
-   * ToggleAll.NotAllDone
-   * Footer(ClearCompleted.Hidden)
-
-  :: Screen.WithTodos(Footer(ClearCompleted.Shown))
+  :: Screen.WithTodos(Footer(ItemsLeft(#n) * ClearCompleted.Shown))
+  // n > 0
+  -> Screen.WithTodos(
+        -Todos[each](Completion.Completed)
+      * ToggleAll.NotAllDone
+      * Footer(ClearCompleted.Hidden)
+      )
+  // n == 0
   -> Screen.NoTodos
 
 showAll       :: Filter -> Filter.All
