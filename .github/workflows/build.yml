@@ -15,7 +15,22 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - name: Run the Cabal tests
+        run: |
+          nix develop -c cabal update
+          nix develop -c cabal build test:sumspec-test test:sumspec-lsp-test
+          nix develop -c cabal test all --test-show-details=failures
+
   build:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
     strategy:
       matrix:
         include:
@@ -35,12 +50,6 @@ jobs:
         run: |
           nix build .#default
           ./result/bin/sumspec check example/git.sumspec
-      - name: Run the Cabal tests
-        if: runner.os == 'Linux'
-        run: |
-          nix develop -c cabal update
-          nix develop -c cabal build all --enable-tests
-          nix develop -c cabal test all --test-show-details=failures
       - name: Prepare the release archive
         shell: bash
         run: |

@@ -114,8 +114,8 @@ tool.
 6. After the Linux and macOS archives pass their checks, GitHub Actions
    creates the tag for the version in `sumspec.cabal` (for example
    `v0.1.0.0`), attaches the archives and `SHA256SUMS`, and marks the
-   release as **Latest**. Leave **publish** disabled for a manual build
-   that only uploads workflow artifacts.
+   release as **Latest**. See [Building downloadable binaries](DEVELOPMENT.md#building-downloadable-binaries)
+   for manual builds you can download before publishing.
 
 Tags are for tool releases only; `CHANGES.md` says which language
 version each release implements.

@@ -110,6 +110,20 @@ Format the code with fourmolu before committing:
 fourmolu -i src app lsp test
 ```
 
+## Building downloadable binaries
+
+Develop on a branch and open a pull request when the changes are ready
+for review. GitHub Actions runs the Cabal test suites on pull requests
+and pushes to `main`.
+
+To build a downloadable binary for a branch, open **Actions → Build
+SumSpec → Run workflow**, select the branch, and leave **publish**
+unchecked. After the run passes, download the Linux or macOS archive
+from **Artifacts** on the run summary.
+
+To update GitHub's **Latest** release, run the workflow on `main` with
+**publish** checked. See [the release checklist](VERSIONING.md#releasing).
+
 ## Project layout
 
 - `src/SumSpec/Syntax.hs`: the AST.
