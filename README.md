@@ -222,6 +222,36 @@ installing again fails with "already added".
 Or run it without installing: `nix run . -- check FILE`. To build it with
 cabal, run the tests, or contribute, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
+### Add SumSpec to a project's Nix dev shell
+
+Add `sumspec` as a flake input and include `sumspec.packages.${system}.default`
+in the `packages` list of your project's `pkgs.mkShell`. For example:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    sumspec.url = "github:MohsenNz/sumspec";
+  };
+
+  outputs = { nixpkgs, sumspec, ... }: {
+    devShells = nixpkgs.lib.genAttrs
+      [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ]
+      (system: {
+        default = nixpkgs.legacyPackages.${system}.mkShell {
+          packages = [ sumspec.packages.${system}.default ];
+        };
+      });
+  };
+}
+```
+
+Run `nix develop` to put `sumspec` on the shell's `PATH`, or run a check
+directly with `nix develop -c sumspec check path/to/spec.sumspec`.
+
+Commit your project's `flake.lock` to keep the same SumSpec revision across
+machines. Run `nix flake update sumspec` when you want to update it.
+
 ### Workflow diagrams (WIP)
 
 ```sh
@@ -238,9 +268,7 @@ sumspec diagram example/git.sumspec --format mermaid > git.mmd
 
 [View the Git workflow diagram in Mermaid](https://mermaid.ai/d/222e8668-7ceb-4327-97b6-49c7077738ac).
 
-The overview groups states and keeps source patterns, conditions, and targets
-in the Mermaid comments and the HTML event details. SVG and DOT can also be
-exported for the whole spec using `--format svg` or `--format dot`.
+SVG and DOT can also be exported for the whole spec using `--format svg` or `--format dot`.
 
 Copy a scope path from the report to export that workflow on its own:
 
@@ -248,11 +276,6 @@ Copy a scope path from the report to export that workflow on its own:
 sumspec diagram example/git.sumspec --scope Repository.Initialized/Head --format svg > git-head.svg
 sumspec diagram example/git.sumspec --scope Repository.Initialized/Operation --format mermaid > git-operation.mmd
 ```
-
-Focused exports default to SVG. Mermaid and Graphviz DOT are also available
-with `--format mermaid` and `--format dot`. A focused export requires a
-complete diagram. HTML and SVG rendering use Graphviz. The Nix package
-includes it, and Cabal builds use `dot` on `PATH`.
 
 ## Influences
 
