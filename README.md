@@ -277,8 +277,17 @@ in the `packages` list of your project's `pkgs.mkShell`. For example:
 Run `nix develop` to put `sumspec` on the shell's `PATH`, or run a check
 directly with `nix develop -c sumspec check path/to/spec.sumspec`.
 
+To pin SumSpec to a specific release, use its Git tag in the input URL.
+For example, for tool version `0.0.1`, replace the `sumspec.url` line above with
+
+```nix
+sumspec.url = "github:MohsenNz/sumspec/v0.0.1";
+```
+
 Commit your project's `flake.lock` to keep the same SumSpec revision across
-machines. Run `nix flake update sumspec` when you want to update it.
+machines. To upgrade a pinned release, change the tag in `flake.nix`, run
+`nix flake update sumspec`, and commit both files. Without a tag, the same
+command updates SumSpec to the latest revision on the default branch.
 
 ### Workflow diagrams (WIP)
 
