@@ -59,6 +59,22 @@ main =
           map (._severity) diags @?= [Just DiagnosticSeverity_Error]
       , testGroup "recovery" recoveryTests
       , testGroup "outline" outlineTests
+      , testCase "formatting edits the open buffer with a UTF-16 range" $ do
+          let
+            source = "__atomics{} __events{} -- 😀"
+            expected = "__atomics {\n}\n\n__events {\n}  -- 😀\n"
+            edits txt = withServer $ do
+              doc <- createDoc "fmt.sumspec" "sumspec" txt
+              let options = FormattingOptions 2 True Nothing Nothing Nothing
+              reply <-
+                request SMethod_TextDocumentFormatting (DocumentFormattingParams Nothing doc options)
+              pure $ case reply._result of
+                Right (InL changes) -> Just changes
+                _ -> Nothing
+          result <- edits source
+          result @?= Just [TextEdit (range 0 0 (fromIntegral (T.length source + 1))) expected]
+          edits expected >>= (@?= Just [])
+          edits "__atomics {" >>= (@?= Just [])
       , testGroup "folding" foldingTests
       , testGroup "definition" definitionTests
       , testCase "references to a type" $ do

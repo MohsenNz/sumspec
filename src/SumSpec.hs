@@ -3,6 +3,7 @@ module SumSpec
   ( module SumSpec.Syntax
   , module SumSpec.Check
   , module SumSpec.Expand
+  , module SumSpec.Format
   , module SumSpec.Load
   , module SumSpec.Model
   , module SumSpec.Parser
@@ -12,6 +13,7 @@ module SumSpec
 
 import SumSpec.Check
 import SumSpec.Expand
+import SumSpec.Format
 import SumSpec.Load
 import SumSpec.Model
 import SumSpec.Parser

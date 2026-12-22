@@ -17,8 +17,10 @@
 -- review the diff before committing.
 module Main (main) where
 
+import Control.Exception (bracket)
 import Data.ByteString.Lazy qualified as LBS
 import Data.Foldable (toList)
+import Data.List (nub)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict qualified as M
 import Data.Text (Text)
@@ -27,26 +29,96 @@ import Data.Text.Encoding qualified as T
 import Data.Text.IO qualified as T
 import SumSpec
 import SumSpec.Diagram
+import System.Directory (getTemporaryDirectory, removeFile)
+import System.Exit (ExitCode (..))
 import System.FilePath (replaceExtension, takeBaseName, (</>))
+import System.IO (hClose, openTempFile)
+import System.Process (readProcessWithExitCode)
 import Test.Tasty (TestTree, defaultMain, testGroup)
 import Test.Tasty.Golden (findByExtension, goldenVsString)
 import Test.Tasty.HUnit (assertBool, assertEqual, assertFailure, testCase)
 
 main :: IO ()
 main = do
+  fixtures <- findByExtension [".sumspec"] "test/format"
   parseCases <- corpus "test/parse"
   checkCases <- corpus "test/check"
   modelCases <- corpus "test/model"
   defaultMain $
     testGroup
       "sumspec"
-      [ testGroup "parse" [golden parseOnce c | c <- parseCases]
+      [ testGroup
+          "format golden"
+          [ golden
+              (\path -> either (T.pack . renderParseError) id . formatSpec path)
+              (file, replaceExtension file ".golden")
+          | file <- fixtures
+          ]
+      , testGroup
+          "format stability"
+          [ formatStable f
+          | f <-
+              nub
+                ( fixtures
+                    <> ["example/approval.sumspec"]
+                    <> map fst (parseCases <> checkCases <> modelCases)
+                )
+          ]
+      , formatCLI
+      , testGroup "format width" [formatWidth n | n <- [84 .. 86]]
+      , testGroup "parse" [golden parseOnce c | c <- parseCases]
       , testGroup "round trip" [golden parseTwice c | c <- parseCases]
       , testGroup "check" [goldenIO check c | c <- checkCases]
       , testGroup "model" [goldenIO modelOf c | c <- modelCases]
       , testGroup "model agrees with the checker" [agreement file | (file, _) <- checkCases]
       , diagrams
       ]
+
+formatCLI :: TestTree
+formatCLI = testCase "fmt prints, checks and writes only valid syntax" $ do
+  tmp <- getTemporaryDirectory
+  bracket (openTempFile tmp "fmt.sumspec") (removeFile . fst) $ \(file, handle) -> do
+    hClose handle
+    let
+      run flags = readProcessWithExitCode "sumspec" (["fmt"] <> flags <> [file]) ""
+      source = "__atomics{} __events{}"
+      expected = "__atomics {\n}\n\n__events {\n}\n"
+    T.writeFile file source
+    run [] >>= assertEqual "stdout" (ExitSuccess, T.unpack expected, "")
+    (status, _, _) <- run ["--check"]
+    assertEqual "needs formatting" (ExitFailure 1) status
+    T.readFile file >>= assertEqual "no edits" source
+    run ["--write"] >>= assertEqual "write" (ExitSuccess, "", "")
+    T.readFile file >>= assertEqual "on disk" expected
+    run ["--check"] >>= assertEqual "already formatted" (ExitSuccess, "", "")
+    T.writeFile file "broken"
+    (failure, out, err) <- run ["--write"]
+    assertBool "diagnostic" (failure == ExitFailure 1 && null out && not (null err))
+    T.readFile file >>= assertEqual "unchanged" "broken"
+
+formatStable :: FilePath -> TestTree
+formatStable file = testCase file $ do
+  source <- T.readFile file
+  case (parseSpec file source, formatSpec file source) of
+    (Left _, Left _) -> pure ()
+    (Right spec, Right formatted) -> do
+      assertEqual
+        "same syntax"
+        (Right (renderSpec spec))
+        (renderSpec <$> parseSpec file formatted)
+      assertEqual "idempotent" (Right formatted) (formatSpec file formatted)
+    (_, Left err) -> assertFailure (renderParseError err)
+    _ -> assertFailure "formatted a parse error"
+
+formatWidth :: Int -> TestTree
+formatWidth n = testCase (show n) $ do
+  let
+    rhs = T.replicate (n - 8) "A"
+    source = "__atomics {} __events {} X = " <> rhs <> " * B"
+    expected = if n > 85 then ["X", "  = " <> rhs, "  * B"] else ["X = " <> rhs <> " * B"]
+  case formatSpec "width" source of
+    Left err -> assertFailure (renderParseError err)
+    Right result -> assertBool (T.unpack result) (T.unlines expected `T.isSuffixOf` result)
 
 diagrams :: TestTree
 diagrams =

@@ -74,7 +74,7 @@ The plan is in `docs/lsp.md`. In order:
 - [x] Rename, within the document (`SumSpec.Lsp.Rename`).
 - [x] Code folding in the language server.
 - [ ] Rename across files: a base's name used by the specs that import it.
-- [ ] Formatting, once the AST keeps comments.
+- [x] Comment-preserving formatting through `sumspec fmt` and the language server.
 - [ ] {Optional, later} A tree-sitter grammar.
 
 ### Versioning

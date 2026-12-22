@@ -1,0 +1,19 @@
+__events{ go -- event
+test}
+__atomics{N=__int}
+__imports{core "test--name.sumspec"}
+Mode=One (A X|Second Y)|Two
+__const Example=N(-42)
+go::Mode.One // -1<0 and -2<=-1 -> Mode.Two
+test::Mode.One->Mode.One(Alpha(Beta(Gamma(Delta(Epsilon(Zeta(Theta(First * Second * Third * Fourth * Fifth))))))))
+-- leading
+T=One -- inline
+ |Other B -- end
+-- followup
+
+-- first
+A = X
+BBBBBBB = X
+
+C = X
+DDDDDDDD = Y

@@ -33,6 +33,7 @@ import SumSpec
   , Severity (..)
   , Spec
   , checkSpecWith
+  , formatSpec
   , importedBases
   , loadImports
   , modelWith
@@ -44,7 +45,7 @@ import SumSpec.Lsp.Completion (completions)
 import SumSpec.Lsp.Folding (foldingRanges)
 import SumSpec.Lsp.Hover (hover)
 import SumSpec.Lsp.Index (Occurrence (..), occurrenceAt, occurrencesWith, symbols)
-import SumSpec.Lsp.Position (nameRange, tokenRange)
+import SumSpec.Lsp.Position (nameRange, tokenRange, utf16)
 import SumSpec.Lsp.Rename (prepareRenameAt, renameEdits)
 import SumSpec.Lsp.Tokens (encodeSemanticTokens, semanticTokens)
 import Text.Megaparsec
@@ -123,6 +124,21 @@ handlers =
         respond . Right $ case result of
           Just d -> InR (InL (symbols (docSource d) (docSpec d)))
           Nothing -> InR (InR Null)
+    , requestHandler SMethod_TextDocumentFormatting $ \req respond -> do
+        let TRequestMessage _ _ _ (DocumentFormattingParams _ (TextDocumentIdentifier uri) _) = req
+        file <- getVirtualFile (toNormalizedUri uri)
+        let edits = case file of
+              Just openFile
+                | source <- virtualFileText openFile
+                , Right formatted <- formatSpec (uriPath uri) source
+                , formatted /= source ->
+                    let end =
+                          Position
+                            (fromIntegral (T.count "\n" source))
+                            (utf16 (snd (T.breakOnEnd "\n" source)))
+                    in  [TextEdit (Range (Position 0 0) end) formatted]
+              _ -> []
+        respond (Right (InL edits))
     , requestHandler SMethod_TextDocumentFoldingRange $ \req respond -> do
         let TRequestMessage _ _ _ (FoldingRangeParams _ _ (TextDocumentIdentifier uri)) = req
         file <- getVirtualFile (toNormalizedUri uri)

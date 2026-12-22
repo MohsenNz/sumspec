@@ -5,6 +5,7 @@
 -- in spec/grammar.ebnf.
 module SumSpec.Parser
   ( parseSpec
+  , parseSpecLocated
   , parseSpecPartial
   , specBlockSpans
   , BlockSpan (..)
@@ -44,11 +45,24 @@ parseSpec file source = do
 -- on. Gives the definitions that parsed and every error, or only the
 -- error when the version header or the header blocks don't parse.
 parseSpecPartial :: FilePath -> Text -> Either ParseError (Spec, Maybe ParseError)
-parseSpecPartial file source =
-  case parse (spaceConsumer *> (fst <$> spec)) file source of
+parseSpecPartial file source = fst <$> parseLocated file source
+
+-- | Start offsets of the header blocks and definitions, in source order.
+-- The optional version and leading comments precede the first offset.
+parseSpecLocated :: FilePath -> Text -> Either ParseError (Spec, [Int])
+parseSpecLocated file source = do
+  ((parsed, errors), blocks) <- parseLocated file source
+  maybe (Right (parsed, map fst blocks)) Left errors
+
+type LocatedBlock = (Int, BlockSpan)
+
+parseLocated
+  :: FilePath -> Text -> Either ParseError ((Spec, Maybe ParseError), [LocatedBlock])
+parseLocated file source =
+  case parse (spaceConsumer *> spec) file source of
     Left err -> Left err
-    Right (parsed, []) -> Right (parsed, Nothing)
-    Right (parsed, e : es) -> Right (parsed, Just (ParseErrorBundle (e :| es) posState))
+    Right ((parsed, []), blocks) -> Right ((parsed, Nothing), blocks)
+    Right ((parsed, e : es), blocks) -> Right ((parsed, Just (ParseErrorBundle (e :| es) posState)), blocks)
   where
     posState =
       PosState
@@ -72,10 +86,11 @@ data BlockSpan = BlockSpan
 
 -- | Spans of the header blocks and definitions that parsed, in source order.
 specBlockSpans :: FilePath -> Text -> [BlockSpan]
-specBlockSpans file = either (const []) snd . parse (spaceConsumer *> spec) file
+specBlockSpans file = either (const []) (map snd . snd) . parse (spaceConsumer *> spec) file
 
-withBlock :: Parser a -> Parser (a, BlockSpan)
+withBlock :: Parser a -> Parser (a, LocatedBlock)
 withBlock parser = do
+  offset <- getOffset
   start <- unPos . sourceLine <$> getSourcePos
   (source, result) <- match parser
   -- The last token consumes trailing whitespace and comments. Leave those
@@ -84,13 +99,13 @@ withBlock parser = do
     trailing line = T.null line || "--" `T.isPrefixOf` line
     end =
       start + length (dropWhile (trailing . T.stripStart) (reverse (T.lines source))) - 1
-  pure (result, BlockSpan start end False)
+  pure (result, (offset, BlockSpan start end False))
 
 -- spec = [ version_header ] , headers , { definition } ;
 --
 -- The definitions are read up to the end of the input, with the errors of
 -- those that don't parse.
-spec :: Parser ((Spec, [M.ParseError Text Void]), [BlockSpan])
+spec :: Parser ((Spec, [M.ParseError Text Void]), [LocatedBlock])
 spec = do
   version <- optional versionHeader
   ((imports, atomics, events, annotations), headerSpans) <- headers
@@ -102,7 +117,7 @@ spec = do
 
 -- | Every definition up to the end of the input. A definition that doesn't
 -- parse gives its error, and the parser goes on at the next one.
-definitions :: Parser (([Definition], [M.ParseError Text Void]), [BlockSpan])
+definitions :: Parser (([Definition], [M.ParseError Text Void]), [LocatedBlock])
 definitions = go Nothing
   where
     go previous = do
@@ -176,7 +191,7 @@ versionHeader = do
 --
 -- The blocks come in any order, each at most once; __atomics and __events
 -- are required.
-headers :: Parser (([Import], [Atomic], [Name], Maybe [Name]), [BlockSpan])
+headers :: Parser (([Import], [Atomic], [Name], Maybe [Name]), [LocatedBlock])
 headers = go Nothing Nothing Nothing Nothing
   where
     go imports atomics events annotations = do
@@ -201,7 +216,9 @@ headers = go Nothing Nothing Nothing Nothing
               *> record block (go imports atomics events (Just n))
           HeaderImports i ->
             once offset "__imports" imports
-              *> record block {blockIsImports = True} (go (Just i) atomics events annotations)
+              *> record
+                (B.second (\b -> b {blockIsImports = True}) block)
+                (go (Just i) atomics events annotations)
         Nothing -> case (atomics, events) of
           (Just a, Just e) -> pure ((fromMaybe [] imports, a, e, annotations), [])
           _ -> do

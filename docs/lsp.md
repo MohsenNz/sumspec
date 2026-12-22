@@ -201,8 +201,9 @@ tests.
    that parsed without errors about the names they define.
 3. **A resolved model, `SumSpec.Model`.** Done; see "The model" above.
    The checker's rule for a path step is `step` in it.
-4. **Comments in the AST** (only for formatting, step 5 below).
-   `Pretty` drops comments, so it can't reformat a real file yet.
+4. **Comments for formatting** (done). The parser supplies block offsets
+   so `SumSpec.Format` can recover comments and line breaks from the source
+   alongside the parsed spec.
 
 ## Features, in order
 
@@ -222,7 +223,9 @@ tests.
    constant's value, an annotation's declaration comment) and
    **completion**: type names after `::` and in patterns, variants after
    `.`, declared annotations after `@`, events in `__events`.
-5. **Formatting** with `Pretty`, once the AST keeps comments.
+5. **Formatting** (done). `textDocument/formatting` applies the same
+   fixed style as `sumspec fmt` to the current editor buffer. It returns
+   one whole-document edit, or no edits for unchanged or invalid syntax.
 6. **Rename** (done): the name under the cursor and every use of it in
    the document, with `prepareRename`. A name defined in a base spec, a
    qualified name, a qualifier and a name that doesn't resolve are

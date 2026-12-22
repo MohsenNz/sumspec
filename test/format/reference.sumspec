@@ -1,0 +1,438 @@
+-- Rule: Try to keep max length as 85 characters
+
+__version 1.0
+
+-- Rule: In __atomics each type per one line
+__atomics {
+  Count = __int
+  Time = __int
+  TokenId
+  StoreId
+  PanelRoleId
+  PanelPermission
+  OperatorCode
+  PasswordHash
+  Installation
+  Key
+  Terminal
+  Nonce
+  AttemptId
+  RequestHash
+  Envelope
+  Stores
+  Materials
+  Listings Receipts
+  CatalogSnapshot
+  ItemId
+  ReleaseId
+  Bytes
+  ReceiptId
+  Digest
+  SignedReply
+  StaffRoleId
+  StaffPermission
+  TenderId
+  Credential
+  Details
+  Connection
+  UserId
+  Epoch
+  GrantId
+  UpdateId
+  CustomerId
+  ProviderId
+  DirectoryId
+  LocalKey
+  Hash
+  Payload
+  Acceptance
+  Tender
+  Invoice
+  Request
+  ProviderOrigin
+}
+
+-- Rule: In __events each event per one line
+__events {
+  -- Access
+  importOperator
+  createProfile
+  createPanelUser
+  enablePanel
+  disablePanel
+  deleteUser
+  login
+  logout
+  sessionExpired
+  changePassword
+  resetPassword
+  syncRoles
+  syncPermissions
+  syncRolePermissions
+  replaceOperators
+  replaceStaffStores
+  replaceAccess
+  authorizeOperator
+
+  -- Devices
+  invitePos
+  inviteKiosk
+  cancel
+  redeem
+  replayRedemption
+  bootstrap
+  bindBroker
+  revokeBroker
+  configure
+  activate
+  suspend
+  reactivate
+  revoke
+  replace
+  provisionKiosk
+  replayCheckout
+  proofExpired
+}
+
+-- Rule: Multiple line product type (it will be force when single-line exceed 85 characters)
+Central
+  = Account
+  * Enrollment
+  * Import
+  * Branch
+  * Evidence
+
+-- Rule: see how multi-lines and single-lines are.
+__init :: Central(
+    Account.Absent
+  * Enrollment.Unissued
+  * Import(Batch.Idle * Pages(0))
+  * Branch(
+      CatalogSource.Empty
+    * Selection([])
+    * Sequence(0)
+    * Latest.None
+    * Job.Idle
+    * Failures(0)
+    )
+  * Evidence(Catalog.Pending * PricingStatus.Waiting * Replies([]))
+  )
+
+-- Rule: Multiple line
+--       write sumtypes with payload in multiple line
+Account
+  = Absent
+  | Present (Panel * Roles * Direct * Operators * StaffStores)
+
+-- -- Rule: Multiple line 2, sill valid
+-- Account2
+--   = Absent
+--   | Present
+--       ( Panel
+--       * Roles
+--       * Direct
+--       * Operators
+--       * StaffStores
+--       )
+
+Import = Batch * Pages * Stores * Materials * Listings * Receipts
+
+-- Rule: Also align the payloads if the difference between shortest and longest variant names not be more than 6 characters
+Batch
+  = Idle
+  | Receiving Feed
+  | Received  Feed
+  | Pending
+  | Applied   Feed
+
+Feed = Sites | Listings
+Pages = Count
+
+Branch = CatalogSource * Selection * Sequence * Latest * Job * Failures
+
+CatalogSource
+  = Empty
+  | Saved CatalogSnapshot
+
+Selection = [Listing by ItemId]
+Listing   = Included | Excluded
+Sequence  = Count
+
+Latest
+  = None
+  | Release (ReleaseId * Bytes * Remaining)
+
+Remaining = Count
+
+Job
+  = Idle
+  | Queued PublicationMode
+  | Importing PublicationMode
+  | Imported
+  | Preparing PublicationMode
+  | Publishing ReleaseOrigin
+  | FailedBeforeRelease
+  | FailedWithRelease ReleaseOrigin
+  | Published
+  | Unchanged
+
+PublicationMode = Import | Sync | Publish
+ReleaseOrigin = New | Reused
+Failures = Count
+
+Evidence = Catalog * PricingStatus * Replies
+
+Catalog
+  = Pending
+  | Recorded Application
+
+Application = Applied | Rejected
+
+PricingStatus
+  = Waiting
+  | Staged Parent
+  | Complete Outcome
+
+Parent  = ReceiptId * Digest
+Outcome = Applied | AppliedWithErrors | Rejected
+Replies = [ReceiptReply by ReceiptId]
+
+ReceiptReply  = Digest * Decision * SignedReply * ReplyDelivery
+Decision      = Accepted | Rejected
+ReplyDelivery = Queued | Published
+
+Panel
+  = Disabled
+  | Enabled (PasswordHash * Sessions)
+
+-- Rule: verticaly align (=) in a group of definition if the difference between shortest and longest LHS names not be more than 6 characters
+--       and definitions be single line.
+Sessions = [Session by TokenId]
+Session  = Live | Expired
+Roles    = [RolePermissions by PanelRoleId]
+
+-- Rule: here is an example in which ,(=) get not aligned
+RolePermissions = [PanelPermission]
+Direct = [PanelPermission]
+
+Operators   = [OperatorCode by StoreId]
+StaffStores = [StoreId]
+
+-- Rule: valid style for event
+importOperator StoreId#s OperatorCode#code
+  :: Account.Present => Operators // not Operators[s] -> +Operators[s](code)
+
+-- Rule: turn this:
+-- createProfile :: Account.Absent
+--   -> Account.Present(Panel.Disabled * Roles([]) * Direct([]) * Operators([]) * StaffStores([]))
+-- into :
+createProfile
+  :: Account.Absent
+  -> Account.Present
+      ( Panel.Disabled
+      * Roles([])
+      * Direct([])
+      * Operators([])
+      * StaffStores([])
+      )
+
+-- Enabling the panel requires a unique email and a password.
+createPanelUser
+  :: Account.Absent
+  -> Account.Present
+      ( Panel.Enabled(Sessions([]))
+      * Roles([])
+      * Direct([])
+      * Operators([])
+      * StaffStores([])
+      )
+
+-- Rule: align grouped event, if the difference between shortest and longest names not be more than 6 characters
+enablePanel  :: Panel.Disabled  -> Panel.Enabled(Sessions([]))
+disablePanel :: Panel.Enabled   -> Panel.Disabled
+deleteUser   :: Account.Present -> Account.Absent
+
+-- Rule: valid format
+login
+     TokenId#t
+  :: Panel.Enabled
+  => Sessions // not Sessions[t]
+  -> +Sessions[t](Session.Live)
+
+-- Rule: valid format
+logout TokenId#t :: Sessions[t](Session.Live) -> -Sessions[t]
+sessionExpired TokenId#t :: Sessions[t] => Session.Live -> Session.Expired
+
+-- Rule: this is invalid.
+-- changePassword TokenId#t
+--   :: Panel.Enabled => Sessions[t](Session.Live)
+--   -> PasswordHash' * Sessions([])
+-- turn it into:
+changePassword TokenId#t
+  :: Panel.Enabled
+  => Sessions[t](Session.Live)
+  -> PasswordHash' * Sessions([])
+
+resetPassword :: Panel.Enabled -> Panel.Enabled(PasswordHash' * Sessions([]))
+
+-- Rule: align grouped events when the difference between shortest and longest names
+-- is not more than 6 characters
+syncRoles       Roles#rs  :: Roles  -> rs
+syncPermissions Direct#ps :: Direct -> ps
+
+-- TODO
+syncRolePermissions PanelRoleId#r RolePermissions#gs :: Roles[r] -> Roles[r](gs)
+
+replaceOperators   Operators#ops   :: Operators   -> ops
+replaceStaffStores StaffStores#ids :: StaffStores -> ids
+
+replaceAccess Operators#ops StaffStores#ids
+  :: Account.Present => Operators * StaffStores -> ops * ids
+
+-- The authenticated active terminal supplies its own active store.
+authorizeOperator StoreId#s OperatorCode#code
+  :: Operators[s] => OperatorCode#saved // saved == code -> OperatorCode
+
+Enrollment
+  = Unissued
+  | Open (DeviceKind * Deadline)
+  | Cancelled
+  | Paired (Deadline * Identity * Proofs * Broker * Device)
+
+DeviceKind = Pos | Kiosk
+Deadline   = Time
+Revision   = Count
+Identity   = Installation * Key
+Proofs     = [Time by Nonce]
+Broker     = Unbound | Bound | Revoked
+
+-- Rule: write sumtypes with payload in multiple line
+Device
+  = Pos Terminal
+  | Kiosk (Assignment * Revision * KioskGrants)
+
+Assignment
+  = Enrolled
+  | Configured Terminal
+  | Active Terminal
+  | Suspended Terminal
+  | Revoked
+
+KioskGrants = [KioskGrant by AttemptId]
+KioskGrant  = RequestHash * Deadline * Envelope
+
+-- Rule: valid
+invitePos Time#now
+  :: Enrollment.Unissued
+  -> Enrollment.Open(DeviceKind.Pos * Deadline(now + 600))
+
+-- Rule: valid
+inviteKiosk Time#now
+  :: Enrollment.Unissued
+  -> Enrollment.Open(DeviceKind.Kiosk * Deadline(now + 600))
+
+cancel Time#now :: Enrollment.Open(Deadline(#end)) // now < end -> Enrollment.Cancelled
+
+-- Rule: valid
+redeem Time#now Identity#who
+  :: Enrollment.Open(DeviceKind.Pos * Deadline(#end)) // now < end
+  -> Enrollment.Paired
+      ( Deadline(end)
+      * who
+      * Proofs([])
+      * Broker.Unbound
+      * Device.Pos
+      )
+  :: Enrollment.Open(DeviceKind.Kiosk * Deadline(#end)) // now < end
+  -> Enrollment.Paired
+      ( Deadline(end)
+      * who
+      * Proofs([])
+      * Broker.Unbound
+      * Device.Kiosk(Assignment.Enrolled * Revision(0) * KioskGrants([]))
+      )
+
+-- Rule: valid
+replayRedemption
+  Time#now
+  Identity(Installation#i * Key#k)
+  :: Enrollment.Paired
+  => Deadline(#end) * Identity(Installation#saved * Key#key)
+  // now < end and i == saved and k == key and not Device.Kiosk(Assignment.Revoked)
+  -> Identity
+
+-- Fresh signed installation requests outlive the pairing code.
+bootstrap Nonce#n Time#now
+  :: Enrollment.Paired
+  => Proofs
+  // not Proofs[n] and not Device.Kiosk(Assignment.Revoked)
+  -> +Proofs[n](now + 601)
+
+proofExpired Nonce#n Time#now :: Proofs[n](#end) // now >= end -> -Proofs[n]
+
+bindBroker   :: Broker.Unbound -> Broker.Bound
+revokeBroker :: Broker.Bound   -> Broker.Revoked
+
+-- Rule: make at least a single line after multi-lines definitions, and
+--       make sure there is a single empty line before it.
+configure Revision(#expected) Terminal#t
+  :: Enrollment.Paired
+  => Device.Kiosk(Revision(#r) * Assignment.{Enrolled | Configured | Suspended})
+  // r == expected and not Broker.Revoked
+  -> Device.Kiosk(Revision(r + 1) * Assignment.Configured(t))
+
+activate Revision(#expected) :: Enrollment.Paired
+  => Device.Kiosk(Revision(#r) * Assignment.Configured(Terminal#t))
+  // r == expected and not Broker.Revoked
+  -> Device.Kiosk(Revision(r + 1) * Assignment.Active(t))
+
+suspend Revision(#expected) :: Enrollment.Paired
+  => Device.Kiosk(Revision(#r) * Assignment.Active(Terminal#t))
+  // r == expected and not Broker.Revoked
+  -> Device.Kiosk(Revision(r + 1) * Assignment.Suspended(t))
+
+reactivate Revision(#expected) :: Enrollment.Paired
+  => Device.Kiosk(Revision(#r) * Assignment.Suspended(Terminal#t))
+  // r == expected and not Broker.Revoked
+  -> Device.Kiosk(Revision(r + 1) * Assignment.Active(t))
+
+revoke Revision(#expected)
+  :: Enrollment.Paired
+  => Device.Kiosk(Revision(#r))
+  // r == expected and not Broker.Revoked
+  -> Device.Kiosk(Revision(r + 1) * Assignment.Revoked) * Broker.Revoked
+
+replace Revision(#expected)
+  :: Enrollment.Paired
+  => Device.Kiosk(Revision(#r))
+  // r == expected and not Broker.Revoked
+  -> Device.Kiosk(Revision(r + 1) * Assignment.Revoked) * Broker.Revoked
+
+__pattern ActiveKiosk(state) = Enrollment.Paired(Broker.Bound * Device.Kiosk(state))
+__pattern KioskReceipts
+  = Evidence
+      ( Catalog.Recorded(Application.Applied)
+      * PricingStatus.Complete(Outcome.Applied)
+      )
+
+provisionKiosk Revision(#v) Terminal#terminal AttemptId#a RequestHash#h Time#now
+  :: Central
+  => ActiveKiosk
+      ( Revision(#r)
+      * Assignment.Active(Terminal#t)
+      * KioskGrants
+      )
+   * KioskReceipts
+  // r == v and t == terminal and not Enrollment.Paired(Device.Kiosk(KioskGrants[a]))
+  -> ActiveKiosk(+KioskGrants[a](h * Deadline(now + 30)))
+
+replayCheckout Revision(#v) Terminal#terminal AttemptId#a RequestHash#h Time#now
+  :: Central
+  => ActiveKiosk
+      ( Revision(#r)
+      * Assignment.Active(Terminal#t)
+      * KioskGrants[a](RequestHash#saved * Deadline(#end))
+      )
+   * KioskReceipts
+  // r == v and t == terminal and saved == h and now < end
+  -> ActiveKiosk(KioskGrants[a])

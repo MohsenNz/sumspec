@@ -6,6 +6,7 @@ import DiagramCommand (diagramUsage, runDiagram)
 import SumSpec
   ( Loaded (..)
   , checkSpecWith
+  , formatSpec
   , hasErrors
   , loadSpec
   , parseSpec
@@ -21,6 +22,9 @@ import System.IO (hPutStr, hPutStrLn, stderr)
 main :: IO ()
 main =
   getArgs >>= \case
+    ["fmt", file] -> formatFile Print file
+    ["fmt", "--write", file] -> formatFile Write file
+    ["fmt", "--check", file] -> formatFile Check file
     ["parse", file] -> do
       source <- T.readFile file
       case parseSpec file source of
@@ -41,5 +45,21 @@ main =
     _ -> do
       hPutStrLn
         stderr
-        ("usage: sumspec (parse | check) FILE\n       sumspec lsp\n" <> diagramUsage)
+        ( "usage: sumspec (parse | check) FILE\n       sumspec fmt [--write | --check] FILE\n       sumspec lsp\n"
+            <> diagramUsage
+        )
       exitFailure
+
+data FormatMode = Print | Write | Check
+
+formatFile :: FormatMode -> FilePath -> IO ()
+formatFile mode file = do
+  source <- T.readFile file
+  case formatSpec file source of
+    Left err -> hPutStr stderr (renderParseError err) >> exitFailure
+    Right result -> case mode of
+      Print -> T.putStr result
+      Write -> when (result /= source) (T.writeFile file result)
+      Check -> when (result /= source) $ do
+        hPutStrLn stderr (file <> " needs formatting")
+        exitFailure

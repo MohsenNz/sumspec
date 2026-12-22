@@ -1,0 +1,62 @@
+-- keep this
+__atomics {
+  A
+  B
+  C
+  D
+  E
+  N = __int  -- count
+}
+
+__events {
+  foo
+  bar
+  -- group
+  baz
+}
+
+__annotations {
+  @tag
+}
+
+X       = A
+LongOne = B
+
+Y = A
+LongName = B
+
+-- comment
+Choice
+  = One   A
+  | Other (A * B)
+  | None
+
+List = [A by B]
+__const Limit = N(-10)
+__pattern Pair(x, y) = Both(x * y)
+__path Shared = Page.Home / Items
+__init :: App(Both([] * N(0)))
+
+foo A#a
+  :: App
+  => Both(a * N(#n))
+  // n < Limit
+  -> Both(a * N(n + 1))
+  >> core.bar(a, n)
+  @tag "a -- b"
+
+bar A#a N#n
+  :: App
+  -> App
+  @tag (x  y -- keep
+ z)
+
+baz :: App // n == 1 -> App // otherwise -> App
+
+short :: App -> App @tag inline
+
+expanded
+  :: App
+  -> App
+  @tag first
+  @tag second

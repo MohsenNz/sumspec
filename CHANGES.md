@@ -300,6 +300,9 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- Added `sumspec fmt FILE`, with `--write` for in-place formatting and
+  `--check` for CI, and whole-document formatting in the language server.
+
 - Event hover and model output show the full input signature. The
   language server resolves bindings from each input, including uses
   in dispatch arguments.

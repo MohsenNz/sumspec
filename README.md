@@ -206,6 +206,24 @@ Read the [SumSpec language specification](spec/sumspec.md).
 `sumspec check FILE` parses and type-checks a spec. It prints nothing
 for a valid spec, or every error and warning with its position.
 `sumspec parse FILE` prints a spec back in canonical form.
+
+Use `sumspec fmt FILE` to print formatted source with comments preserved.
+Use `sumspec fmt --write FILE` to update the file in place, or
+`sumspec fmt --check FILE` to check formatting in CI. The check exits
+with status 1 if the file needs formatting or has a syntax error.
+Formatting requires a complete parse and works without resolving imports
+or type-checking. A syntax error leaves the file untouched.
+
+The formatter uses two spaces per indentation level and aims for 85
+characters per line. It keeps intentional line breaks and blank-line
+groups. A single blank line separates a multiline definition from its
+neighbors, with leading comments kept next to the definition.
+Each atomic type gets its own line. In multiline events, each
+annotation starts on its own line at the same indentation as `->`.
+The formatter expands sums with payloads and aligns consecutive short
+definitions when their names differ in length by at most six characters.
+Your editor's Format Document command uses the same rules through the LSP.
+
 `sumspec lsp` is a language server that shows the same errors and
 warnings in your editor as you type (Neovim: `editors/nvim/README.md`).
 
