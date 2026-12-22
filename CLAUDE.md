@@ -158,3 +158,15 @@ To add or update cases, run `nix develop -c cabal test
 before keeping it; accepting only proves the output is stable, not
 correct. When the grammar or a checker rule changes, add a test case for
 it.
+
+## Conventions
+
+If you ask the user a clarifying question, include your recommended option.
+Wait for their answer before writing a plan or starting implementation for
+the task.
+
+Do not commit changes unless the user explicitly asks you to do so.
+
+Use Conventional Commits for all commits. Write the subject as
+`type(scope): description` with an optional scope, for example
+`docs: simplify setup instructions` or `chore(deps): update POS client pin`.
