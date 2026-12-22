@@ -10,6 +10,12 @@ test/check/error-list-places.sumspec:18:23:
    |                       ^
 a list goes only as a whole type definition; give it a type name, such as L = [T], and write the name here
 
+test/check/error-list-places.sumspec:19:1:
+   |
+19 | Nested = [[Cell]]
+   | ^
+type Nested is not part of the root state App
+
 test/check/error-list-places.sumspec:19:12:
    |
 19 | Nested = [[Cell]]

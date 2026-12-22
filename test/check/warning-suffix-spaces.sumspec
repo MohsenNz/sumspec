@@ -5,7 +5,7 @@ __events { primed named inArgs afterParens tabbed lineStart fine }
 
 __init :: App
 
-App = A * Holder
+App = A * Holder * Ref
 Holder = Empty | Full Text
 Ref = Id * Name
 

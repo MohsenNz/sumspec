@@ -4,7 +4,7 @@ __const One = Count(1)
 
 __init :: App
 
-App = Items * Counts
+App = Items * Counts * Wrapped
 Items = [Item by Id]
 Item = Id * Count
 Counts = [Count]

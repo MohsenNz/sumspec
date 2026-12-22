@@ -4,6 +4,12 @@ test/check/error-duplicate-variant.sumspec:7:15:
   |               ^
 variant X appears twice in this sum
 
+test/check/error-duplicate-variant.sumspec:8:1:
+  |
+8 | S = P (Q | R | Q) | Z
+  | ^
+type S is not part of the root state App
+
 test/check/error-duplicate-variant.sumspec:8:16:
   |
 8 | S = P (Q | R | Q) | Z

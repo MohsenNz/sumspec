@@ -2,7 +2,7 @@
 -- alternative (every combination, with two groups), a guard pattern into
 -- an or. Alternatives of one group exclude each other, so they don't
 -- overlap.
-__atomics { Id }
+__atomics { }
 __events { lose land reset toggle fly reach }
 
 __init :: App(Page.Home * Link.On)

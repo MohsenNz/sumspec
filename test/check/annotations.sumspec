@@ -16,7 +16,7 @@ __annotations {
 
 __init :: App(Screen.Home)
 
-App = Screen * Settings @control form
+App = Mode * Level * Screen * Settings @control form
 
 -- On the head, before "=", and after the body of a newtype: both belong
 -- to the type.

@@ -618,10 +618,6 @@ __pattern Form(x) = App(Page.Devices(DevicesPage.Editing(x)))
 __path DeviceEditor = App / Page.Devices / DevicesPage.Editing
 __pattern DeviceList = App(Page.Devices(DevicesPage.Listing))
 
--- The inputs that name something new: the time now, which is its key,
--- and the name typed.
-NewName = core.At * core.MissionName
-
 ------------------------------------------------------------------------------------
 -- Transitions
 --
@@ -716,7 +712,7 @@ closeMissionList
 -- The Boundary must be enclosed. An unfinished Marking refuses it too,
 -- which the spec can't say. An edit is saved as core.updatePlot needs it:
 -- the mission still NotStarted, and no run active.
-savePlot : NewName(core.At#new * core.MissionName#n)
+savePlot : core.At#new, core.MissionName#n
   :: InPlan
       ( PlanPage.Plot
           ( PlotOrigin.Draft
@@ -724,7 +720,7 @@ savePlot : NewName(core.At#new * core.MissionName#n)
           )
       )
   -> Selected(new)
-  >> core.addMission(new * n * p)
+  >> core.addMission(new, n, p)
   @control name_prompt  -- floats over the canvas
 
   :: InPlan
@@ -735,7 +731,7 @@ savePlot : NewName(core.At#new * core.MissionName#n)
       )
   // App(core.Core(core.Run.Idle * core.Missions[at](core.MissionState.NotStarted)))
   -> Selected(at)
-  >> core.updatePlot(at * n * p)
+  >> core.updatePlot(at, n, p)
   @control name_prompt
 
 cancelPlot
@@ -773,9 +769,9 @@ editSelectedMission
   -> InPlan(PlanPage.Plot(PlotOrigin.Editing(at) * p))
   @control button_icon_f
 
-copyMission : NewName(core.At#new * core.MissionName#n)
+copyMission : core.At#new, core.MissionName#n
   :: Selected(core.At#at) -> Selected(new)
-  >> core.copyMission(core.CopyOf(at) * new * n)
+  >> core.copyMission(at, new, n)
   @control name_prompt
 
 -- Not while a run is active, which may be flying it.
@@ -1237,7 +1233,7 @@ saveDevice : core.DeviceId#now
       * LinkKind.Udp
       * core.Port#p)
   -> DeviceList
-  >> core.saveDevice(now * n * core.LinkSettings.Udp(p))
+  >> core.saveDevice(now, n, core.LinkSettings.Udp(p))
   @control button
 
   :: Form(
@@ -1247,7 +1243,7 @@ saveDevice : core.DeviceId#now
       * Host.Named(core.HostName#h)
       * core.Port#p)
   -> DeviceList
-  >> core.saveDevice(now * n * core.LinkSettings.Tcp(h * p))
+  >> core.saveDevice(now, n, core.LinkSettings.Tcp(h * p))
   @control button
 
   :: Form(
@@ -1256,7 +1252,7 @@ saveDevice : core.DeviceId#now
       * LinkKind.Serial
       * core.Baud#b)
   -> DeviceList
-  >> core.saveDevice(now * n * core.LinkSettings.Serial(b))
+  >> core.saveDevice(now, n, core.LinkSettings.Serial(b))
   @control button
 
   :: Form(
@@ -1266,7 +1262,7 @@ saveDevice : core.DeviceId#now
       * core.Port#p)
   // not Armed
   -> DeviceList
-  >> core.saveDevice(id * n * core.LinkSettings.Udp(p))
+  >> core.saveDevice(id, n, core.LinkSettings.Udp(p))
   @control button
 
   :: Form(
@@ -1277,7 +1273,7 @@ saveDevice : core.DeviceId#now
       * core.Port#p)
   // not Armed
   -> DeviceList
-  >> core.saveDevice(id * n * core.LinkSettings.Tcp(h * p))
+  >> core.saveDevice(id, n, core.LinkSettings.Tcp(h * p))
   @control button
 
   :: Form(
@@ -1287,7 +1283,7 @@ saveDevice : core.DeviceId#now
       * core.Baud#b)
   // not Armed
   -> DeviceList
-  >> core.saveDevice(id * n * core.LinkSettings.Serial(b))
+  >> core.saveDevice(id, n, core.LinkSettings.Serial(b))
   @control button
 
 -- Removing the linked device closes the link.

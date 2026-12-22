@@ -1,3 +1,9 @@
+test/check/error-guard-compare.sumspec:18:1:
+   |
+18 | Shape = Circle Meters | Square
+   | ^
+type Shape is not part of the root state App
+
 test/check/error-guard-compare.sumspec:22:29:
    |
 22 | unbound :: App => Meters // z > 1 -> Meters'

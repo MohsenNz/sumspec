@@ -33,7 +33,7 @@ Branches = [Tip by BranchName]
 Tip = Hash
 Files = [FileState by Path]
 FileState = Untracked | Unmodified | Modified | Staged | StagedAndModified | Conflicted
-Operation = Idle | Merging MergeHead | Rebasing (Onto * Remaining)
+Operation = Idle | Merging (MergeHead * Paths) | Rebasing (Onto * Remaining)
 MergeHead = Hash
 Onto = Hash
 Remaining = [Hash]
@@ -53,7 +53,7 @@ commit :: Repository.Initialized
 switch : BranchName#b :: Repository.Initialized => Operation.Idle // Branches[b] -> Head.OnBranch(b) * Files'
 checkoutCommit :: Repository.Initialized => Operation.Idle -> Head.Detached * Files'
 merge :: Repository.Initialized => Head.OnBranch * Operation.Idle -> Branches' * Files'
-mergeConflicted : Paths#ps :: Repository.Initialized => Head.OnBranch * Files[each #p in ps](FileState.Unmodified) * Operation.Idle -> Files[p](FileState.Conflicted) * Operation.Merging
+mergeConflicted : Paths#ps :: Repository.Initialized => Head.OnBranch * Files[each #p in ps](FileState.Unmodified) * Operation.Idle -> Files[p](FileState.Conflicted) * Operation.Merging(ps)
 resolve : Path#p :: Files[p] => FileState.Conflicted -> FileState.Staged
 mergeContinue :: Repository.Initialized => Operation.Merging -> Branches' * Operation.Idle
 mergeAbort :: Repository.Initialized => Operation.Merging * Files[each #p](FileState.Conflicted) -> Files[p](FileState.Unmodified) * Operation.Idle

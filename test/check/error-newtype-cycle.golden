@@ -1,3 +1,9 @@
+test/check/error-newtype-cycle.sumspec:2:13:
+  |
+2 | __atomics { Text }
+  |             ^
+type Text is not part of the root state App
+
 test/check/error-newtype-cycle.sumspec:8:1:
   |
 8 | Self = Self
@@ -10,15 +16,33 @@ test/check/error-newtype-cycle.sumspec:9:1:
   | ^
 newtype First refers back to itself: First = Second = Third = First
 
+test/check/error-newtype-cycle.sumspec:9:1:
+  |
+9 | First = Second
+  | ^
+type First is not part of the root state App
+
 test/check/error-newtype-cycle.sumspec:10:1:
    |
 10 | Second = Third
    | ^
 newtype Second refers back to itself: Second = Third = First = Second
 
+test/check/error-newtype-cycle.sumspec:10:1:
+   |
+10 | Second = Third
+   | ^
+type Second is not part of the root state App
+
 test/check/error-newtype-cycle.sumspec:11:1:
    |
 11 | Third = First
    | ^
 newtype Third refers back to itself: Third = First = Second = Third
+
+test/check/error-newtype-cycle.sumspec:11:1:
+   |
+11 | Third = First
+   | ^
+type Third is not part of the root state App
 

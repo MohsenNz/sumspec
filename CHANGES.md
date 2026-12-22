@@ -10,6 +10,10 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- Every declared type, including each atomic, must be part of the root
+  state. Replace products used only to group event inputs with separate
+  comma-separated inputs.
+
 - Event inputs now require a colon, including single inputs. Separate
   multiple inputs with commas, as in `rename : TodoId#id, Title#t`.
   Dispatch them in order with `>> core.rename(id, t)`. Reactions can

@@ -1,3 +1,9 @@
+test/check/error-listed-twice.sumspec:1:15:
+  |
+1 | __atomics { A B A }
+  |               ^
+type B is not part of the root state App
+
 test/check/error-listed-twice.sumspec:1:17:
   |
 1 | __atomics { A B A }

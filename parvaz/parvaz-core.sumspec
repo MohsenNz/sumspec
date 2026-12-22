@@ -44,7 +44,6 @@ __atomics {
   FailureReason = __text    -- a code and a human-readable cause, reported by the
                             -- flight controller; not interpreted by the app
   Timestamp
-  Unimplemented             -- reserved marker: this part has no behaviour yet
 }
 
 __events {
@@ -269,12 +268,6 @@ Area          = Hectares  -- ground area sprayed so far
 RouteProgress = Percent   -- how much of the planned route is flown, turns
                           -- included
 
--- The inputs of the mission commands.
-NewMission  = At * MissionName * Plot
-PlotUpdate  = At * MissionName * Plot
-MissionCopy = CopyOf * At * MissionName
-CopyOf      = At          -- the mission a copy is made from
-
 ------------------------------------------------------------------------------------
 -- The run: the mission being flown, at most one at a time
 
@@ -320,15 +313,11 @@ RouteEntry                                -- where the aircraft joins the route
   = FromStart                             -- the RouteStart, by the StartCorner
   | FromBreakPoint (BreakPoint)           -- where an earlier run stopped spraying
 
-FlownTo = At * Point                      -- the furthest route waypoint the
-                                          -- aircraft passed flying that mission
-
-Sprayer = Unimplemented                   -- the pump: on along each swath while
-                                          -- Spraying, off on the turns and outside
-                                          -- Spraying. None is fitted yet
-
 ------------------------------------------------------------------------------------
 -- The aircraft
+
+-- No sprayer is fitted yet. When fitted, the pump should run along
+-- each swath while Spraying and stop on turns and outside Spraying.
 
 AircraftLink        __default Disconnected -- whether an aircraft is connected
   = Disconnected
@@ -476,8 +465,6 @@ LastDevice          __default None         -- the device last linked; kept after
   = None
   | Known (DeviceId)
 
-SavedDevice = DeviceId * DeviceName * LinkSettings
-
 ------------------------------------------------------------------------------------
 -- The log
 
@@ -508,7 +495,7 @@ LogTag                                    -- the part of the app that wrote it
 -- Transitions: missions
 
 -- Inserts the mission at At: NotStarted, its figures at zero.
-addMission : NewMission(At#at * MissionName#n * Plot#p)
+addMission : At#at, MissionName#n, Plot#p
   :: Missions // not Missions[at]
   -> +Missions[at](
        n * p * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
@@ -516,7 +503,7 @@ addMission : NewMission(At#at * MissionName#n * Plot#p)
 -- Rewrites a mission's name and plot in place. Only NotStarted, and not
 -- while a run is active: once a run has flown ground, its figures and its
 -- BreakPoint are measured against the plot as it was.
-updatePlot : PlotUpdate(At#at * MissionName#n * Plot#p)
+updatePlot : At#at, MissionName#n, Plot#p
   :: Core
   => Run.Idle * Missions[at](MissionState.NotStarted)
   -> Missions[at](n * p)
@@ -524,7 +511,7 @@ updatePlot : PlotUpdate(At#at * MissionName#n * Plot#p)
 -- A new mission from another one's Plot, under a new MissionName and At:
 -- NotStarted, figures at zero. From any MissionState, so a flown field can
 -- be flown again; the original stays as it was.
-copyMission : MissionCopy(CopyOf(#from) * At#at * MissionName#n)
+copyMission : At#from, At#at, MissionName#n
   :: Missions[from](Plot#p) // not Missions[at]
   -> +Missions[at](
        n * p * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
@@ -749,7 +736,7 @@ flownAwayDoneEvent : At#at
 -- It passed this waypoint. Where further along the route than the
 -- mission's BreakPoint, the mission is Stopped(LinkLost) at that waypoint;
 -- otherwise nothing changes.
-flownAwayToEvent : FlownTo(At#at * Point)
+flownAwayToEvent : At#at, Point
   :: Missions[at] => MissionState.{NotStarted | Stopped} -> MissionState'
 
 ------------------------------------------------------------------------------------
@@ -764,7 +751,7 @@ __pattern Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
 -- A new device is appended, unlinked: selecting it links it. An existing
 -- one is rewritten in place; if it is the linked device, the link reopens
 -- on the new settings.
-saveDevice : SavedDevice(DeviceId#id * DeviceName#n * LinkSettings#s)
+saveDevice : DeviceId#id, DeviceName#n, LinkSettings#s
   :: Core
   => Devices
   // not Devices[id]

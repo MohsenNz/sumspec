@@ -1,6 +1,18 @@
+test/check/error-atomic-and-defined.sumspec:1:15:
+  |
+1 | __atomics { A Text }
+  |               ^
+type Text is not part of the root state App
+
 test/check/error-atomic-and-defined.sumspec:7:1:
   |
 7 | Text = A
   | ^
 Text is declared in __atomics and also defined
+
+test/check/error-atomic-and-defined.sumspec:7:1:
+  |
+7 | Text = A
+  | ^
+type Text is not part of the root state App
 

@@ -76,7 +76,7 @@ FileState
 
 Operation
   = Idle
-  | Merging MergeHead
+  | Merging (MergeHead * Paths)
   | Rebasing (Onto * Remaining)
 
 MergeHead = Hash
@@ -85,6 +85,7 @@ Onto = Hash
 
 Remaining = [Hash]
 
+-- The original conflict paths, retained until the merge ends.
 Paths = [Path]
 
 init
@@ -155,7 +156,7 @@ mergeConflicted : Paths#ps
    * Files[each #p in ps](FileState.Unmodified)
    * Operation.Idle
   -> Files[p](FileState.Conflicted)
-   * Operation.Merging
+   * Operation.Merging(ps)
 
 resolve : Path#p
   :: Files[p] => FileState.Conflicted -> FileState.Staged

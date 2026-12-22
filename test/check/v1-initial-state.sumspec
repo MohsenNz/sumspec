@@ -1,7 +1,6 @@
 -- The example from the "Initial state" section of spec/sumspec.md.
 __atomics {
   A
-  B
   C
 }
 

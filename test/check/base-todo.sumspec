@@ -5,13 +5,12 @@ __events { add toggle rename clear stop }
 
 __init :: Core(Link.Up)
 
-Core = Todos * Link
+Core = Todos * Link * Count
 Todos = [Todo by TodoId]
 Todo = Title * Completion
 Title = Text
 Completion = Active | Completed
 Link = Up | Down
-Rename = TodoId * Title
 __const MaxLength = Count(80)
 
 add : Title#t :: Core => Todos -> Todos'
@@ -21,7 +20,7 @@ toggle : TodoId#id
   => Completion.Active -> Completion.Completed
   => Completion.Completed -> Completion.Active
 
-rename : Rename(TodoId#id * Title#t) :: Todos[id] => Title -> t
+rename : TodoId#id, Title#t :: Todos[id] => Title -> t
 
 clear :: Core => Link.Up -> Link.Up * Todos'
 

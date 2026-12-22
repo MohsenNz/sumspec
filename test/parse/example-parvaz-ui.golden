@@ -186,7 +186,6 @@ __pattern Selected(at) = App(Page.Plan(PlanPage.ShowMission(MissionPanel.Selecte
 __pattern Form(x) = App(Page.Devices(DevicesPage.Editing(x)))
 __path DeviceEditor = App / Page.Devices / DevicesPage.Editing
 __pattern DeviceList = App(Page.Devices(DevicesPage.Listing))
-NewName = core.At * core.MissionName
 goToPlan :: Page.Home -> Page.Plan @control nav_entry
 goToDevices :: Page.Home -> Page.Devices @control nav_entry
 goToAircraft :: App(Page.Home) // Connected(core.AircraftStatus) -> App(Page.Plan(PlanPage.ManualAircraft)) @control nav_entry
@@ -211,14 +210,14 @@ locationFailedEvent :: Map => DeviceLocation.Locating -> DeviceLocation.Failed
 newPlot :: InPlan(PlanPage.{JustMap | ShowMission(MissionPanel.List)}) -> InPlan(PlanPage.Plot(PlotOrigin.Draft * core.Plot.Empty)) @control button_icon_f
 showMission :: InPlan(PlanPage.JustMap) -> InPlan(PlanPage.ShowMission(MissionPanel.List)) @control button_icon_f
 closeMissionList :: InPlan(PlanPage.ShowMission(MissionPanel.List)) -> InPlan(PlanPage.JustMap) @control button_icon
-savePlot : NewName(core.At#new * core.MissionName#n) :: InPlan(PlanPage.Plot(PlotOrigin.Draft * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))#p)) -> Selected(new) >> core.addMission(new * n * p) @control name_prompt
-                                                     :: InPlan(PlanPage.Plot(PlotOrigin.Editing(#at) * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))#p)) // App(core.Core(core.Run.Idle * core.Missions[at](core.MissionState.NotStarted))) -> Selected(at) >> core.updatePlot(at * n * p) @control name_prompt
+savePlot : core.At#new, core.MissionName#n :: InPlan(PlanPage.Plot(PlotOrigin.Draft * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))#p)) -> Selected(new) >> core.addMission(new, n, p) @control name_prompt
+                                           :: InPlan(PlanPage.Plot(PlotOrigin.Editing(#at) * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))#p)) // App(core.Core(core.Run.Idle * core.Missions[at](core.MissionState.NotStarted))) -> Selected(at) >> core.updatePlot(at, n, p) @control name_prompt
 cancelPlot :: InPlan(PlanPage.Plot(PlotOrigin.Draft)) -> InPlan(PlanPage.JustMap) @control button_icon @requiresConfirmation
            :: InPlan(PlanPage.Plot(PlotOrigin.Editing(#at))) -> Selected(at) @control button_icon @requiresConfirmation
 selectMission : core.At#at :: InPlan(PlanPage.ShowMission(MissionPanel.List)) // App(core.Core(core.Missions[at])) -> Selected(at) @control list_row
 backToList :: InPlan(PlanPage.ShowMission(MissionPanel.Selected)) -> InPlan(PlanPage.ShowMission(MissionPanel.List)) @control button_icon
 editSelectedMission :: App(Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(core.At#at))) * core.Core(core.Missions[at](core.MissionState.NotStarted * core.Plot#p))) -> InPlan(PlanPage.Plot(PlotOrigin.Editing(at) * p)) @control button_icon_f
-copyMission : NewName(core.At#new * core.MissionName#n) :: Selected(core.At#at) -> Selected(new) >> core.copyMission(core.CopyOf(at) * new * n) @control name_prompt
+copyMission : core.At#new, core.MissionName#n :: Selected(core.At#at) -> Selected(new) >> core.copyMission(at, new, n) @control name_prompt
 deleteMission :: App(Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(core.At#at))) * core.Core(core.Run.Idle)) -> InPlan(PlanPage.ShowMission(MissionPanel.List)) >> core.deleteMission(at) @control button_icon_f @requiresConfirmation
 startMission :: App => Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(core.At#at))) * Map(TileStatus.{Loading | Ready}) * core.Core(core.Run.Idle * core.Missions[at](core.MissionState.{NotStarted | Stopped}) * core.ReadyToFly) -> Page.Plan(PlanPage.MissionRun) >> core.startMission(at) @control button_icon_f @requiresConfirmation
 resumeMission :: App => Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(core.At#at))) * Map(TileStatus.{Loading | Ready}) * core.Core(core.Run.Idle * core.Missions[at](core.MissionState.Stopped) * core.ReadyToFly) -> Page.Plan(PlanPage.MissionRun) >> core.resumeMission(at) @control button_icon_f @requiresConfirmation
@@ -307,12 +306,12 @@ setLinkKind : LinkKind#k :: DeviceEditor => LinkKind -> k @control segmented
 setHost : core.HostName#h :: DeviceEditor => Host -> Host.Named(h) @control text_field
 setPort : core.Port#p :: DeviceEditor => core.Port -> p @control text_field
 setBaud : core.Baud#b :: DeviceEditor => core.Baud -> b @control text_field
-saveDevice : core.DeviceId#now :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Udp * core.Port#p) -> DeviceList >> core.saveDevice(now * n * core.LinkSettings.Udp(p)) @control button
-                               :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Tcp * Host.Named(core.HostName#h) * core.Port#p) -> DeviceList >> core.saveDevice(now * n * core.LinkSettings.Tcp(h * p)) @control button
-                               :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Serial * core.Baud#b) -> DeviceList >> core.saveDevice(now * n * core.LinkSettings.Serial(b)) @control button
-                               :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Udp * core.Port#p) // not Armed -> DeviceList >> core.saveDevice(id * n * core.LinkSettings.Udp(p)) @control button
-                               :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Tcp * Host.Named(core.HostName#h) * core.Port#p) // not Armed -> DeviceList >> core.saveDevice(id * n * core.LinkSettings.Tcp(h * p)) @control button
-                               :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Serial * core.Baud#b) // not Armed -> DeviceList >> core.saveDevice(id * n * core.LinkSettings.Serial(b)) @control button
+saveDevice : core.DeviceId#now :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Udp * core.Port#p) -> DeviceList >> core.saveDevice(now, n, core.LinkSettings.Udp(p)) @control button
+                               :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Tcp * Host.Named(core.HostName#h) * core.Port#p) -> DeviceList >> core.saveDevice(now, n, core.LinkSettings.Tcp(h * p)) @control button
+                               :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Serial * core.Baud#b) -> DeviceList >> core.saveDevice(now, n, core.LinkSettings.Serial(b)) @control button
+                               :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Udp * core.Port#p) // not Armed -> DeviceList >> core.saveDevice(id, n, core.LinkSettings.Udp(p)) @control button
+                               :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Tcp * Host.Named(core.HostName#h) * core.Port#p) // not Armed -> DeviceList >> core.saveDevice(id, n, core.LinkSettings.Tcp(h * p)) @control button
+                               :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Serial * core.Baud#b) // not Armed -> DeviceList >> core.saveDevice(id, n, core.LinkSettings.Serial(b)) @control button
 removeDevice :: Form(DeviceOrigin.Existing(#id)) // not Armed -> DeviceList >> core.removeDevice(id) @control button @requiresConfirmation
 selectDevice : core.DeviceId#id :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id])) // not Armed -> App >> core.selectDevice(id) @control list_row
 closeLink :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.LinkSession.{Open | Failed})) // not Armed -> App >> core.closeLink @control button

@@ -1,3 +1,21 @@
+test/check/error-constants.sumspec:6:3:
+  |
+6 |   Tag
+  |   ^
+type Tag is not part of the root state App
+
+test/check/error-constants.sumspec:7:3:
+  |
+7 |   Taken = __int
+  |   ^
+type Taken is not part of the root state App
+
+test/check/error-constants.sumspec:15:1:
+   |
+15 | Shape = Circle Percent | Square
+   | ^
+type Shape is not part of the root state App
+
 test/check/error-constants.sumspec:18:25:
    |
 18 | __const Decimal = Count(1.5)
@@ -82,11 +100,23 @@ test/check/error-constants.sumspec:32:9:
    |         ^
 Taken is declared in __atomics and also defined as a constant
 
+test/check/error-constants.sumspec:34:1:
+   |
+34 | Alias = Cycle
+   | ^
+type Alias is not part of the root state App
+
 test/check/error-constants.sumspec:34:9:
    |
 34 | Alias = Cycle
    |         ^
 Cycle is a constant, not a type; it can only be compared in a guard, or be a value in a target
+
+test/check/error-constants.sumspec:37:1:
+   |
+37 | Wrapped = Fine
+   | ^
+type Wrapped is not part of the root state App
 
 test/check/error-constants.sumspec:37:11:
    |
@@ -94,17 +124,35 @@ test/check/error-constants.sumspec:37:11:
    |           ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
+test/check/error-constants.sumspec:38:1:
+   |
+38 | Factor = Percent * Fine
+   | ^
+type Factor is not part of the root state App
+
 test/check/error-constants.sumspec:38:20:
    |
 38 | Factor = Percent * Fine
    |                    ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
+test/check/error-constants.sumspec:39:1:
+   |
+39 | Payload = Wrap Fine | Other
+   | ^
+type Payload is not part of the root state App
+
 test/check/error-constants.sumspec:39:16:
    |
 39 | Payload = Wrap Fine | Other
    |                ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
+
+test/check/error-constants.sumspec:40:1:
+   |
+40 | Boxed = Percent * Cycle
+   | ^
+type Boxed is not part of the root state App
 
 test/check/error-constants.sumspec:40:19:
    |
@@ -124,11 +172,23 @@ test/check/error-constants.sumspec:42:15:
    |               ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
+test/check/error-constants.sumspec:45:1:
+   |
+45 | Listed = [Fine]
+   | ^
+type Listed is not part of the root state App
+
 test/check/error-constants.sumspec:45:11:
    |
 45 | Listed = [Fine]
    |           ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
+
+test/check/error-constants.sumspec:46:1:
+   |
+46 | Keyed = [Count by Fine]
+   | ^
+type Keyed is not part of the root state App
 
 test/check/error-constants.sumspec:46:19:
    |

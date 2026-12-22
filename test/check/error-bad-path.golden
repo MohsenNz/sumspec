@@ -1,3 +1,9 @@
+test/check/error-bad-path.sumspec:10:1:
+   |
+10 | Alias = Page
+   | ^
+type Alias is not part of the root state App
+
 test/check/error-bad-path.sumspec:12:20:
    |
 12 | notVariant :: Page.Nope -> Page.Home

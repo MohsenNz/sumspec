@@ -1,3 +1,9 @@
+test/check/error-constants-compare.sumspec:9:1:
+  |
+9 | Other = Off | On
+  | ^
+type Other is not part of the root state App
+
 test/check/error-constants-compare.sumspec:16:22:
    |
 16 | __const Marker = Tag(1)
@@ -57,6 +63,12 @@ test/check/error-constants-compare.sumspec:25:51:
 25 | broken :: App => Percent#p // p < Bad and Off2 == Fix -> Percent'
    |                                                   ^
 cannot compare Off2 (a Other) with Fix (a Gps); they are different types
+
+test/check/error-constants-compare.sumspec:28:1:
+   |
+28 | Shape = Circle Percent | Square
+   | ^
+type Shape is not part of the root state App
 
 test/check/error-constants-compare.sumspec:29:28:
    |

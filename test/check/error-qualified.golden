@@ -10,6 +10,12 @@ test/check/error-qualified.sumspec:13:17:
    |                 ^
 test/check/base-todo.sumspec declares no type Missing
 
+test/check/error-qualified.sumspec:14:1:
+   |
+14 | Note = core.Nothing
+   | ^
+type Note is not part of the root state App
+
 test/check/error-qualified.sumspec:14:8:
    |
 14 | Note = core.Nothing

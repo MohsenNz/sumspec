@@ -1,3 +1,15 @@
+test/check/error-inputs.sumspec:5:13:
+  |
+5 | __atomics { A B }
+  |             ^
+type A is not part of the root state App
+
+test/check/error-inputs.sumspec:5:15:
+  |
+5 | __atomics { A B }
+  |               ^
+type B is not part of the root state App
+
 test/check/error-inputs.sumspec:13:5:
    |
 13 | f : Missing :: S.X -> S.Y

@@ -1,3 +1,27 @@
+test/check/error-arithmetic-place.sumspec:2:26:
+  |
+2 | __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
+  |                          ^
+type Meters is not part of the root state App
+
+test/check/error-arithmetic-place.sumspec:2:44:
+  |
+2 | __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
+  |                                            ^
+type Seconds is not part of the root state App
+
+test/check/error-arithmetic-place.sumspec:2:63:
+  |
+2 | __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
+  |                                                               ^
+type Text is not part of the root state App
+
+test/check/error-arithmetic-place.sumspec:2:78:
+  |
+2 | __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
+  |                                                                              ^
+type Opaque is not part of the root state App
+
 test/check/error-arithmetic-place.sumspec:9:27:
   |
 9 | source :: App => Attempts(1 + 1) -> Attempts'

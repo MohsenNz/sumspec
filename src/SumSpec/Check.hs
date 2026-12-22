@@ -165,6 +165,11 @@ checkSpecWith imports file source raw
         , checkAlternatives (map snd rawInits) rawEvents
         , checkInit file env inits
         , checkTypeDefs env typeDefs
+        , case (inits, root) of
+            ([_], Just r)
+              | [_] <- filter ((== r) . nameText) declarations ->
+                  checkStateTypes env r declarations
+            _ -> []
         , checkConsts env consts
         , checkDefaults env typeDefs
         , checkEvents env spec events
@@ -186,6 +191,7 @@ checkSpecWith imports file source raw
     -- twice; it is reported once.
     key e = (position (errorPos e), errorSeverity e == Error, errorMessage e)
     typeDefs = [d | DefType d <- specDefinitions spec]
+    declarations = map atomicName (specAtomics spec) <> map typeDefName typeDefs
     consts = [c | DefConst c <- specDefinitions spec]
     rawEvents = [e | DefEvent e <- specDefinitions spec]
     rawInits = [(k, p) | DefInit k p <- specDefinitions spec]
@@ -428,13 +434,35 @@ checkLayerRoot env inits =
     isFactor n = \case
       TypeProduct fs -> or [namePos m == namePos n | Factor (TermName m) _ <- fs]
       _ -> False
-    termNames = \case
-      TypeSum vs -> concat [foldMap termNames p | Variant _ p _ <- vs]
-      TypeProduct fs -> concatMap (termNamesIn . factorTerm) fs
-      TypeTerm t -> termNamesIn t
+
+-- | Structural references include keys and every payload, even when no
+-- transition ever enters the variant.
+termNames :: TypeExpr -> [Name]
+termNames = \case
+  TypeSum vs -> concat [foldMap termNames p | Variant _ p _ <- vs]
+  TypeProduct fs -> concatMap (termNamesIn . factorTerm) fs
+  TypeTerm t -> termNamesIn t
+  where
     termNamesIn = \case
       TermName n -> [n]
       TermList t key -> termNamesIn t <> maybeToList key
+
+-- | Only the root and its type references make a declaration part of
+-- the state. In particular, an event input does not introduce a root.
+checkStateTypes :: Model -> Text -> [Name] -> [CheckError]
+checkStateTypes env root declarations =
+  [ errorAt n ("type " <> nameText n <> " is not part of the root state " <> root)
+  | n <- declarations
+  , nameText n `Set.notMember` connected
+  ]
+  where
+    connected = visit Set.empty [root]
+    visit seen [] = seen
+    visit seen (t : rest)
+      | Set.member t seen = visit seen rest
+      | otherwise =
+          let children = map nameText (foldMap termNames (typeBody env t))
+          in  visit (Set.insert t seen) (children <> rest)
 
 -- | A reaction may omit the signature or repeat all input types in order.
 checkReaction :: Model -> Event -> [CheckError]

@@ -19,5 +19,3 @@ close :: Door.Open -> Door.Closed
 -- Its source is never reached, so fix never happens, and Alarm.Ringing
 -- stays unreached.
 fix :: App(Door.Locked) -> App(Door.Closed * Alarm.Ringing)
--- An unused type: its variants aren't part of the root.
-Spare = Up | Down

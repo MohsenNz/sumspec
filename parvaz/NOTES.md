@@ -28,14 +28,14 @@ UI in one file. It is being rewritten as layered specs:
 | `... <-` (both sides the same) | written out: `Feed.Live -> Feed.Live(LinkQuality') ...` |
 | `X => Y => ...` (chained shared paths) | `X / Y => ...` |
 | `@unless` on domain transitions | source patterns and guards (a run needs a connected, disarmed aircraft, 3D fix or better, battery Enough, live feed) |
-| `flownAwayEvent FlownAway` | two occurrences: `flownAwayDoneEvent At`, `flownAwayToEvent FlownTo(At * Point)` |
+| `flownAwayEvent FlownAway` | two occurrences: `flownAwayDoneEvent : At`, `flownAwayToEvent : At, Point` |
 
 ## Where each old transition went
 
 Core, as commands the UI will dispatch:
 
-- `savePlot` (Draft) → `core.addMission(at * name * plot)`; (Editing) →
-  `core.updatePlot(at * name * plot)`.
+- `savePlot` (Draft) → `core.addMission(at, name, plot)`; (Editing) →
+  `core.updatePlot(at, name, plot)`.
 - `startMission`, `resumeMission` (landed) → `core.startMission(at)`,
   `core.resumeMission(at)` with the selected mission's At. In flight,
   `resumeMission` from Holding is a core transition of the same event.

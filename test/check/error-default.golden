@@ -52,6 +52,12 @@ test/check/error-default.sumspec:20:23:
    |                       ^
 a default picks a variant inside an inline sum only, and Fast comes after a variant whose payload isn't one
 
+test/check/error-default.sumspec:24:1:
+   |
+24 | Size = Int __default Large             -- no such constant
+   | ^
+type Size is not part of the root state App
+
 test/check/error-default.sumspec:24:22:
    |
 24 | Size = Int __default Large             -- no such constant

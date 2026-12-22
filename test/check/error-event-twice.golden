@@ -1,3 +1,9 @@
+test/check/error-event-twice.sumspec:2:13:
+  |
+2 | __atomics { Id }
+  |             ^
+type Id is not part of the root state App
+
 test/check/error-event-twice.sumspec:12:1:
    |
 12 | open :: Door.Open -> Door.Open

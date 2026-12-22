@@ -11,7 +11,7 @@ __events { open close stopClicked }
 
 __init :: App(Page.Home)
 
-App = Page * core.Core
+App = Page * Summary * core.Core
 
 Page
   = Home (Status * Rows)

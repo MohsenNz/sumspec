@@ -1,7 +1,7 @@
 __atomics { Id Name = __text Count = __int }
 __events { rename copy revise }
 __init :: Core(Items([]))
-Core = Items
+Core = Items * Ref * Count
 Items = [Name by Id]
 rename : Id#i, Name#n :: Items[i] -> Items[i](n)
 copy : Id#a, Id#b :: Items[a] -> Items[a]

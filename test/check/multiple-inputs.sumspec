@@ -2,7 +2,7 @@ __imports { core "base-inputs.sumspec" }
 __atomics { }
 __events { submit duplicate change }
 __init :: App(Mode.On)
-App = Mode * core.Core
+App = Mode * Pair * core.Core
 Mode = On | Off | Waiting
 Pair = core.Id * core.Name
 

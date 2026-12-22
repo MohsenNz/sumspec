@@ -1,0 +1,36 @@
+test/check/error-disconnected.sumspec:1:21:
+  |
+1 | __atomics { Id Text Unused Limit = __int }
+  |                     ^
+type Unused is not part of the root state App
+
+test/check/error-disconnected.sumspec:1:28:
+  |
+1 | __atomics { Id Text Unused Limit = __int }
+  |                            ^
+type Limit is not part of the root state App
+
+test/check/error-disconnected.sumspec:8:1:
+  |
+8 | SubmitData = Id * Text
+  | ^
+type SubmitData is not part of the root state App
+
+test/check/error-disconnected.sumspec:12:1:
+   |
+12 | Spare = Up | Down
+   | ^
+type Spare is not part of the root state App
+
+test/check/error-disconnected.sumspec:13:1:
+   |
+13 | Tree = Leaf | Branch Trees
+   | ^
+type Tree is not part of the root state App
+
+test/check/error-disconnected.sumspec:14:1:
+   |
+14 | Trees = [Tree]
+   | ^
+type Trees is not part of the root state App
+

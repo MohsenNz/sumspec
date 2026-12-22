@@ -1,3 +1,9 @@
+test/check/error-list-binding.sumspec:1:16:
+  |
+1 | __atomics { Id Other }
+  |                ^
+type Other is not part of the root state App
+
 test/check/error-list-binding.sumspec:10:40:
    |
 10 | wrongKey : Other#id :: App => Items#xs[id] -> Items'

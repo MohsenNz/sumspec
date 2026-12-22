@@ -1,8 +1,38 @@
+test/check/error-arithmetic-names.sumspec:3:26:
+  |
+3 | __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
+  |                          ^
+type Meters is not part of the root state App
+
+test/check/error-arithmetic-names.sumspec:3:44:
+  |
+3 | __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
+  |                                            ^
+type Seconds is not part of the root state App
+
+test/check/error-arithmetic-names.sumspec:3:63:
+  |
+3 | __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
+  |                                                               ^
+type Text is not part of the root state App
+
+test/check/error-arithmetic-names.sumspec:3:78:
+  |
+3 | __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
+  |                                                                              ^
+type Opaque is not part of the root state App
+
 test/check/error-arithmetic-names.sumspec:5:24:
   |
 5 | __init :: App(Attempts(k + 1) * Link.Off)
   |                        ^
 the initial state takes no input, so there's no value named k to use
+
+test/check/error-arithmetic-names.sumspec:8:1:
+  |
+8 | Item = Attempts * Link
+  | ^
+type Item is not part of the root state App
 
 test/check/error-arithmetic-names.sumspec:11:40:
    |

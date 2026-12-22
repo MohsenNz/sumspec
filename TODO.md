@@ -7,6 +7,7 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
 - [ ] Where a local transition applies (decided in part; waits for
       derived values in "How updates change values").
 - [x] Event inputs.
+- [x] Require every declared type, including event input types, to belong to the root state.
 - [x] Multiple event inputs, positional dispatch arguments and reactions.
 - [x] Event outputs (decided: none; side effects go in annotations on
       transitions).

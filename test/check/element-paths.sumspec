@@ -17,12 +17,11 @@ Todo = Title * Done
 Title = Text
 Done = No | Yes
 Selected = None | One ProjectId
-Ref = ProjectId * TodoId
 Files = [FileState by Path]
 FileState = Modified | Staged
 
 -- Nested: the project p, and the todo t inside it.
-toggle : Ref(ProjectId#p * TodoId#t)
+toggle : ProjectId#p, TodoId#t
   :: App(Projects[p](Todos[t](Done.No)))
   -> App(Projects[p](Todos[t](Done.Yes)))
 -- The key may also be named on the source side.

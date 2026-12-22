@@ -1,3 +1,9 @@
+test/check/error-atomic-and-defined-use.sumspec:4:39:
+  |
+4 | __atomics { Level = __int  Ids  Mode  Id }
+  |                                       ^
+type Id is not part of the root state App
+
 test/check/error-atomic-and-defined-use.sumspec:10:1:
    |
 10 | Level = Low | High

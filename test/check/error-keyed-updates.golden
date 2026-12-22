@@ -1,3 +1,15 @@
+test/check/error-keyed-updates.sumspec:16:1:
+   |
+16 | OtherKey = Key
+   | ^
+type OtherKey is not part of the root state App
+
+test/check/error-keyed-updates.sumspec:17:1:
+   |
+17 | Ref = OtherKey * Key
+   | ^
+type Ref is not part of the root state App
+
 test/check/error-keyed-updates.sumspec:19:29:
    |
 19 | missing : Key#k :: Tasks -> -Tasks[k]

@@ -6,7 +6,7 @@ __events { conflict resolve retag keep fromSource unnamed }
 
 __init :: App
 
-App = Files * Branches * Mode * Paths
+App = Files * Branches * Mode * Paths * Names * Picked
 Files = [FileState by Path]
 FileState = Unmodified | Conflicted | Staged
 Branches = [Tip by BranchName]

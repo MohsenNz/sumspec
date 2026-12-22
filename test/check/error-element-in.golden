@@ -1,3 +1,33 @@
+test/check/error-element-in.sumspec:18:1:
+   |
+18 | Paths = [Path]
+   | ^
+type Paths is not part of the root state App
+
+test/check/error-element-in.sumspec:19:1:
+   |
+19 | Names = [BranchName]
+   | ^
+type Names is not part of the root state App
+
+test/check/error-element-in.sumspec:20:1:
+   |
+20 | Nest = [Paths]
+   | ^
+type Nest is not part of the root state App
+
+test/check/error-element-in.sumspec:21:1:
+   |
+21 | Both = Paths * Names
+   | ^
+type Both is not part of the root state App
+
+test/check/error-element-in.sumspec:22:1:
+   |
+22 | OneAndAll = Path * Paths
+   | ^
+type OneAndAll is not part of the root state App
+
 test/check/error-element-in.sumspec:25:29:
    |
 25 | unknown :: Files[each #p in nope] => FileState.Unmodified -> FileState.Conflicted

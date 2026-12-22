@@ -1,6 +1,6 @@
 -- Two transitions of one event on the same type overlap when their
 -- sources don't pick different variants anywhere.
-__atomics { Id }
+__atomics { }
 __events { press reset step }
 
 __init :: App(Mode.Off * Level.Low)

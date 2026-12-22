@@ -1,6 +1,6 @@
 test/check/warning-dead-transitions.sumspec:9:33:
   |
-9 | Stage = Idle | Running | Done | Broken (Hard | Soft)
+9 | Stage = Idle | Running | Done | Broken (Hard Spare | Soft)
   |                                 ^
 warning: Stage.Broken is never reached: neither __init nor any transition that can happen puts the app there
 

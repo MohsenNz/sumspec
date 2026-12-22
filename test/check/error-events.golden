@@ -1,3 +1,9 @@
+test/check/error-events.sumspec:3:13:
+  |
+3 | __atomics { A }
+  |             ^
+type A is not part of the root state App
+
 test/check/error-events.sumspec:4:12:
   |
 4 | __events { u }

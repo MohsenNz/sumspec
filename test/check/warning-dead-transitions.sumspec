@@ -6,8 +6,8 @@ __events { start finish repair spin }
 __init :: App(Stage.Idle)
 
 App = Stage
-Stage = Idle | Running | Done | Broken (Hard | Soft)
--- Not part of App, so no state holds a Spare.
+Stage = Idle | Running | Done | Broken (Hard Spare | Soft)
+-- Only the unreached Hard variant holds a Spare.
 Spare = Wheel * Tyre
 
 start :: Stage.Idle -> Stage.Running

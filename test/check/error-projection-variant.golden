@@ -4,11 +4,23 @@ test/check/error-projection-variant.sumspec:5:15:
   |               ^
 projection Summary is read from the base's state, so __init doesn't set it; leave it out
 
+test/check/error-projection-variant.sumspec:11:1:
+   |
+11 | Unknown __from base.Root / base.Session.Missing = base.Title
+   | ^
+type Unknown is not part of the root state App
+
 test/check/error-projection-variant.sumspec:11:41:
    |
 11 | Unknown __from base.Root / base.Session.Missing = base.Title
    |                                         ^
 Missing is not a variant of base.Session
+
+test/check/error-projection-variant.sumspec:12:1:
+   |
+12 | Product __from base.Root.NotASum = base.Title
+   | ^
+type Product is not part of the root state App
 
 test/check/error-projection-variant.sumspec:12:26:
    |
@@ -16,17 +28,35 @@ test/check/error-projection-variant.sumspec:12:26:
    |                          ^
 base.Root has no variants
 
+test/check/error-projection-variant.sumspec:13:1:
+   |
+13 | Payloadless __from base.Root / base.Session.Closed = base.Title
+   | ^
+type Payloadless is not part of the root state App
+
 test/check/error-projection-variant.sumspec:13:45:
    |
 13 | Payloadless __from base.Root / base.Session.Closed = base.Title
    |                                             ^
 base.Session.Closed has no payload to read
 
+test/check/error-projection-variant.sumspec:14:1:
+   |
+14 | WrongField __from base.Root / base.Session.Open / base.Count = base.Count
+   | ^
+type WrongField is not part of the root state App
+
 test/check/error-projection-variant.sumspec:14:51:
    |
 14 | WrongField __from base.Root / base.Session.Open / base.Count = base.Count
    |                                                   ^
 base.Count is not a factor of base.OpenData
+
+test/check/error-projection-variant.sumspec:15:1:
+   |
+15 | WrongBody __from base.Root / base.Session.Open = base.Flag
+   | ^
+type WrongBody is not part of the root state App
 
 test/check/error-projection-variant.sumspec:15:50:
    |
@@ -40,11 +70,23 @@ test/check/error-projection-variant.sumspec:16:1:
    | ^
 projection Whole has no variant Closed; it has every variant of base.Session
 
+test/check/error-projection-variant.sumspec:16:1:
+   |
+16 | Whole __from base.Root / base.Session = Open | Wrapped
+   | ^
+type Whole is not part of the root state App
+
 test/check/error-projection-variant.sumspec:17:1:
    |
 17 | Incomplete __from base.Root / base.Session.Wrapped = Brief | Extra
    | ^
 projection Incomplete has no variant Full; it has every variant of base.Session.Wrapped
+
+test/check/error-projection-variant.sumspec:17:1:
+   |
+17 | Incomplete __from base.Root / base.Session.Wrapped = Brief | Extra
+   | ^
+type Incomplete is not part of the root state App
 
 test/check/error-projection-variant.sumspec:17:62:
    |

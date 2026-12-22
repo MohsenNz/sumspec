@@ -4,12 +4,12 @@ __events { submit approve requestChanges revise }
 
 __init :: Request.Draft
 
-Request = Draft | InReview | ChangesRequested | Approved
+Request = Draft | InReview Amount | ChangesRequested | Approved Amount
 
 submit : Amount#amount :: Request.Draft
-  // amount >= 1000 -> Request.InReview
-  // otherwise -> Request.Approved
+  // amount >= 1000 -> Request.InReview(amount)
+  // otherwise -> Request.Approved(amount)
 
-approve        :: Request.InReview -> Request.Approved
+approve        :: Request.InReview(Amount#a) -> Request.Approved(a)
 requestChanges :: Request.InReview -> Request.ChangesRequested
 revise         :: Request.ChangesRequested -> Request.Draft

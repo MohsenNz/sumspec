@@ -1,3 +1,9 @@
+test/check/error-element-each.sumspec:17:1:
+   |
+17 | Paths = [Path]
+   | ^
+type Paths is not part of the root state App
+
 test/check/error-element-each.sumspec:20:36:
    |
 20 | targetOnly :: Files -> Files[each #p](FileState.Unmodified)

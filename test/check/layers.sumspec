@@ -28,7 +28,7 @@ edit : core.TodoId#id
 
 renameClicked
   :: App
-  => View.Editing(core.TodoId#id * Draft(#t)) -> View.List  >> core.rename(id * t)
+  => View.Editing(core.TodoId#id * Draft(#t)) -> View.List  >> core.rename(id, t)
 
 clearClicked :: App(core.Core(core.Link.Up)) -> App  >> core.clear
 

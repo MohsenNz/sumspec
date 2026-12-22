@@ -10,7 +10,7 @@ __events { open rename }
 
 __init :: App
 
-App = Port * Names
+App = Port * Names * Stamp * Count
 Count = Port
 Entry = Id * Name
 Names = [Entry by Id]

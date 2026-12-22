@@ -102,7 +102,6 @@ trans3
 ```
 __atomics {
   A
-  B
   C
 }
 
@@ -434,10 +433,15 @@ startTyping : Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
 rename : TodoId#id, Title#t :: Todos[id] => Title -> t
 ```
 
-Each input is a pattern headed by an atomic or a defined type. A variant
-or argument in it is a precondition, as on the source side. An input may
-name the whole value or its parts. Names from all inputs are visible in
-every transition and branch. Each name is given only once per transition.
+Each input is a pattern headed by an atomic or a defined type in the
+root state. To pass several values together, use separate inputs such as
+`TodoId#id, Title#t`. A product used only to group those inputs would
+be outside the root state.
+
+A variant or argument in an input is a precondition, as on the source
+side. An input may name the whole value or its parts. Names from all inputs
+are visible in every transition and branch. Each name is given only once
+per transition.
 
 Inputs are positional and can have the same type. Line breaks and
 comments may separate the tokens. The canonical form puts a space on
@@ -451,7 +455,7 @@ move
   -> Cursor(to)
 ```
 
-A named product can still be one input. For example, with
+A product in the root state can still be one input. For example, with
 `Ref = Id * Name`, write `select : Ref(Id#i * Name#n)` to take one
 reference or `select : Id#i, Name#n` to take two independent values.
 
@@ -797,9 +801,8 @@ written too.
 ```
 Projects = [Project by ProjectId]
 Project  = Name * Todos
-Ref      = ProjectId * TodoId
 
-toggleTodo : Ref(ProjectId#p * TodoId#t)
+toggleTodo : ProjectId#p, TodoId#t
   :: Projects[p](Todos[t](Completion.Active))
   -> Projects[p](Todos[t](Completion.Completed))
 ```
@@ -875,6 +878,7 @@ transition cannot happen.
 It stands for `L[x]`, once for each `x` in `xs`:
 
 ```
+App = Files * Paths
 Files = [FileState by Path]
 Paths = [Path]
 
@@ -950,6 +954,14 @@ A spec without the header is version 1.0. See `VERSIONING.md` for
 how versions are numbered.
 
 ## Initial state (__init)
+
+Every type a spec declares, including each atomic, must be the root or
+be reachable from it through type definitions. Follow newtypes, product
+factors, all variant payloads (including inline ones), list elements and
+list keys. Even a variant the app never enters contributes its payload
+types. A group of types that refer only to each other still needs a path
+from the root. Uses in events, constants, guards and transitions do not
+create such a path. Each imported spec meets this rule on its own.
 
 `__init :: P` gives the state the app starts in. `P` is a state pattern, like a target. Every spec has exactly one `__init`, written among the definitions (after `__atomics` and `__events`).
 

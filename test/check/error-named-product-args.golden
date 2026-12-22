@@ -1,3 +1,9 @@
+test/check/error-named-product-args.sumspec:3:28:
+  |
+3 | __atomics { Text = __text  Count = __int }
+  |                            ^
+type Count is not part of the root state App
+
 test/check/error-named-product-args.sumspec:19:20:
    |
 19 | twoLevels :: Outer(A.On) -> Outer(A.Off)

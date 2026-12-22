@@ -6,7 +6,7 @@ __events { rename pick select }
 
 __init :: App
 
-App = Items * Selection
+App = Items * Selection * Ids * Ref
 Items = [Item]
 Item = Id * Name * State
 Name = Text

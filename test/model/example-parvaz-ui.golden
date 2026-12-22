@@ -36,7 +36,6 @@ types
   MissionPanel : sum of List, Selected
   MissionRow : product of core.MissionName, core.MissionState, core.GroundMeasurements, from core.Mission
   MissionRows : list of MissionRow by core.At, from core.Core / core.Missions
-  NewName : product of core.At, core.MissionName
   Page : sum of Home, Plan, Devices, Logs, default Home
   PlanPage : sum of JustMap, Plot, ShowMission, MissionRun, ManualAircraft, default JustMap
   PlotController : sum of Field, Route, default Field
@@ -69,7 +68,6 @@ types
   core.Baud : newtype of core.Int, default 57600
   core.Boundary : newtype of core.Ring
   core.BreakPoint : newtype of core.Point
-  core.CopyOf : newtype of core.At
   core.Core : product of core.Missions, core.Run, core.AircraftLink, core.Devices, core.LinkSession, core.LastDevice, core.Logs
   core.Course : sum of Auto, Manual, default Auto
   core.CourseAngle : newtype of core.Degrees
@@ -89,7 +87,6 @@ types
   core.FailureReason : atomic __text
   core.Feed : sum of Live, Stale
   core.FlightMode : sum of Unknown, Named, default Unknown
-  core.FlownTo : product of core.At, core.Point
   core.GPSFix : sum of NoFix, Fix2D, Fix3D, DGPS, RTKFix
   core.GroundMeasurements : product of core.Distance, core.Area, core.RouteProgress
   core.Heading : newtype of core.Degrees
@@ -115,20 +112,17 @@ types
   core.Meters : atomic __float
   core.MetersPerSec : atomic __float
   core.Mission : product of core.MissionName, core.GroundMeasurements, core.MissionState, core.Plot
-  core.MissionCopy : product of core.CopyOf, core.At, core.MissionName
   core.MissionFlight : sum of Arming, Flying, Failed
   core.MissionName : newtype of core.Text
   core.MissionRun : product of core.At, core.MissionFlight
   core.MissionState : sum of NotStarted, Completed, Stopped, default NotStarted
   core.Missions : list of core.Mission by core.At
-  core.NewMission : product of core.At, core.MissionName, core.Plot
   core.ObstacleBoundary : newtype of core.Meters, default 1.5
   core.OffsetAlt : sum of NoSensor, NoReading, Reading, default NoSensor
   core.Path : sum of Partial, Total
   core.Percent : atomic __float
   core.Plot : sum of Empty, Drawn, default Empty
   core.PlotDrawn : product of core.Boundary, core.Markings, core.RouteSettings
-  core.PlotUpdate : product of core.At, core.MissionName, core.Plot
   core.Point : product of core.Latitude, core.Longitude
   core.Points : list of core.Point
   core.Port : newtype of core.Int, default 14550
@@ -141,7 +135,6 @@ types
   core.RouteSpacing : newtype of core.Meters, default 8
   core.Run : sum of Idle, Active
   core.Satellites : newtype of core.Int
-  core.SavedDevice : product of core.DeviceId, core.DeviceName, core.LinkSettings
   core.Seconds : atomic __float
   core.SingleSideSpraying : sum of Off, On, default Off
   core.Speed : newtype of core.MetersPerSec
@@ -149,14 +142,12 @@ types
   core.SprayFlow : newtype of core.LitersPerMin
   core.SprayHeight : newtype of core.Meters, default 3
   core.SpraySpeed : newtype of core.MetersPerSec, default 5
-  core.Sprayer : newtype of core.Unimplemented
   core.StartCorner : newtype of core.Point
   core.StopReason : sum of Commanded, BatteryLow, LinkLost, ManualTakeover, GpsLost
   core.SystemId : newtype of core.Int
   core.TelemetryAge : newtype of core.Seconds
   core.Text : atomic __text
   core.Timestamp : atomic
-  core.Unimplemented : atomic
   core.Volts : atomic __float
 variants
   All : LogLevelFilter
@@ -257,7 +248,7 @@ events
   closeAbout : 1 transition
   closeLink : 1 transition
   closeMissionList : 1 transition
-  copyMission : NewName(core.At#new * core.MissionName#n) :: 1 transition
+  copyMission : core.At#new, core.MissionName#n :: 1 transition
   core.aircraftConnectedEvent : 1 transition, not listed
   core.armedEvent : 1 transition, not listed
   core.autoRestoredEvent : 1 transition, not listed
@@ -319,7 +310,7 @@ events
   retryMap : 1 transition
   returnToHome : 1 transition
   saveDevice : core.DeviceId#now :: 6 transitions
-  savePlot : NewName(core.At#new * core.MissionName#n) :: 2 transitions
+  savePlot : core.At#new, core.MissionName#n :: 2 transitions
   selectDevice : core.DeviceId#id :: 1 transition
   selectMission : core.At#at :: 1 transition
   setBaud : core.Baud#b :: 1 transition
@@ -461,7 +452,7 @@ base variants
   Vehicle : core.LogTag
   Warning : core.LogLevel
 base events
-  core.addMission : core.NewMission(core.At#at * core.MissionName#n * core.Plot#p)
+  core.addMission : core.At#at, core.MissionName#n, core.Plot#p
   core.aircraftConnectedEvent : core.Aircraft#a
   core.armedEvent
   core.armingFailedEvent : core.FailureReason#r
@@ -469,10 +460,10 @@ base events
   core.batteryLowEvent
   core.cancelArming
   core.closeLink
-  core.copyMission : core.MissionCopy(core.CopyOf(#from) * core.At#at * core.MissionName#n)
+  core.copyMission : core.At#from, core.At#at, core.MissionName#n
   core.deleteMission : core.At#at
   core.flownAwayDoneEvent : core.At#at
-  core.flownAwayToEvent : core.FlownTo(core.At#at * core.Point)
+  core.flownAwayToEvent : core.At#at, core.Point
   core.gpsLostEvent
   core.groundMeasuredEvent
   core.homeReachedEvent
@@ -488,11 +479,11 @@ base events
   core.retryArming
   core.returnToHome
   core.routeReachedEvent
-  core.saveDevice : core.SavedDevice(core.DeviceId#id * core.DeviceName#n * core.LinkSettings#s)
+  core.saveDevice : core.DeviceId#id, core.DeviceName#n, core.LinkSettings#s
   core.selectDevice : core.DeviceId#id
   core.startMission : core.At#at
   core.stopMission
   core.telemetryBackEvent : core.AircraftStatus#s
   core.telemetryFrameEvent : core.AircraftStatus#s
   core.telemetryLostEvent
-  core.updatePlot : core.PlotUpdate(core.At#at * core.MissionName#n * core.Plot#p)
+  core.updatePlot : core.At#at, core.MissionName#n, core.Plot#p

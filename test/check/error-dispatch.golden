@@ -34,9 +34,9 @@ test/check/error-dispatch.sumspec:20:48:
    |                                                ^
 unknown name nobody; name a value with #nobody in the input or on the source side
 
-test/check/error-dispatch.sumspec:21:67:
+test/check/error-dispatch.sumspec:21:66:
    |
-21 | pair : core.TodoId#id :: Mode.On -> Mode.Off  >> core.rename(id * id)
-   |                                                                   ^
-factor core.TodoId is written twice
+21 | pair : core.TodoId#id :: Mode.On -> Mode.Off  >> core.rename(id, id)
+   |                                                                  ^
+core.rename takes a core.Title, but this gives a core.TodoId
 

@@ -1,7 +1,7 @@
-__atomics { A }
+__atomics { A B }
 __events {}
 
 __init :: App
 
 App = A
-App = A * A
+App = B * B
