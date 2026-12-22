@@ -211,8 +211,6 @@ Use `sumspec fmt FILE` to print formatted source with comments preserved.
 Use `sumspec fmt --write FILE` to update the file in place, or
 `sumspec fmt --check FILE` to check formatting in CI. The check exits
 with status 1 if the file needs formatting or has a syntax error.
-Formatting requires a complete parse and works without resolving imports
-or type-checking. A syntax error leaves the file untouched.
 
 The formatter uses two spaces per indentation level and aims for 85
 characters per line. It keeps intentional line breaks and blank-line
