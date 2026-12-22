@@ -26,16 +26,16 @@ ForeignPanel __from other.Core = PickedRow * other.Link
 write :: PickedRow.Ready -> PickedRow.Done
 
 -- An absent projection makes this negation true regardless of the run.
-byNegation : core.Id#id
+byNegation core.Id#id
   :: App(Mode.On) // not App(PickedRow)
   -> App(Mode.Off) >> core.finish(id)
 
 -- This negation can match while the run is active and its row is absent.
-byPartialNegation : core.Id#id
+byPartialNegation core.Id#id
   :: App(Mode.On) // not App(Panel.Active(PickedRow))
   -> App(Mode.Off) >> core.start(id)
 
 -- The selected row's variant says nothing about the row at the input key.
-bySelectedVariant : core.Id#id
+bySelectedVariant core.Id#id
   :: App(Mode.On * PickedRow.Ready)
   -> App(Mode.Off) >> core.finish(id)

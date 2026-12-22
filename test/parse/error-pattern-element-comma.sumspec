@@ -8,4 +8,4 @@ Item = A * B
 A = X | Y
 B = X | Y
 __init :: App
-t : Id#i :: App(Items[i](A.X, B.X)) -> App(Items[i](A.Y))
+t Id#i :: App(Items[i](A.X, B.X)) -> App(Items[i](A.Y))

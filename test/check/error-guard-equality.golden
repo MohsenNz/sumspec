@@ -4,16 +4,16 @@ test/check/error-guard-equality.sumspec:13:23:
    |                       ^
 Shape.Circle has a payload, so it can't be written as a value; test it with a pattern
 
-test/check/error-guard-equality.sumspec:15:34:
+test/check/error-guard-equality.sumspec:15:32:
    |
-15 | order : Box#a :: App => Box#b // a < b -> Box'
-   |                                  ^
+15 | order Box#a :: App => Box#b // a < b -> Box'
+   |                                ^
 ordering needs a number or an enumeration, but a is a Box (neither a number, text nor an enumeration)
 
-test/check/error-guard-equality.sumspec:15:38:
+test/check/error-guard-equality.sumspec:15:36:
    |
-15 | order : Box#a :: App => Box#b // a < b -> Box'
-   |                                      ^
+15 | order Box#a :: App => Box#b // a < b -> Box'
+   |                                    ^
 ordering needs a number or an enumeration, but b is a Box (neither a number, text nor an enumeration)
 
 test/check/error-guard-equality.sumspec:16:30:
@@ -64,16 +64,16 @@ test/check/error-guard-equality.sumspec:20:48:
    |                                                ^
 Oval is not a variant of Shape
 
-test/check/error-guard-equality.sumspec:21:41:
+test/check/error-guard-equality.sumspec:21:39:
    |
-21 | types : Other#a :: App => Box#b // a == b -> Box'
-   |                                         ^
+21 | types Other#a :: App => Box#b // a == b -> Box'
+   |                                       ^
 cannot compare a (a Other) with b (a Box); they are different types
 
-test/check/error-guard-equality.sumspec:22:45:
+test/check/error-guard-equality.sumspec:22:43:
    |
-22 | newtype : Box#a :: App => Wrapped#b // a == b -> Wrapped'
-   |                                             ^
+22 | newtype Box#a :: App => Wrapped#b // a == b -> Wrapped'
+   |                                           ^
 cannot compare a (a Box) with b (a Wrapped); they are different types
 
 test/check/error-guard-equality.sumspec:23:33:

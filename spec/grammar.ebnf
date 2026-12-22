@@ -72,7 +72,7 @@ pattern_def   = "__pattern" , UPPER ,
    Its name stands, among a transition's shared paths, for its segments
    (see "Named paths" in sumspec.md); it goes nowhere else:
      __path Editor = App / Page.Plan / PlanPage.Plot
-     pointSelect : Point#p :: Editor => PointSelection.Empty -> ...        *)
+     pointSelect Point#p :: Editor => PointSelection.Empty -> ...        *)
 path_def      = "__path" , UPPER , "=" , path , { "/" , path } ;
 
 
@@ -165,11 +165,11 @@ type_name     = UPPER | QUPPER ;
 
 (* ---------- Transitions ---------- *)
 
-(* The event named by LOWER, with all its transitions. The optional
-   input list starts with a single colon. Each input is a type pattern
+(* The event named by LOWER, with all its transitions. Inputs follow
+   the event name, separated by whitespace. Each input is a pattern
    whose names are visible in every transition:
-     toggleTodo : TodoId :: Completion.Active -> Completion.Completed
-     select : Id#i, Name#n :: Item(i * State.Off) -> Item(State.On)
+     toggleTodo TodoId :: Completion.Active -> Completion.Completed
+     select Id#i Name#n :: Item(i * State.Off) -> Item(State.On)
      press :: App(Mode.Off * Level.Low) -> App(Mode.On)
            :: App(Mode.Off) -> App(Level.High)
    A transition starts with "::", which can't begin a definition, so
@@ -177,7 +177,7 @@ type_name     = UPPER | QUPPER ;
    A qualified name, QLOWER, gives a reaction: transitions this layer
    adds to an event of a base spec (see "Reactions" in sumspec.md):
      core.clearCompleted :: App => View.Editing -> View.List            *)
-event_def     = ( LOWER | QLOWER ) , [ ":" , input , { "," , input } ] ,
+event_def     = ( LOWER | QLOWER ) , { input } ,
                 transition , { transition } ;
 
 (* A transition may start with shared paths, joined by "/": the path
@@ -185,7 +185,7 @@ event_def     = ( LOWER | QLOWER ) , [ ":" , input , { "," , input } ] ,
    with "=>"; each branch is one transition under the shared paths. Each
    side of a branch is what goes in the parentheses after the innermost
    shared path, so it may be several factors:
-     unstage : Path#p :: Files[p] => FileState.Staged -> FileState.Modified
+     unstage Path#p :: Files[p] => FileState.Staged -> FileState.Modified
        means  Files[p](FileState.Staged) -> Files[p](FileState.Modified)
      X / Y => A * B -> C   means   X(Y(A * B)) -> X(Y(C))
      X => A -> B => C -> D means   X(A) -> X(B)  and  X(C) -> X(D)

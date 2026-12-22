@@ -14,14 +14,14 @@ Box = Empty | Typing Draft
 Draft = core.Title
 View = List | Editing (core.TodoId * Draft)
 
-type : core.Title#t :: Box.Empty -> Box.Typing(Draft(t))
+type core.Title#t :: Box.Empty -> Box.Typing(Draft(t))
 
 submit :: App => Box.Typing(Draft(#t)) -> Box.Empty  >> core.add(t)
 
-toggleClicked : core.TodoId#id
+toggleClicked core.TodoId#id
   :: App(core.Core(core.Todos[id])) -> App  >> core.toggle(id)
 
-edit : core.TodoId#id
+edit core.TodoId#id
   :: App
   => View.List * core.Core(core.Todos[id](core.Title#t) * core.Link.Up)
   -> View.Editing(id * Draft(t))

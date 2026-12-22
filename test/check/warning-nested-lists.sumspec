@@ -14,4 +14,4 @@ Todos = [Todo]
 Todo = TodoId * Done
 Done = No | Yes
 
-toggle : TodoId#t :: Todo(t * Done.No) -> Todo(Done.Yes)
+toggle TodoId#t :: Todo(t * Done.No) -> Todo(Done.Yes)

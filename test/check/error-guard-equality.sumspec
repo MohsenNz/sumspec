@@ -12,13 +12,13 @@ Shape = Circle Id | Square
 Wrapped = Box
 __const Round = Shape.Circle
 
-order : Box#a :: App => Box#b // a < b -> Box'
+order Box#a :: App => Box#b // a < b -> Box'
 listorder :: App => Ids#a // a >= a -> Ids'
 sumorder :: App => Shape#s // s > s -> Shape'
 variantorder :: App => Shape#s // s < Shape.Square -> Shape'
 payload :: App => Shape#s // s == Shape.Circle -> Shape'
 unknownvariant :: App => Shape#s // s == Shape.Oval -> Shape'
-types : Other#a :: App => Box#b // a == b -> Box'
-newtype : Box#a :: App => Wrapped#b // a == b -> Wrapped'
+types Other#a :: App => Box#b // a == b -> Box'
+newtype Box#a :: App => Wrapped#b // a == b -> Wrapped'
 literal :: App => Box#b // b == 3 -> Box'
 bare :: App => Box#b // b == Box -> Box'

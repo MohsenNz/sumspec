@@ -10,7 +10,7 @@ __init :: App
 App = S
 S = X | Y
 
-f : Missing :: S.X -> S.Y
+f Missing :: S.X -> S.Y
 
-g : Missing2 :: S.X -> S.Y
+g Missing2 :: S.X -> S.Y
            :: S.Y -> S.X

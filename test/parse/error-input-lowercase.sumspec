@@ -3,4 +3,4 @@ __events { f }
 
 App = A
 
-f : a :: A -> A
+f a :: A -> A

@@ -12,6 +12,6 @@ File = Id * Kind * Flag
 Kind = Text | Binary
 Flag = On | Off
 
-stage : Id#p :: Files[p] => Kind.Text // Flag.On -> Kind.Binary
+stage Id#p :: Files[p] => Kind.Text // Flag.On -> Kind.Binary
 
-drop : Id#p :: App => Page.Home // Files[p](Kind.Text) -> Page.Plan
+drop Id#p :: App => Page.Home // Files[p](Kind.Text) -> Page.Plan

@@ -18,7 +18,7 @@ Name = Text
 State = Off | On
 Selection = None | Some Id
 Ref = Id * Name
-rename : Name :: Item(Name) -> Item(Name')
-pick : [Id] :: Selection.None -> Selection.Some(Id)
-select : Ref :: State.Off -> State.On
-             :: State.On -> State.Off
+rename Name :: Item(Name) -> Item(Name')
+pick [Id] :: Selection.None -> Selection.Some(Id)
+select Ref :: State.Off -> State.On
+           :: State.On -> State.Off

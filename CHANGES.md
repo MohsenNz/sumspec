@@ -12,10 +12,10 @@ release" in `VERSIONING.md`).
 
 - Every declared type, including each atomic, must be part of the root
   state. Replace products used only to group event inputs with separate
-  comma-separated inputs.
+  inputs.
 
-- Event inputs now require a colon, including single inputs. Separate
-  multiple inputs with commas, as in `rename : TodoId#id, Title#t`.
+- Event inputs now follow the event name without a colon. Separate
+  them with whitespace, as in `rename TodoId#id Title#t`.
   Dispatch them in order with `>> core.rename(id, t)`. Reactions can
   omit the inputs or repeat the full signature.
 
@@ -263,8 +263,8 @@ release" in `VERSIONING.md`).
   nothing there has an old value to change. Write `PMode`, which may
   have any value there, or leave it out.
 - Event inputs: an event may take an input, written once after its
-  name (`toggleTodo : TodoId :: ...`). The input is a type pattern, so it
-  can name its parts: `select : Ref(Id#i * Name#n) :: ...`.
+  name (`toggleTodo TodoId :: ...`). The input is a type pattern, so it
+  can name its parts: `select Ref(Id#i * Name#n) :: ...`.
 - Named values: `P#x` names the value a pattern matches, in the input or
   on the source side, and `x` uses it. On the source side a name is an
   equality guard; on the target side it sets the value.
@@ -280,7 +280,7 @@ release" in `VERSIONING.md`).
   one argument headed by its type (`Files[p](FileState.Staged)`). An
   element takes no prime.
 - In a list without a key, an element is picked by comparing a key
-  factor with a named input: `toggleTodo : TodoId#id :: Todo(id * ...)`.
+  factor with a named input: `toggleTodo TodoId#id :: Todo(id * ...)`.
 - A list goes only as the whole body of a type definition
   (`Points = [Point]`), so every list has a type name. A list isn't a
   factor, a payload or a pattern, and its element is a type name

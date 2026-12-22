@@ -465,12 +465,12 @@ typeTerm = TermName <$> typeName <|> uncurry TermList <$> listTerm
 listTerm :: Parser (TypeTerm, Maybe Name)
 listTerm = brackets ((,) <$> typeTerm <*> optional (keyword "by" *> typeName))
 
--- event_def = ( LOWER | QLOWER ) , [ ":" , input , { "," , input } ] , transition , { transition } ;
+-- event_def = ( LOWER | QLOWER ) , { input } , transition , { transition } ;
 eventDef :: Parser Event
 eventDef =
   Event
     <$> eventDefName
-    <*> option [] (inputColon *> sepBy1 (input <?> "input type") (symbol ","))
+    <*> many (input <?> "input type")
     <*> ((:|) <$> transition <*> many transition)
 
 -- transition = "::" , ( shared , { "/" , shared } , branch , { branch }
@@ -671,7 +671,10 @@ arguments = do
 
 -- input = ( type_pattern | list_update ) , [ NAMING ] | list_binding ;
 input :: Parser Pattern
-input = withNaming =<< (listUpdate <|> typePattern)
+input = withNaming beforeKey =<< (listUpdate <|> typePatternWith beforeKey)
+  where
+    -- Only here can a list type start the next input after A or A#x.
+    beforeKey = notFollowedBy listTerm
 
 -- pattern = ( list_update | type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
 --           { "'" } , [ NAMING ] | list_binding ;
@@ -689,7 +692,7 @@ pattern = do
       , PatternName <$> valueName
       ]
   primes <- many (getSourcePos <* symbol "'")
-  withNaming (foldl (flip PatternPrimed) base primes)
+  withNaming (pure ()) (foldl (flip PatternPrimed) base primes)
   where
     exprPattern = \case
       ExprName n -> PatternName n
@@ -741,7 +744,10 @@ joinOps = foldl (\left ((pos, op), right) -> ExprBin op pos left right)
 --                [ "(" , ( NAMING | arguments , { "," , arguments } ) , ")" ]
 --              | "[" , type_term , "]" ;
 typePattern :: Parser Pattern
-typePattern =
+typePattern = typePatternWith (pure ())
+
+typePatternWith :: Parser () -> Parser Pattern
+typePatternWith beforeKey =
   choice
     [ uncurry PatternList <$> listTerm
     , do
@@ -749,7 +755,7 @@ typePattern =
         choice
           [ PatternAlts names <$> (symbol "." *> braces alternatives)
           , do
-              key <- optional elementKey
+              key <- optional (beforeKey *> elementKey)
               offset <- getOffset
               groups <- option ([] :| []) argumentGroups
               case (key, groups) of
@@ -808,13 +814,13 @@ elementKey = brackets $ do
     else pure (KeyOne x)
 
 -- A naming after a pattern, including the key test in list_binding.
-withNaming :: Pattern -> Parser Pattern
-withNaming p =
+withNaming :: Parser () -> Pattern -> Parser Pattern
+withNaming beforeKey p =
   optional naming >>= \case
     Nothing -> pure p
     Just name -> case p of
       PatternPath names@(_ :| []) [] -> do
-        key <- optional (brackets (notFollowedBy (keyword "each") *> valueName))
+        key <- optional (beforeKey *> brackets (notFollowedBy (keyword "each") *> valueName))
         pure $ case key of
           Just k -> PatternNaming NameKeyedList (PatternElement names (KeyOne k) []) name
           Nothing -> PatternNamed p name

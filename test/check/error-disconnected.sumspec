@@ -6,7 +6,7 @@ App = Id * Text
 
 -- Input and constant references do not connect types to the root.
 SubmitData = Id * Text
-submit : SubmitData :: App -> App
+submit SubmitData :: App -> App
 __const Maximum = Limit(10)
 
 Spare = Up | Down

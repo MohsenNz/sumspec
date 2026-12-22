@@ -147,20 +147,20 @@ Logs = [LogEntry]
 LogEntry = Timestamp * LogLevel * LogTag * Text
 LogLevel = Info | Warning | Error
 LogTag = Link | Mavlink | Vehicle | Storage | Basemap | Crash
-addMission : At#at, MissionName#n, Plot#p :: Missions // not Missions[at] -> +Missions[at](n * p * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
-updatePlot : At#at, MissionName#n, Plot#p :: Core => Run.Idle * Missions[at](MissionState.NotStarted) -> Missions[at](n * p)
-copyMission : At#from, At#at, MissionName#n :: Missions[from](Plot#p) // not Missions[at] -> +Missions[at](n * p * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
-deleteMission : At#at :: Core => Run.Idle * Missions[at] -> -Missions[at]
+addMission At#at MissionName#n Plot#p :: Missions // not Missions[at] -> +Missions[at](n * p * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
+updatePlot At#at MissionName#n Plot#p :: Core => Run.Idle * Missions[at](MissionState.NotStarted) -> Missions[at](n * p)
+copyMission At#from At#at MissionName#n :: Missions[from](Plot#p) // not Missions[at] -> +Missions[at](n * p * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
+deleteMission At#at :: Core => Run.Idle * Missions[at] -> -Missions[at]
 __pattern ReadyToFly = AircraftLink.Connected(Feed.Live * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix}) * BatteryReserve.Enough)
 __pattern InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
 __pattern SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying))
-startMission : At#at :: Core => Run.Idle * Missions[at](MissionState.{NotStarted | Stopped}) * ReadyToFly -> Run.Active(at * MissionFlight.Arming(RouteEntry.FromStart))
-resumeMission : At#at :: Core => Run.Idle * Missions[at](MissionState.Stopped(BreakPoint#b)) * ReadyToFly -> Run.Active(at * MissionFlight.Arming(RouteEntry.FromBreakPoint(b)))
-                      :: Run.Active => at * MissionFlight.Flying(FPhase.Holding(RouteEntry#e)) -> MissionFlight.Flying(FPhase.Approaching(e))
+startMission At#at :: Core => Run.Idle * Missions[at](MissionState.{NotStarted | Stopped}) * ReadyToFly -> Run.Active(at * MissionFlight.Arming(RouteEntry.FromStart))
+resumeMission At#at :: Core => Run.Idle * Missions[at](MissionState.Stopped(BreakPoint#b)) * ReadyToFly -> Run.Active(at * MissionFlight.Arming(RouteEntry.FromBreakPoint(b)))
+                    :: Run.Active => at * MissionFlight.Flying(FPhase.Holding(RouteEntry#e)) -> MissionFlight.Flying(FPhase.Approaching(e))
 armedEvent :: Core => Run.Active(At#at * MissionFlight.Arming(RouteEntry.FromStart)) * Missions[at] -> InFlight(FPhase.Approaching(RouteEntry.FromStart)) * Missions[at](MissionState.NotStarted * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
            :: MissionFlight.Arming(RouteEntry.FromBreakPoint#bp) -> MissionFlight.Flying(FPhase.Approaching(bp))
            :: Core(Run.Idle) -> Core @after ArmState Armed
-armingFailedEvent : FailureReason#r :: MissionFlight.Arming(RouteEntry#e) -> MissionFlight.Failed(r * e)
+armingFailedEvent FailureReason#r :: MissionFlight.Arming(RouteEntry#e) -> MissionFlight.Failed(r * e)
 retryArming :: Core => Run.Active(MissionFlight.Failed(RouteEntry#e)) * ReadyToFly -> Run.Active(MissionFlight.Arming(e))
 cancelArming :: Run.Active(MissionFlight.{Arming | Failed}) -> Run.Idle
 stopMission :: Core => SprayingRun(At#at) * Missions[at] -> InFlight(FPhase.Holding(RouteEntry.FromBreakPoint)) * Missions[at](MissionState.Stopped(StopReason.Commanded))
@@ -190,20 +190,20 @@ linkLossEvent :: Core
               => SprayingRun(At#at) * Missions[at] * AircraftLink.Connected(Feed.Stale) -> Run.Idle * Missions[at](MissionState.Stopped(StopReason.LinkLost)) * AircraftLink.Disconnected
               => Run.Active(MissionFlight.{Arming | Failed | Flying(FPhase.{Approaching | Holding | Returning | PilotControl})}) * AircraftLink.Connected(Feed.Stale) -> Run.Idle * AircraftLink.Disconnected
               => Run.Idle * AircraftLink.Connected(Feed.Stale) -> AircraftLink.Disconnected @after TelemetryAge 60
-flownAwayDoneEvent : At#at :: Missions[at] => MissionState.{NotStarted | Stopped} -> MissionState.Completed
-flownAwayToEvent : At#at, Point :: Missions[at] => MissionState.{NotStarted | Stopped} -> MissionState'
+flownAwayDoneEvent At#at :: Missions[at] => MissionState.{NotStarted | Stopped} -> MissionState.Completed
+flownAwayToEvent At#at Point :: Missions[at] => MissionState.{NotStarted | Stopped} -> MissionState'
 __pattern Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
-saveDevice : DeviceId#id, DeviceName#n, LinkSettings#s :: Core
-                                                       => Devices // not Devices[id] -> +Devices[id](n * s)
-                                                       => Devices // Devices[id] and LinkSession.Open(id) and not Armed -> Devices[id](n * s) * AircraftLink.Disconnected
-                                                       => Devices // Devices[id] and not LinkSession.Open(id) -> Devices[id](n * s)
-removeDevice : DeviceId#id :: Core => Devices * LinkSession * AircraftLink * LastDevice // Devices[id] and not Armed -> -Devices[id] * LinkSession' * AircraftLink' * LastDevice'
-selectDevice : DeviceId#id :: Core => Devices[id] * LinkSession * AircraftLink * LastDevice // not Armed -> LinkSession.Open(id) * AircraftLink.Disconnected * LastDevice.Known(id)
+saveDevice DeviceId#id DeviceName#n LinkSettings#s :: Core
+                                                   => Devices // not Devices[id] -> +Devices[id](n * s)
+                                                   => Devices // Devices[id] and LinkSession.Open(id) and not Armed -> Devices[id](n * s) * AircraftLink.Disconnected
+                                                   => Devices // Devices[id] and not LinkSession.Open(id) -> Devices[id](n * s)
+removeDevice DeviceId#id :: Core => Devices * LinkSession * AircraftLink * LastDevice // Devices[id] and not Armed -> -Devices[id] * LinkSession' * AircraftLink' * LastDevice'
+selectDevice DeviceId#id :: Core => Devices[id] * LinkSession * AircraftLink * LastDevice // not Armed -> LinkSession.Open(id) * AircraftLink.Disconnected * LastDevice.Known(id)
 closeLink :: Core => LinkSession.{Open | Failed} * AircraftLink // not Armed -> LinkSession.Closed * AircraftLink.Disconnected
-aircraftConnectedEvent : Aircraft#a :: Core => LinkSession.Open(DeviceId#id) * AircraftLink.Disconnected * Devices[id] -> AircraftLink.Connected(a) * Devices[id](LastSystemId.Heard)
-linkFailedEvent : LinkFailure#f :: Core => LinkSession.Open(DeviceId#id) * AircraftLink.Disconnected -> LinkSession.Failed(id * f)
-homeSetEvent : Point#p :: AircraftLink.Connected => HomePoint -> HomePoint.Known(p)
-telemetryFrameEvent : AircraftStatus#s :: AircraftLink.Connected => Feed.Live -> Feed.Live(LinkQuality') * s * BatteryReserve' @stream
+aircraftConnectedEvent Aircraft#a :: Core => LinkSession.Open(DeviceId#id) * AircraftLink.Disconnected * Devices[id] -> AircraftLink.Connected(a) * Devices[id](LastSystemId.Heard)
+linkFailedEvent LinkFailure#f :: Core => LinkSession.Open(DeviceId#id) * AircraftLink.Disconnected -> LinkSession.Failed(id * f)
+homeSetEvent Point#p :: AircraftLink.Connected => HomePoint -> HomePoint.Known(p)
+telemetryFrameEvent AircraftStatus#s :: AircraftLink.Connected => Feed.Live -> Feed.Live(LinkQuality') * s * BatteryReserve' @stream
 telemetryLostEvent :: AircraftLink.Connected => Feed.Live -> Feed.Stale @after TelemetryAge 3
-telemetryBackEvent : AircraftStatus#s :: AircraftLink.Connected => Feed.Stale -> Feed.Live * s * BatteryReserve'
-logged : LogEntry :: Logs -> Logs'
+telemetryBackEvent AircraftStatus#s :: AircraftLink.Connected => Feed.Stale -> Feed.Live * s * BatteryReserve'
+logged LogEntry :: Logs -> Logs'

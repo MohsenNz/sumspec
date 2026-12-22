@@ -25,17 +25,17 @@ constants
 events
   cancelEditing : 1 transition
   clearClicked : 1 transition
-  core.deleteTodo : core.TodoId#id :: 1 transition, not listed
-  deleteClicked : core.TodoId#id :: 1 transition
+  core.deleteTodo core.TodoId#id :: 1 transition, not listed
+  deleteClicked core.TodoId#id :: 1 transition
   finishEditing : 1 transition
   showActive : 1 transition
   showAll : 1 transition
   showCompleted : 1 transition
-  startEditing : core.TodoId#id :: 1 transition
-  startTyping : core.Title#t :: 1 transition
-  submitTodo : core.TodoId#id :: 1 transition
+  startEditing core.TodoId#id :: 1 transition
+  startTyping core.Title#t :: 1 transition
+  submitTodo core.TodoId#id :: 1 transition
   toggleAllClicked : 1 transition
-  toggleClicked : core.TodoId#id :: 1 transition
+  toggleClicked core.TodoId#id :: 1 transition
 annotations
 root App
 imports
@@ -44,9 +44,9 @@ base variants
   Active : core.Completion
   Completed : core.Completion
 base events
-  core.addTodo : core.TodoId#id, core.Title#t
+  core.addTodo core.TodoId#id core.Title#t
   core.clearCompleted
-  core.deleteTodo : core.TodoId#id
-  core.rename : core.TodoId#id, core.Title#t
+  core.deleteTodo core.TodoId#id
+  core.rename core.TodoId#id core.Title#t
   core.toggleAll
-  core.toggleTodo : core.TodoId#id
+  core.toggleTodo core.TodoId#id

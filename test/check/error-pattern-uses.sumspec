@@ -28,7 +28,7 @@ c :: App(Link.Off, Link.On) -> App(Link.On)
 d :: W => Mode.Viewing -> Mode.Editing
 e :: Two => Link.Off -> Link.On
 f :: Two.Home -> App(Link.On)
-g : Id#n :: Picked(Item.Done) -> App(Link.On)
+g Id#n :: Picked(Item.Done) -> App(Link.On)
 h :: Bad -> App(Link.On)
 k :: App(Page.Home) // Bad -> App(Link.On)
 i :: Loop -> App(Link.On)

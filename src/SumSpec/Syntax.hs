@@ -260,7 +260,7 @@ data TypeTerm
     TermList TypeTerm (Maybe Name)
   deriving stock (Eq, Show)
 
--- | @t : X, Y :: from -> to :: from -> to ...@: the event @t@, its
+-- | @t X Y :: from -> to :: from -> to ...@: the event @t@, its
 -- inputs, and its transitions, in order. An event is defined once.
 data Event = Event
   { eventName :: Name

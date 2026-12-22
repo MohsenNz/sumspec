@@ -35,16 +35,16 @@ variants
 constants
 events
   addTodo : 2 transitions
-  cancelEditing : TodoId#id :: 1 transition
+  cancelEditing TodoId#id :: 1 transition
   clearCompleted : 2 transitions
-  deleteTodo : TodoId#id :: 2 transitions
-  finishEditing : TodoId#id :: 1 transition
+  deleteTodo TodoId#id :: 2 transitions
+  finishEditing TodoId#id :: 1 transition
   showActive : 1 transition
   showAll : 1 transition
   showCompleted : 1 transition
-  startEditing : TodoId#id :: 1 transition
-  startTyping : Text#t :: 1 transition
+  startEditing TodoId#id :: 1 transition
+  startTyping Text#t :: 1 transition
   toggleAll : 2 transitions
-  toggleTodo : TodoId#id :: 2 transitions
+  toggleTodo TodoId#id :: 2 transitions
 annotations
 root App

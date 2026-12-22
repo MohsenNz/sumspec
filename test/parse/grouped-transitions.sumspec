@@ -6,7 +6,7 @@ __events { toggle press }
 App = Mode
 Mode = On | Off
 
-toggle : Id#i :: Mode.On -> Mode.Off
+toggle Id#i :: Mode.On -> Mode.Off
   -- a comment between transitions
   :: Mode.Off -> Mode.On
 press :: Mode.On -> Mode.Off :: Mode.Off -> Mode.On

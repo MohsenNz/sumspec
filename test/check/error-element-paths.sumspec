@@ -16,20 +16,20 @@ Plain = [Item]
 States = [State by Id]
 
 -- Item is not a list type.
-notList : Id#i :: Item[i](State.Off) -> Item[i](State.On)
+notList Id#i :: Item[i](State.Off) -> Item[i](State.On)
 -- A path starts at the list type, not at the variant that carries it.
-variant : Id#i :: Ring.Points[i] -> Ring.Points[i]
+variant Id#i :: Ring.Points[i] -> Ring.Points[i]
 -- Plain has no key.
-unkeyed : Id#i :: Plain[i] -> Plain[i]
+unkeyed Id#i :: Plain[i] -> Plain[i]
 -- The key of Items is Id, not Other.
-wrongKey : Other#o :: Items[o] -> Items[o]
+wrongKey Other#o :: Items[o] -> Items[o]
 -- A State is a sum: its element takes one argument headed by State.
-sumArgs : Id#i :: States[i](State.Off * Name) -> States[i](Off)
+sumArgs Id#i :: States[i](State.Off * Name) -> States[i](Off)
 -- An element takes no prime.
-primed : Id#i :: Items[i] -> Items[i]'
+primed Id#i :: Items[i] -> Items[i]'
 -- An element can't be named yet.
-named : Id#i :: Items[i]#x -> Items[i]
+named Id#i :: Items[i]#x -> Items[i]
 -- Not in the input.
-input : Items[i] :: Items -> Items'
+input Items[i] :: Items -> Items'
 -- An unknown key.
 unknown :: Items[k](State.Off) -> Items[k](State.On)

@@ -678,7 +678,7 @@ retryMap       :: Map => TileStatus.Offline -> TileStatus.Loading  @control butt
 mapReadyEvent  :: Map => TileStatus.Loading -> TileStatus.Ready
 mapFailedEvent :: Map => TileStatus.Loading -> TileStatus.Offline
 
-zoomMap : Zoom#z :: Map => Zoom -> z  @control map_pinch
+zoomMap Zoom#z :: Map => Zoom -> z  @control map_pinch
 
 locateMe
   :: Map
@@ -686,7 +686,7 @@ locateMe
   -> DeviceLocation.Locating
   @control button_icon_f
 
-locationFoundEvent : core.Point#p
+locationFoundEvent core.Point#p
   :: Map => DeviceLocation.Locating -> DeviceLocation.Located(p)
 locationDeniedEvent :: Map => DeviceLocation.Locating -> DeviceLocation.Denied
 locationFailedEvent :: Map => DeviceLocation.Locating -> DeviceLocation.Failed
@@ -712,7 +712,7 @@ closeMissionList
 -- The Boundary must be enclosed. An unfinished Marking refuses it too,
 -- which the spec can't say. An edit is saved as core.updatePlot needs it:
 -- the mission still NotStarted, and no run active.
-savePlot : core.At#new, core.MissionName#n
+savePlot core.At#new core.MissionName#n
   :: InPlan
       ( PlanPage.Plot
           ( PlotOrigin.Draft
@@ -748,7 +748,7 @@ cancelPlot
 ------------------------------------------------------------------------------------
 -- The mission list
 
-selectMission : core.At#at
+selectMission core.At#at
   :: InPlan(PlanPage.ShowMission(MissionPanel.List))
   // App(core.Core(core.Missions[at]))
   -> Selected(at)
@@ -769,7 +769,7 @@ editSelectedMission
   -> InPlan(PlanPage.Plot(PlotOrigin.Editing(at) * p))
   @control button_icon_f
 
-copyMission : core.At#new, core.MissionName#n
+copyMission core.At#new core.MissionName#n
   :: Selected(core.At#at) -> Selected(new)
   >> core.copyMission(at, new, n)
   @control name_prompt
@@ -958,7 +958,7 @@ switchBatteryFigure
 -- starts a Marking, once the Boundary is enclosed. With a shape selected,
 -- the Point joins it: extending it while open, joining its nearest edge
 -- once Enclosed. Its EdgeMargins follow, see core.Edge.
-pointAdd : core.Point#pt
+pointAdd core.Point#pt
   :: Editor
 
   => PlotController.Field(PointType.BoundaryPoint)
@@ -982,7 +982,7 @@ pointAdd : core.Point#pt
 
 -- A tap on a placed point arms it, in the selected shape. A second tap on
 -- it disarms it.
-pointSelect : core.Point#pt
+pointSelect core.Point#pt
   :: Editor
   => PlotController.Field * ShapeSelection.Selected
   -> ShapeSelection.Selected(PointSelection.Selected(pt))
@@ -1018,7 +1018,7 @@ shapeDelete
 
 -- Drags the armed point; the shape keeps its variant, and the selection
 -- follows the point. An EdgeMargin follows it too.
-pointMove : core.Point#pt
+pointMove core.Point#pt
   :: Editor
   => PlotController.Field * ShapeSelection.Selected(PointSelection.Selected) * core.Plot.Drawn
   -> core.Plot' * PointHistory(Undo.Ready * Redo.Empty)
@@ -1044,7 +1044,7 @@ pointEnclose
 -- being edited; BoundaryPoint names the one Boundary, and selects it. Not
 -- while the Boundary is unfinished (likewise a Marking, which the spec
 -- can't say).
-setPointType : PointType#t
+setPointType PointType#t
   :: Editor
   => PlotController.Field * ShapeSelection
   // not core.Plot.Drawn(core.Boundary(core.Ring.{Partial | Closeable}))
@@ -1070,7 +1070,7 @@ setPlotController
 -- A tap on a drawn shape arms it, and sets the point type to name it. A
 -- tap on bare ground releases it; an unfinished shape holds the
 -- selection, as does BoundaryPoint, which names the one Boundary.
-shapeSelect : Shape#s
+shapeSelect Shape#s
   :: Editor
   => PlotController.Field * core.Plot.Drawn
   // not core.Plot.Drawn(core.Boundary(core.Ring.{Partial | Closeable}))
@@ -1119,7 +1119,7 @@ startCornerPick
 
 -- A tap on a Boundary point makes it the StartCorner (a Marking's isn't
 -- offered); the current one may be tapped again.
-startCornerSet : core.Point#pt
+startCornerSet core.Point#pt
   :: Editor
   => PlotController.Route * CornerPick.Picking * core.Plot.Drawn
   -> core.Plot.Drawn(core.RouteSettings(core.StartCorner(pt))) * CornerPick.Idle
@@ -1139,7 +1139,7 @@ edgeMarginPick
 
 -- A tap on a Boundary edge selects it for its own margin; another edge
 -- moves the selection.
-edgeSelect : core.Edge#e
+edgeSelect core.Edge#e
   :: Editor
   => PlotController.Route * EdgePick.{Picking | Selected}
   -> EdgePick.Selected(e)
@@ -1147,7 +1147,7 @@ edgeSelect : core.Edge#e
 
 -- The selected edge's stepper; the first nudge gives the edge its own
 -- EdgeMargin, at this inset.
-edgeMarginSet : core.EdgeInset#i
+edgeMarginSet core.EdgeInset#i
   :: Editor
   => PlotController.Route * EdgePick.Selected * core.Plot.Drawn
   -> core.Plot.Drawn(core.RouteSettings(core.EdgeMargins'))
@@ -1171,24 +1171,24 @@ edgeMarginDone
 -- The Route form: its fields, each written into the draft's RouteSettings
 
 setRouteSpacing
-   : core.RouteSpacing#v       :: RouteForm -> Setting(v)  @control stepper @step 0.5
+    core.RouteSpacing#v       :: RouteForm -> Setting(v)  @control stepper @step 0.5
 setSprayHeight
-   : core.SprayHeight#v        :: RouteForm -> Setting(v)  @control stepper @step 0.5
+    core.SprayHeight#v        :: RouteForm -> Setting(v)  @control stepper @step 0.5
 setReturnHeight
-   : core.ReturnHeight#v       :: RouteForm -> Setting(v)  @control stepper @step 1
+    core.ReturnHeight#v       :: RouteForm -> Setting(v)  @control stepper @step 1
 setSpraySpeed
-   : core.SpraySpeed#v         :: RouteForm -> Setting(v)  @control stepper @step 0.5
+    core.SpraySpeed#v         :: RouteForm -> Setting(v)  @control stepper @step 0.5
 setDefaultEdgeMargin
-   : core.DefaultEdgeMargin#v  :: RouteForm -> Setting(v)  @control stepper @step 0.5
+    core.DefaultEdgeMargin#v  :: RouteForm -> Setting(v)  @control stepper @step 0.5
 setCoverageArea
-   : core.CoverageArea#v       :: RouteForm -> Setting(v)  @control segmented
+    core.CoverageArea#v       :: RouteForm -> Setting(v)  @control segmented
 setObstacleBoundary
-   : core.ObstacleBoundary#v   :: RouteForm -> Setting(v)  @control stepper @step 0.5
+    core.ObstacleBoundary#v   :: RouteForm -> Setting(v)  @control stepper @step 0.5
 setSingleSideSpraying
-   : core.SingleSideSpraying#v :: RouteForm -> Setting(v)  @control toggle
+    core.SingleSideSpraying#v :: RouteForm -> Setting(v)  @control toggle
 
 -- Auto or Manual, and Manual's angle by a slider.
-setCourse : core.Course#v :: RouteForm -> Setting(v)  @control segmented
+setCourse core.Course#v :: RouteForm -> Setting(v)  @control segmented
 
 ------------------------------------------------------------------------------------
 -- Devices
@@ -1196,7 +1196,7 @@ setCourse : core.Course#v :: RouteForm -> Setting(v)  @control segmented
 addDevice :: DeviceList -> Form(DeviceOrigin.New)  @control button_icon_f
 
 -- The form opens as a copy of the row's device.
-editDevice : core.DeviceId#id
+editDevice core.DeviceId#id
   :: App(Page.Devices(DevicesPage.Listing)
        * core.Core(core.Devices[id](core.DeviceName#n * core.LinkSettings.Udp(core.Port#p))))
   -> Form(DeviceOrigin.Existing(id) * n * LinkKind.Udp * p)
@@ -1216,17 +1216,17 @@ editDevice : core.DeviceId#id
 cancelDevice
   :: App / Page.Devices => DevicesPage.Editing -> DevicesPage.Listing  @control button_icon
 
-setDeviceName : core.DeviceName#n :: DeviceEditor => core.DeviceName -> n  @control text_field
-setLinkKind : LinkKind#k          :: DeviceEditor => LinkKind -> k         @control segmented
-setHost : core.HostName#h         :: DeviceEditor => Host -> Host.Named(h) @control text_field
-setPort : core.Port#p             :: DeviceEditor => core.Port -> p        @control text_field
-setBaud : core.Baud#b             :: DeviceEditor => core.Baud -> b        @control text_field
+setDeviceName core.DeviceName#n :: DeviceEditor => core.DeviceName -> n  @control text_field
+setLinkKind LinkKind#k          :: DeviceEditor => LinkKind -> k         @control segmented
+setHost core.HostName#h         :: DeviceEditor => Host -> Host.Named(h) @control text_field
+setPort core.Port#p             :: DeviceEditor => core.Port -> p        @control text_field
+setBaud core.Baud#b             :: DeviceEditor => core.Baud -> b        @control text_field
 
 -- A New device is appended, unlinked: selecting its row links it. Its id
 -- is the time now. An Existing one is rewritten in place; if it is the
 -- linked device, the link reopens on the new settings, so not while the
 -- aircraft is armed. A Tcp device needs its HostName.
-saveDevice : core.DeviceId#now
+saveDevice core.DeviceId#now
   :: Form(
         DeviceOrigin.New
       * core.DeviceName#n
@@ -1296,7 +1296,7 @@ removeDevice
 -- Links the row's device, closing the old link first, so a connected
 -- aircraft is dropped. On the linked row it reconnects; on a Failed one it
 -- retries.
-selectDevice : core.DeviceId#id
+selectDevice core.DeviceId#id
   :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id]))
   // not Armed
   -> App
@@ -1314,5 +1314,5 @@ closeLink
 ------------------------------------------------------------------------------------
 -- The log
 
-setLogLevel : LogLevelFilter#l :: App / Page.Logs => LogLevelFilter -> l  @control segmented
-setLogTags : LogTagFilter#t    :: App / Page.Logs => LogTagFilter -> t    @control multi_select
+setLogLevel LogLevelFilter#l :: App / Page.Logs => LogLevelFilter -> l  @control segmented
+setLogTags LogTagFilter#t    :: App / Page.Logs => LogTagFilter -> t    @control multi_select

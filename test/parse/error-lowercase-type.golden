@@ -3,4 +3,4 @@ test/parse/error-lowercase-type.sumspec:3:3:
 3 | t = A
   |   ^^
 unexpected "= "
-expecting "::" or ':' before event inputs
+expecting "::" or input type

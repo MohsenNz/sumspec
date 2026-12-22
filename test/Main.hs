@@ -159,8 +159,8 @@ diagrams =
               , "Items = [Item by Id]"
               , "Item = Status"
               , "Status __default Active = Active | Completed"
-              , "add : Id#id :: Items // not Items[id] -> +Items[id]"
-              , "remove : Id#id :: Items[id] -> -Items[id]"
+              , "add Id#id :: Items // not Items[id] -> +Items[id]"
+              , "remove Id#id :: Items[id] -> -Items[id]"
               ]
         items <- getWorkflow "App/Items[*]/Item/Status" flows
         assertEqual

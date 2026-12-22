@@ -29,13 +29,13 @@ nested
 next :: App => Outer(Inner(#n)) // n > 0 -> Attempts(n)
 
 -- An element that isn't a product.
-pick : TagId#id :: Tags[id](#t) -> Tags[id](t)
+pick TagId#id :: Tags[id](#t) -> Tags[id](t)
 
 -- Under a shared path, beside other parts, and named as a whole too.
 wide :: App => Attempts(#n)#a * Note // n != 1 -> a * Note'
 
 -- In the input.
-input : Attempts(#n) :: App => Retries -> Retries(n)
+input Attempts(#n) :: App => Retries -> Retries(n)
 
 -- A newtype of a sum.
 sum :: App => Primary(#g) // g >= Gps.Fix3D -> Primary'

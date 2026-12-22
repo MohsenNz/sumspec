@@ -52,10 +52,10 @@ test/check/error-pattern-uses.sumspec:30:6:
    |      ^
 pattern Two is a whole pattern: nothing follows it after a dot
 
-test/check/error-pattern-uses.sumspec:31:13:
+test/check/error-pattern-uses.sumspec:31:11:
    |
-31 | g : Id#n :: Picked(Item.Done) -> App(Link.On)
-   |             ^
+31 | g Id#n :: Picked(Item.Done) -> App(Link.On)
+   |           ^
 parameter i is the key of an element path, so its argument is one name (in pattern Picked, at 19:33)
 
 test/check/error-pattern-uses.sumspec:32:6:

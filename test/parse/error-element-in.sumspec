@@ -6,4 +6,4 @@ __events { conflict }
 Files = [Path by Path]
 Paths = [Path]
 
-conflict : Paths#ps :: Files[#p in ps] => Path -> Path
+conflict Paths#ps :: Files[#p in ps] => Path -> Path

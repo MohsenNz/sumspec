@@ -16,10 +16,10 @@ test/check/error-layer-ownership.sumspec:16:39:
    |                                       ^
 core.Core is core's state, which only core's events change; leave it out of the target, and fire one of them with >>
 
-test/check/error-layer-ownership.sumspec:17:27:
+test/check/error-layer-ownership.sumspec:17:25:
    |
-17 | write : core.TodoId#id :: core.Todos[id] => core.Completion.Active -> core.Completion.Completed
-   |                           ^
+17 | write core.TodoId#id :: core.Todos[id] => core.Completion.Active -> core.Completion.Completed
+   |                         ^
 core.Todos is part of core's state, which only core's events change; write the transition on this spec's state and fire one of them with >>
 
 test/check/error-layer-ownership.sumspec:18:15:

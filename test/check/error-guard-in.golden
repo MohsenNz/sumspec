@@ -4,16 +4,16 @@ test/check/error-guard-in.sumspec:2:17:
   |                 ^
 type Other is not part of the root state App
 
-test/check/error-guard-in.sumspec:18:42:
+test/check/error-guard-in.sumspec:18:40:
    |
-18 | notlist : Id#i :: App => Count#c // i in c -> Count'
-   |                                          ^
+18 | notlist Id#i :: App => Count#c // i in c -> Count'
+   |                                        ^
 c is a Count, not a list, so nothing can be in it
 
-test/check/error-guard-in.sumspec:19:42:
+test/check/error-guard-in.sumspec:19:40:
    |
-19 | unknownlist : Id#i :: App => Ids // i in nope -> Ids'
-   |                                          ^
+19 | unknownlist Id#i :: App => Ids // i in nope -> Ids'
+   |                                        ^
 unknown name nope; name a value with #nope in the input or on the source side
 
 test/check/error-guard-in.sumspec:20:34:
@@ -22,16 +22,16 @@ test/check/error-guard-in.sumspec:20:34:
    |                                  ^
 unknown name nope; name a value with #nope in the input or on the source side
 
-test/check/error-guard-in.sumspec:21:45:
+test/check/error-guard-in.sumspec:21:43:
    |
-21 | wrongelement : Other#o :: App => Ids#ids // o in ids -> Ids'
-   |                                             ^
+21 | wrongelement Other#o :: App => Ids#ids // o in ids -> Ids'
+   |                                           ^
 cannot compare an element of ids (a Id) with o (a Other); they are different types
 
-test/check/error-guard-in.sumspec:22:42:
+test/check/error-guard-in.sumspec:22:40:
    |
-22 | wrongitem : Key#k :: App => Labels#ls // k in ls -> Labels'
-   |                                          ^
+22 | wrongitem Key#k :: App => Labels#ls // k in ls -> Labels'
+   |                                        ^
 cannot compare an element of ls (a Name) with k (a Key); they are different types
 
 test/check/error-guard-in.sumspec:23:30:

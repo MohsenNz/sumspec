@@ -29,5 +29,5 @@ State __from core.Completion
 
 TodoTitle __from core.Core / core.Todos[core.TodoId] = core.Title
 
-select : core.TodoId#id :: App(Page.List) -> App(Page.Selected(id))
+select core.TodoId#id :: App(Page.List) -> App(Page.Selected(id))
 back :: App(Page.Selected(SelectedTodo(State.Completed))) -> App(Page.List)

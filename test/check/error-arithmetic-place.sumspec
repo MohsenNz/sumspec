@@ -7,5 +7,5 @@ Attempts = Int
 Link = Off | On
 
 source :: App => Attempts(1 + 1) -> Attempts'
-input : Attempts(n + 1) :: App => Link.Off -> Link.On
+input Attempts(n + 1) :: App => Link.Off -> Link.On
 guard :: App => Attempts(#n) // Attempts(n + 1) -> Attempts(n + 1)

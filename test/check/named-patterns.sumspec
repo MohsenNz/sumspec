@@ -23,11 +23,11 @@ __pattern Online = App(Link.On)
 
 __init :: Start
 
-rename : Name#n
+rename Name#n
   :: InEditor(Doc(Title#t) * Mode.Editing) // not Online
   -> InEditor(Doc(Title(n)))
 open :: App(Page.Home) -> Edit(Doc, Mode.Viewing)
 close :: Ed => Mode.Viewing -> Mode.Editing
-pick : Id#i :: Picked(i, Item.Todo) -> Picked(i, Item.Done)
+pick Id#i :: Picked(i, Item.Todo) -> Picked(i, Item.Done)
 reset :: Ed => Mode.Editing -> Mode.Viewing
 connect :: App => Link.Off -> Link.On

@@ -150,7 +150,7 @@ the same.
 Where it may appear:
 
 - a source and a pattern in a guard (`Count(0)`);
-- an input head: `setSpeed : Speed(0) :: Moving -> Stopped` applies only
+- an input head: `setSpeed Speed(0) :: Moving -> Stopped` applies only
   for that input;
 - an element key: `Slots[Slot(0)]` is the element with that key (only a
   key type with a base takes a literal);
@@ -324,7 +324,7 @@ definition, addressed by its path. Today the payload is written inline:
 
 Version impact: additive.
 
-    rename : TodoId#id :: Todos[id]#t -> ...
+    rename TodoId#id :: Todos[id]#t -> ...
 
 `L[x]#t` names the element, with the element type (`Todo`), not the
 list type. Not allowed yet.

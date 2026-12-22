@@ -13,11 +13,11 @@ variants
   Completed : Completion
 constants
 events
-  addTodo : TodoId#id, Title#t :: 1 transition
+  addTodo TodoId#id Title#t :: 1 transition
   clearCompleted : 1 transition
-  deleteTodo : TodoId#id :: 1 transition
-  rename : TodoId#id, Title#t :: 1 transition
+  deleteTodo TodoId#id :: 1 transition
+  rename TodoId#id Title#t :: 1 transition
   toggleAll : 1 transition
-  toggleTodo : TodoId#id :: 2 transitions
+  toggleTodo TodoId#id :: 2 transitions
 annotations
 root Core

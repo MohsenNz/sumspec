@@ -28,7 +28,7 @@ __const First  = core.Completion.Active
 
 clearClicked :: App => Filter -> Filter.All  >> core.clearCompleted
 
-toggleClicked : core.TodoId#id
+toggleClicked core.TodoId#id
   :: App => core.Core(core.Todos[id](core.Completion.Active)) -> Filter
   >> core.toggleTodo(id)  @control checkbox
 

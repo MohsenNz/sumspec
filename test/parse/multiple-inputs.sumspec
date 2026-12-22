@@ -1,10 +1,13 @@
 __atomics { Id Name }
-__events { rename copy }
+__events { rename copy collect bind nested }
 
 rename
-   : Id#i  -- key
-   , Name#n
+    Id#i  -- key
+    Name#n
   :: Items[i]
   -> Items[i](n)
 
-copy:Id#a,Id#b :: App -> App >> core.copy(a,b)
+copy Id#a Id#b :: App -> App >> core.copy(a,b)
+collect Id [Name] :: App -> App
+bind Id#i [core.Name]#names :: App -> App
+nested Pair(Id#i * Name#n) Items[i] :: App -> App

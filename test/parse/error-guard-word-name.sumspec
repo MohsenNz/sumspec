@@ -7,4 +7,4 @@ __init :: App
 App = Count
 Count = Int
 
-go : Int#and :: App => Count // and == 1 -> Count'
+go Int#and :: App => Count // and == 1 -> Count'

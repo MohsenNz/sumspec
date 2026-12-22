@@ -14,4 +14,4 @@ Item = Row * Cell
 Shape = Empty | Rows [Row by Id]
 Grid = [[Cell] by Id]
 
-by : Id#by :: App(Items[by] * Shape.Rows([Row by Id])) -> App(Items[by] * Shape.Rows([Row  by  Id]))
+by Id#by :: App(Items[by] * Shape.Rows([Row by Id])) -> App(Items[by] * Shape.Rows([Row  by  Id]))

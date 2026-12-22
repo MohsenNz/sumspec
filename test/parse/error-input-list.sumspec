@@ -1,7 +1,7 @@
 __atomics { Id Name }
-__events { legacy empty missing trailing }
+__events { single multiple comma trailing }
 
-legacy Id#i :: A -> A
-empty : :: A -> A
-missing : Id#i Name#n :: A -> A
-trailing : Id#i, :: A -> A
+single : Id#i :: A -> A
+multiple : Id#i, Name#n :: A -> A
+comma Id#i, Name#n :: A -> A
+trailing Id#i, :: A -> A

@@ -6,7 +6,7 @@ __init :: Request.Draft
 
 Request = Draft | InReview Amount | ChangesRequested | Approved Amount
 
-submit : Amount#amount :: Request.Draft
+submit Amount#amount :: Request.Draft
   // amount >= 1000 -> Request.InReview(amount)
   // otherwise -> Request.Approved(amount)
 

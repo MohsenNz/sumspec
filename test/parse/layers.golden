@@ -25,7 +25,7 @@ Note = core.Title
 __const Limit = core.Count(10)
 __const First = core.Completion.Active
 clearClicked :: App => Filter -> Filter.All >> core.clearCompleted
-toggleClicked : core.TodoId#id :: App => core.Core(core.Todos[id](core.Completion.Active)) -> Filter >> core.toggleTodo(id) @control checkbox
+toggleClicked core.TodoId#id :: App => core.Core(core.Todos[id](core.Completion.Active)) -> Filter >> core.toggleTodo(id) @control checkbox
 renameClicked :: App
               => View.Editing(core.TodoId#id * Draft(#t)) // t != "" -> View.List >> core.rename(id * t)
               => View.List -> View.List

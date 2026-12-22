@@ -8,7 +8,7 @@ variants
   Manual : Mode
 constants
 events
-  adjust : Int#otherwise :: 3 transitions
+  adjust Int#otherwise :: 3 transitions
   clamp : 3 transitions
   reset : 2 transitions
 annotations

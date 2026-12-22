@@ -46,10 +46,10 @@ test/check/error-bare-binding.sumspec:22:19:
    |                   ^
 Link.Off holds no value inside it; write Link.Off#o
 
-test/check/error-bare-binding.sumspec:23:33:
+test/check/error-bare-binding.sumspec:23:31:
    |
-23 | element : TagId#id :: Rows[id](#r) -> Rows[id](Attempts')
-   |                                 ^
+23 | element TagId#id :: Rows[id](#r) -> Rows[id](Attempts')
+   |                               ^
 Rows[id] holds several parts, so #r can't bind them; name a part, such as Rows[id](Attempts#r)
 
 test/check/error-bare-binding.sumspec:24:40:

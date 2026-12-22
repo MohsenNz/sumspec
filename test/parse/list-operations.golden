@@ -19,5 +19,5 @@ Title = Text
 Status = Active | Completed
 clear :: Log -> -Log[each]
 clearRows :: Rows -> -Rows[each](Status.Completed)
-insert : Key#limit :: Rows // not Rows[limit] -> +Rows[limit](Status.Active)
-complete : Key#k :: Rows[k](Status.Active) -> Rows[k](Status.Completed)
+insert Key#limit :: Rows // not Rows[limit] -> +Rows[limit](Status.Active)
+complete Key#k :: Rows[k](Status.Active) -> Rows[k](Status.Completed)

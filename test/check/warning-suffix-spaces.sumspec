@@ -12,12 +12,12 @@ Ref = Id * Name
 -- Warns: a space before a prime, before a naming in the input, inside
 -- arguments and after parentheses, a tab, and a prime on its own line.
 primed :: App -> App(A ')
-named : Text #t :: Holder.Empty -> Holder.Full(t)
-inArgs : Ref(Id #i * Name#n) :: App -> App
-afterParens : Ref(Id#i * Name#n) #r :: App -> App
-tabbed : Text	#t :: Holder.Empty -> Holder.Full(t)
+named Text #t :: Holder.Empty -> Holder.Full(t)
+inArgs Ref(Id #i * Name#n) :: App -> App
+afterParens Ref(Id#i * Name#n) #r :: App -> App
+tabbed Text	#t :: Holder.Empty -> Holder.Full(t)
 lineStart :: App -> App(A
 ')
 
 -- Fine: no space.
-fine : Ref(Id#i * Name#n)#r :: App -> App(A')
+fine Ref(Id#i * Name#n)#r :: App -> App(A')

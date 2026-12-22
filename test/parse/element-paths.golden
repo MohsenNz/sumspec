@@ -21,6 +21,6 @@ Todo = Title * Done
 Title = Text
 Done = No | Yes
 Ref = ProjectId * TodoId
-toggle : Ref(ProjectId#p * TodoId#t) :: Projects[p](Todos[t](Done.No)) -> Projects[p](Todos[t](Done.Yes))
-rename : Ref(ProjectId#p * TodoId#t) :: App(Projects[p](Todos[t])) -> App(Projects[p](Todos[t](Title')))
-remove : ProjectId#p :: Projects[p] -> Projects'
+toggle Ref(ProjectId#p * TodoId#t) :: Projects[p](Todos[t](Done.No)) -> Projects[p](Todos[t](Done.Yes))
+rename Ref(ProjectId#p * TodoId#t) :: App(Projects[p](Todos[t])) -> App(Projects[p](Todos[t](Title')))
+remove ProjectId#p :: Projects[p] -> Projects'

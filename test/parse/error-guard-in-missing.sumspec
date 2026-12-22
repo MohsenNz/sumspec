@@ -7,4 +7,4 @@ __init :: App
 App = Ids
 Ids = [Id]
 
-go : Id#i :: App => Ids // i in -> Ids'
+go Id#i :: App => Ids // i in -> Ids'

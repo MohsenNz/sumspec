@@ -8,4 +8,4 @@ Item = Empty | Full (Title * Children)
 Title = Text
 Children = [Item]
 
-rename : Id#id, Title#t :: Items[id] => Item.Full(Title) -> Item.Full(t)
+rename Id#id Title#t :: Items[id] => Item.Full(Title) -> Item.Full(t)

@@ -23,7 +23,7 @@ inside :: State.Off -> State.On
 -- Warns: from the Item, but no key is compared.
 noKey :: Item(State.Off) -> Item(State.On)
 -- No warning: the Item whose Id equals the input.
-keyed : Id#i :: Item(i * State.Off) -> Item(State.On)
+keyed Id#i :: Item(i * State.Off) -> Item(State.On)
 -- No warning: the whole list.
 above :: App(Items) -> App(Items')
 -- No warning: Mode is in no list.
@@ -31,6 +31,6 @@ outside :: Mode.Light -> Mode.Dark
 -- Warns: a Level inside one Entry of a keyed list; an element path picks it.
 keyedInside :: Level.Low -> Level.High
 -- Warns: an Entry doesn't hold its key, so it can't be picked from itself.
-keyedElement : Name#n :: Entry(n * Level.Low) -> Entry(Level.High)
+keyedElement Name#n :: Entry(n * Level.Low) -> Entry(Level.High)
 -- No warning: an element path.
-picked : Id#i :: Keyed[i](Level.Low) -> Keyed[i](Level.High)
+picked Id#i :: Keyed[i](Level.Low) -> Keyed[i](Level.High)

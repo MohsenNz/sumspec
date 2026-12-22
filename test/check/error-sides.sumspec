@@ -18,4 +18,4 @@ sameType :: Screen.Home -> Screen.Edit
 -- its element type.
 otherSum :: Screen.Home -> Mode.Viewing
 productToSum :: App(Screen.Home) -> Screen.Edit
-elementToElementType : TodoId#id :: Todos[id](Mode.Viewing) -> Todo(Mode.Editing)
+elementToElementType TodoId#id :: Todos[id](Mode.Viewing) -> Todo(Mode.Editing)

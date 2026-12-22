@@ -15,9 +15,9 @@ Tip = Hash
 Paths = [Path]
 Names = [BranchName]
 
-conflict : Paths#ps :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
-tag : Names#bs :: App(Branches[ each #b   in bs ]) -> App(Branches[b](Tip'))
-move : Names#bs
+conflict Paths#ps :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
+tag Names#bs :: App(Branches[ each #b   in bs ]) -> App(Branches[b](Tip'))
+move Names#bs
   :: Branches[each #b in bs](Tip#h)
   -> Branches[b](Tip(h))
-mark : Paths#ps :: Files[each   in ps] => FileState.Unmodified -> FileState.Conflicted
+mark Paths#ps :: Files[each   in ps] => FileState.Unmodified -> FileState.Conflicted

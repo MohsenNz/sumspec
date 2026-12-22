@@ -15,11 +15,11 @@ Labels = [Name by Key]
 Nest = [Ids]
 Count = Percent
 
-notlist : Id#i :: App => Count#c // i in c -> Count'
-unknownlist : Id#i :: App => Ids // i in nope -> Ids'
+notlist Id#i :: App => Count#c // i in c -> Count'
+unknownlist Id#i :: App => Ids // i in nope -> Ids'
 unknownleft :: App => Ids#ids // nope in ids -> Ids'
-wrongelement : Other#o :: App => Ids#ids // o in ids -> Ids'
-wrongitem : Key#k :: App => Labels#ls // k in ls -> Labels'
+wrongelement Other#o :: App => Ids#ids // o in ids -> Ids'
+wrongitem Key#k :: App => Labels#ls // k in ls -> Labels'
 literal :: App => Ids#ids // 3 in ids -> Ids'
 variant :: App => Names#ns // Missing.Value in ns -> Names'
 literalproduct :: App => Boxes#bs // 3 in bs -> Boxes'

@@ -30,8 +30,7 @@ import SumSpec.Syntax
 import SumSpec.Version (renderVersion)
 
 renderEventHead :: Name -> [Pattern] -> Text
-renderEventHead n [] = nameText n
-renderEventHead n inputs = nameText n <> " : " <> T.intercalate ", " (map renderPattern inputs)
+renderEventHead n inputs = T.unwords (nameText n : map renderPattern inputs)
 
 renderSpec :: Spec -> Text
 renderSpec (Spec version imports atomics events annotations defs) =
