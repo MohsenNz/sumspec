@@ -63,7 +63,7 @@ import SumSpec.Expand
   , pathDefs
   , patternDefs
   )
-import SumSpec.Pretty (renderDefaultValue, renderTypePath)
+import SumSpec.Pretty (renderDefaultValue, renderEventHead, renderTypePath)
 import SumSpec.Syntax
 
 data Model = Model
@@ -348,7 +348,7 @@ qualifySpec q raw =
       Transition [Shared (headed ns) key | Shared ns key <- paths] (fmap branch branches)
     branch (Branch from g to notes d site) =
       Branch (fmap pat from) (guard <$> g) (fmap pat to) notes (dispatch <$> d) site
-    dispatch (Dispatch e args) = Dispatch (qn e) (map pat args)
+    dispatch (Dispatch e args) = Dispatch (qn e) (map (fmap pat) args)
     headed (h :| rest) = qn h :| rest
     pat = \case
       PatternPath ns args -> PatternPath (headed ns) (map pat args)
@@ -593,12 +593,11 @@ renderModel m =
          )
       <> ["events"]
       <> [ "  "
-             <> name
-             <> " : "
-             <> count
-               (sum (map (length . transitionBranches) (toList (eventTransitions (eventInfo e)))))
-             <> (if eventListed e then "" else ", not listed")
-         | (name, e) <- M.toList (modelEvents m)
+             <> renderEventHead n inputs
+             <> (if null inputs then " : " else " :: ")
+             <> count (sum (map (length . transitionBranches) (toList transitions)))
+             <> (if listed then "" else ", not listed")
+         | EventInfo (Event n inputs transitions) listed <- M.elems (modelEvents m)
          ]
       <> ["annotations"]
       <> ["  @" <> name | name <- M.keys (modelAnnotations m)]
@@ -621,7 +620,9 @@ renderModel m =
                     , v <- vs
                     ]
                  <> ["base events"]
-                 <> ["  " <> name | name <- M.keys (modelBaseEvents m)]
+                 <> [ "  " <> renderEventHead n inputs
+                    | EventInfo (Event n inputs _) _ <- M.elems (modelBaseEvents m)
+                    ]
          )
   where
     shape = \case

@@ -10,6 +10,7 @@ module SumSpec.Pretty
   , renderDefinition
   , renderAtomic
   , renderPattern
+  , renderEventHead
   , renderGuard
   , renderLiteral
   , renderDefault
@@ -27,6 +28,10 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import SumSpec.Syntax
 import SumSpec.Version (renderVersion)
+
+renderEventHead :: Name -> [Pattern] -> Text
+renderEventHead n [] = nameText n
+renderEventHead n inputs = nameText n <> " : " <> T.intercalate ", " (map renderPattern inputs)
 
 renderSpec :: Spec -> Text
 renderSpec (Spec version imports atomics events annotations defs) =
@@ -80,7 +85,7 @@ renderDefinition = \case
         indent
         (map renderTransition (NE.toList transitions))
     where
-      heading = nameText name <> maybe "" ((" " <>) . renderPattern) input <> " "
+      heading = renderEventHead name input <> " "
       indent = "\n" <> T.replicate (T.length heading) " "
       -- One branch goes on the line of its shared paths; several go one
       -- per line, each @=>@ under the @::@.
@@ -114,7 +119,9 @@ renderDefinition = \case
       renderDispatch (Dispatch event args) =
         " >> "
           <> nameText event
-          <> if null args then "" else "(" <> renderArguments args <> ")"
+          <> if null args
+            then ""
+            else "(" <> T.intercalate ", " (map (renderArguments . NE.toList) args) <> ")"
       renderSide = renderArguments . NE.toList
       renderShared (Shared names key) =
         T.intercalate "." (map nameText (NE.toList names))

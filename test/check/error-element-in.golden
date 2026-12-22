@@ -4,28 +4,28 @@ test/check/error-element-in.sumspec:25:29:
    |                             ^
 unknown name nope; name a value with #nope in the input or on the source side
 
-test/check/error-element-in.sumspec:27:37:
+test/check/error-element-in.sumspec:27:39:
    |
-27 | notList Path#ps :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
-   |                                     ^
+27 | notList : Path#ps :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
+   |                                       ^
 ps is a Path, not a list, so each #p in ps can't pick elements of Files
 
-test/check/error-element-in.sumspec:29:39:
+test/check/error-element-in.sumspec:29:41:
    |
-29 | wrongKey Names#ps :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
-   |                                       ^
+29 | wrongKey : Names#ps :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
+   |                                         ^
 ps holds BranchName, but the key of Files is Path
 
-test/check/error-element-in.sumspec:31:41:
+test/check/error-element-in.sumspec:31:43:
    |
-31 | listOfLists Nest#ps :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
-   |                                         ^
+31 | listOfLists : Nest#ps :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
+   |                                           ^
 ps holds Paths, but the key of Files is Path
 
-test/check/error-element-in.sumspec:33:51:
+test/check/error-element-in.sumspec:33:53:
    |
-33 | named OneAndAll(Path#p * Paths#ps) :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
-   |                                                   ^
+33 | named : OneAndAll(Path#p * Paths#ps) :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
+   |                                                     ^
 p is named twice in this transition
 
 test/check/error-element-in.sumspec:36:48:
@@ -34,10 +34,10 @@ test/check/error-element-in.sumspec:36:48:
    |                                                ^
 a transition picks several elements once; Files[each #p in ps] already does here
 
-test/check/error-element-in.sumspec:38:45:
+test/check/error-element-in.sumspec:38:47:
    |
-38 | targetOnly Paths#ps :: Files -> Files[each #p in ps](FileState.Conflicted)
-   |                                             ^
+38 | targetOnly : Paths#ps :: Files -> Files[each #p in ps](FileState.Conflicted)
+   |                                               ^
 on the target side, write Files[p]; each #p names the key on the source side
 
 test/check/error-element-in.sumspec:41:64:
@@ -46,16 +46,16 @@ test/check/error-element-in.sumspec:41:64:
    |                                                                ^
 on the target side, write Files[p]; each #p names the key on the source side
 
-test/check/error-element-in.sumspec:43:53:
+test/check/error-element-in.sumspec:43:55:
    |
-43 | inGuard Paths#ps :: App => Mode.Idle // Files[each #p in ps](FileState.Conflicted) -> Mode.Busy
-   |                                                     ^
+43 | inGuard : Paths#ps :: App => Mode.Idle // Files[each #p in ps](FileState.Conflicted) -> Mode.Busy
+   |                                                       ^
 a guard can't pick elements with Files[each #p in ps]; write it on the source side
 
-test/check/error-element-in.sumspec:45:21:
+test/check/error-element-in.sumspec:45:23:
    |
-45 | unkeyed Paths#ps :: Plain[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
-   |                     ^
+45 | unkeyed : Paths#ps :: Plain[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
+   |                       ^
 Plain has no key, so [each #p in ps] can't pick elements; declare one, such as Plain = [FileState by Path]
 
 test/check/error-element-in.sumspec:47:33:
@@ -64,21 +64,21 @@ test/check/error-element-in.sumspec:47:33:
    |                                 ^
 unknown name nope; name a value with #nope in the input or on the source side
 
-test/check/error-element-in.sumspec:49:42:
+test/check/error-element-in.sumspec:49:44:
    |
-49 | unnamedTarget Paths#ps :: Files -> Files[each in ps](FileState.Conflicted)
-   |                                          ^
+49 | unnamedTarget : Paths#ps :: Files -> Files[each in ps](FileState.Conflicted)
+   |                                            ^
 on the target side, Files[each in ps] can't be written; name the key on the source side, Files[each #p in ps], and write Files[p] here
 
-test/check/error-element-in.sumspec:51:52:
+test/check/error-element-in.sumspec:51:54:
    |
-51 | unnamedGuard Paths#ps :: App => Mode.Idle // Files[each in ps](FileState.Conflicted) -> Mode.Busy
-   |                                                    ^
+51 | unnamedGuard : Paths#ps :: App => Mode.Idle // Files[each in ps](FileState.Conflicted) -> Mode.Busy
+   |                                                      ^
 a guard can't pick elements with Files[each in ps]; write it on the source side
 
-test/check/error-element-in.sumspec:53:73:
+test/check/error-element-in.sumspec:53:75:
    |
-53 | unnamedUse Paths#ps :: Files[each in ps](FileState.Unmodified) -> Files[p](FileState.Conflicted)
-   |                                                                         ^
+53 | unnamedUse : Paths#ps :: Files[each in ps](FileState.Unmodified) -> Files[p](FileState.Conflicted)
+   |                                                                           ^
 unknown name p; name a value with #p in the input or on the source side
 

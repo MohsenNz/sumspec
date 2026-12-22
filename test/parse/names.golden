@@ -19,8 +19,8 @@ Name = Text
 State = Off | On
 Selection = None | Some Id | Many [Id]
 Ref = Id * Name
-rename Text#t :: Item(Name(Text#old)) -> Item(Name(t))
-select Ref(Id#i * Name#n) :: Item(i * State.Off) -> Item(State.On)
-                          :: Selection -> Selection.Some(i)
-keep [Id]#ids :: Selection.None -> Selection.Many(ids)
+rename : Text#t :: Item(Name(Text#old)) -> Item(Name(t))
+select : Ref(Id#i * Name#n) :: Item(i * State.Off) -> Item(State.On)
+                            :: Selection -> Selection.Some(i)
+keep : [Id]#ids :: Selection.None -> Selection.Many(ids)
 copy :: Item(State.On#s * Name#n) -> Item(State.Off)

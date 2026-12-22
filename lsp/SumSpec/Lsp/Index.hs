@@ -126,10 +126,10 @@ definition env = \case
     define KPattern n : map (define KValue) params <> pattern env params body
   DefEvent (Event n input transitions) ->
     event
-      : maybe [] (pattern env []) input
+      : concatMap (pattern env []) input
         <> concatMap (transition env inputs) transitions
     where
-      inputs = maybe [] (bindings env) input
+      inputs = concatMap (bindings env) input
       -- A reaction gives transitions to a base's event: its name is a use.
       event = case nameQualifier n of
         Just _ -> baseEventUse env n
@@ -210,7 +210,7 @@ transition env inputs (Transition shared branches) =
       maybe [] (guardOcc env scope) guard
         <> concatMap (pattern env scope) to
         <> concat
-          [ baseEventUse env e : concatMap (pattern env scope) args
+          [ baseEventUse env e : concatMap (concatMap (pattern env scope)) args
           | Dispatch e args <- toList dispatch
           ]
         <> map (annotation env) annotations

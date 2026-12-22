@@ -1,6 +1,6 @@
-test/parse/error-guard-in-right.sumspec:10:31:
+test/parse/error-guard-in-right.sumspec:10:33:
    |
-10 | go Id#i :: App => Ids // i in Ids -> Ids'
-   |                               ^
+10 | go : Id#i :: App => Ids // i in Ids -> Ids'
+   |                                 ^
 unexpected 'I'
 expecting value name

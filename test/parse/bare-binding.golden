@@ -17,5 +17,5 @@ Inner = Int
 Outer = Inner
 Tags = [Reason by Int]
 retry :: App => Attempts(#n) * Link.Failed(#r) -> Attempts(n) * Link.Off
-fail Attempts(#n) :: Link.Off -> Link.Off
+fail : Attempts(#n) :: Link.Off -> Link.Off
 nested :: App(Outer(Inner(#n))) -> App(Outer')

@@ -12,8 +12,8 @@ State = Off | On
 Selection = None | Some Id
 Ref = Id * Name
 
-rename Name :: Item(Name) -> Item(Name')
-pick [Id] :: Selection.None -> Selection.Some(Id)
--- Every transition writes the input.
-select Ref :: State.Off -> State.On
-           :: State.On -> State.Off
+rename : Name :: Item(Name) -> Item(Name')
+pick : [Id] :: Selection.None -> Selection.Some(Id)
+-- Both transitions share the input.
+select : Ref :: State.Off -> State.On
+             :: State.On -> State.Off

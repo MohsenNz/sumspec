@@ -3,8 +3,6 @@ types
   Core : product of Todos, ItemsLeft
   Count : atomic __int
   ItemsLeft : newtype of Count
-  NewTodo : product of TodoId, Title
-  Rename : product of TodoId, Title
   Text : atomic __text
   Title : newtype of Text
   Todo : product of Title, Completion
@@ -15,11 +13,11 @@ variants
   Completed : Completion
 constants
 events
-  addTodo : 1 transition
+  addTodo : TodoId#id, Title#t :: 1 transition
   clearCompleted : 1 transition
-  deleteTodo : 1 transition
-  rename : 1 transition
+  deleteTodo : TodoId#id :: 1 transition
+  rename : TodoId#id, Title#t :: 1 transition
   toggleAll : 1 transition
-  toggleTodo : 2 transitions
+  toggleTodo : TodoId#id :: 2 transitions
 annotations
 root Core

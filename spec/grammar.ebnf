@@ -72,7 +72,7 @@ pattern_def   = "__pattern" , UPPER ,
    Its name stands, among a transition's shared paths, for its segments
    (see "Named paths" in sumspec.md); it goes nowhere else:
      __path Editor = App / Page.Plan / PlanPage.Plot
-     pointSelect Point#p :: Editor => PointSelection.Empty -> ...        *)
+     pointSelect : Point#p :: Editor => PointSelection.Empty -> ...        *)
 path_def      = "__path" , UPPER , "=" , path , { "/" , path } ;
 
 
@@ -166,10 +166,10 @@ type_name     = UPPER | QUPPER ;
 (* ---------- Transitions ---------- *)
 
 (* The event named by LOWER, with all its transitions. The optional
-   input after the name is the value the event brings, a type pattern
-   that may name values; its names are visible in every transition:
-     toggleTodo TodoId :: Completion.Active -> Completion.Completed
-     select Ref(Id#i * Name#n) :: Item(i * State.Off) -> Item(State.On)
+   input list starts with a single colon. Each input is a type pattern
+   whose names are visible in every transition:
+     toggleTodo : TodoId :: Completion.Active -> Completion.Completed
+     select : Id#i, Name#n :: Item(i * State.Off) -> Item(State.On)
      press :: App(Mode.Off * Level.Low) -> App(Mode.On)
            :: App(Mode.Off) -> App(Level.High)
    A transition starts with "::", which can't begin a definition, so
@@ -177,15 +177,15 @@ type_name     = UPPER | QUPPER ;
    A qualified name, QLOWER, gives a reaction: transitions this layer
    adds to an event of a base spec (see "Reactions" in sumspec.md):
      core.clearCompleted :: App => View.Editing -> View.List            *)
-event_def     = ( LOWER | QLOWER ) , [ input ] , transition ,
-                { transition } ;
+event_def     = ( LOWER | QLOWER ) , [ ":" , input , { "," , input } ] ,
+                transition , { transition } ;
 
 (* A transition may start with shared paths, joined by "/": the path
    both sides share, written once. Then come its branches, each starting
    with "=>"; each branch is one transition under the shared paths. Each
    side of a branch is what goes in the parentheses after the innermost
    shared path, so it may be several factors:
-     unstage Path#p :: Files[p] => FileState.Staged -> FileState.Modified
+     unstage : Path#p :: Files[p] => FileState.Staged -> FileState.Modified
        means  Files[p](FileState.Staged) -> Files[p](FileState.Modified)
      X / Y => A * B -> C   means   X(Y(A * B)) -> X(Y(C))
      X => A -> B => C -> D means   X(A) -> X(B)  and  X(C) -> X(D)
@@ -210,12 +210,13 @@ guard_branch  = guard , target ;
 shared_guard_branch = guard , shared_target ;
 
 (* After the target: the event of a base spec this transition fires, in
-   the same step, with its input in parentheses (see "Dispatch" in
+   the same step, with its inputs in parentheses (see "Dispatch" in
    sumspec.md):
      clearClicked :: App => Filter -> Filter.All  >> core.clearCompleted
      finish :: App => View.Editing(EditText(#e) * core.TodoId#id)
-            -> View.List  >> core.rename(id * e)                         *)
-dispatch      = DISPATCH , QLOWER , [ "(" , arguments , ")" ] ;
+            -> View.List  >> core.rename(id, e)                         *)
+dispatch      = DISPATCH , QLOWER ,
+                [ "(" , arguments , { "," , arguments } , ")" ] ;
 
 (* A guard is a condition on the current state, after the source and
    before "->": the transition applies only while it holds (see "Guards"
@@ -507,8 +508,8 @@ character     = ? any Unicode character ? ;
      LOWER in it is a parameter, standing for a whole argument or for the
      key of an element path (whose argument is then one LOWER), never
      primed, named or inside an arith; no pattern uses itself, directly
-     or through others. A use has one argument per parameter; a "," goes
-     only between a pattern's arguments; nothing follows a pattern after
+     or through others. A use has one argument per parameter, with
+     "," between arguments. Nothing follows a pattern after
      a "." and it takes no element_key; it is never a shared path. A use
      stands for the body with each
      parameter replaced by its argument (spliced into the arguments
@@ -565,12 +566,12 @@ character     = ? any Unicode character ? ;
    - no target and no __init writes inside a base's root (no pattern
      headed by it there, primed or not). See "The base's state" in
      sumspec.md;
-   - a reaction names an event of the base; its input, if written, is
-     headed by that event's input type; it has no dispatch;
+   - a reaction names an event of the base; it omits the inputs or lists
+     all input types in declaration order. It has no dispatch.
    - a dispatch (>>) names an event of a base, and is written in an
-     event of this spec, not a reaction. It has an argument exactly when
-     the event takes an input: one name or value of the input's type, or
-     the input type's arguments, checked as on the target side. The
+     event of this spec, not a reaction. It gives one value per input in
+     order, checked as on the target side. For a single input it may
+     also give the input type's arguments joined by "*". The
      dispatching transition's source and guard imply a source of the
      event: by their variants only (each pattern on a type read wherever
      the type is, a projection's variants as its base part's), the
@@ -584,7 +585,7 @@ character     = ? any Unicode character ? ;
    - an event is defined once (one event_def), with all its
      transitions. See "Several transitions for one event" in
      sumspec.md;
-   - an event's input is headed by an atomic or a defined type. See
+   - each event input is headed by an atomic or a defined type. See
      "Event inputs" in sumspec.md;
    - a value is named (P#x) only in the input or on the source side,
      once per transition, and only after a type pattern; a name used (x)

@@ -1,12 +1,12 @@
-test/check/error-inputs.sumspec:13:3:
+test/check/error-inputs.sumspec:13:5:
    |
-13 | f Missing :: S.X -> S.Y
-   |   ^
+13 | f : Missing :: S.X -> S.Y
+   |     ^
 unknown type Missing; declare it in __atomics or define it
 
-test/check/error-inputs.sumspec:15:3:
+test/check/error-inputs.sumspec:15:5:
    |
-15 | g Missing2 :: S.X -> S.Y
-   |   ^
+15 | g : Missing2 :: S.X -> S.Y
+   |     ^
 unknown type Missing2; declare it in __atomics or define it
 

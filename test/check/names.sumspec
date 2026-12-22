@@ -17,9 +17,9 @@ Selection = None | Some Id | Many Ids
 Ids = [Id]
 Ref = Id * Title
 
-finish Id#id :: Todo(id * Mode.Editing(EditText(Text#e)))
+finish : Id#id :: Todo(id * Mode.Editing(EditText(Text#e)))
              -> Todo(Title(e) * Mode.Viewing)
-select Ref(Id#i * Title#t) :: Selection.None -> Selection.Some(i)
+select : Ref(Id#i * Title#t) :: Selection.None -> Selection.Some(i)
                            :: Selection.Some(i) -> Selection.None
-keep Ids#ids :: Selection.None -> Selection.Many(ids)
+keep : Ids#ids :: Selection.None -> Selection.Many(ids)
 reset :: App(Selection.Some#s) -> App(Selection.None)

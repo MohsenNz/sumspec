@@ -46,7 +46,7 @@ Rules:
    named input; without that, which element changes isn't said.
    Decided; see "Keys" under "Named values" in `sumspec.md`:
 
-       toggleTodo TodoId#id :: Todo(id * Completion.Active) -> Todo(Completion.Completed)
+       toggleTodo : TodoId#id :: Todo(id * Completion.Active) -> Todo(Completion.Completed)
 
    The checker warns about a transition inside a list element that
    doesn't pick the element. Nested lists, where a key written from
@@ -134,7 +134,7 @@ An action clause, between
 the source and the target, says how a value changes, like an EFSM's
 `event / update`:
 
-    deleteTodo TodoId#id
+    deleteTodo : TodoId#id
       :: Screen.WithTodos(Todos#ts)
       ~> __remove ts[id]
       -> Screen.WithTodos(ToggleAll' * Footer')
@@ -189,7 +189,7 @@ device.
 
 To decide:
 
-- Inputs (done): `f X :: A -> B`. The input is written once, after the
+- Inputs (done): `f : X :: A -> B`. The input is written once, after the
   event's name, as an EFSM event has one parameter list. How the
   target says "this part is set to the input" is part of 3.
 - Outputs (decided: none): a transition does not emit events or

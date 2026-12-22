@@ -52,16 +52,16 @@ test/check/error-element-each.sumspec:35:25:
    |                         ^
 an element can't be named yet; name its parts instead
 
-test/check/error-element-each.sumspec:37:29:
+test/check/error-element-each.sumspec:37:31:
    |
-37 | twice Path#p :: Files[each #p] => FileState.Staged -> FileState.Unmodified
-   |                             ^
+37 | twice : Path#p :: Files[each #p] => FileState.Staged -> FileState.Unmodified
+   |                               ^
 p is named twice in this transition
 
-test/check/error-element-each.sumspec:39:19:
+test/check/error-element-each.sumspec:39:21:
    |
-39 | input Files[each #p] :: Mode.Idle -> Mode.Busy
-   |                   ^
+39 | input : Files[each #p] :: Mode.Idle -> Mode.Busy
+   |                     ^
 an element path goes on the source or target side, not in the input
 
 test/check/error-element-each.sumspec:41:33:

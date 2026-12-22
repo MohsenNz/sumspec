@@ -6,4 +6,4 @@ Items = [Item by Id]
 Item = S
 S = A | B
 
-f Id#i :: Items[Id](S.A) -> Items[i](S.B)
+f : Id#i :: Items[Id](S.A) -> Items[i](S.B)

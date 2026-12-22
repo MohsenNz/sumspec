@@ -20,7 +20,7 @@ inline :: Link.Inline(#x) -> Link.Off
 list :: App => Tags(#t) -> Tags'
 atomic :: App => Reason(#r) -> Reason'
 bare :: Link.Off(#o) -> Link.Off
-element TagId#id :: Rows[id](#r) -> Rows[id](Attempts')
+element : TagId#id :: Rows[id](#r) -> Rows[id](Attempts')
 target :: App => Attempts -> Attempts(#n)
 guard :: App => Attempts // Attempts(#n) and n > 1 -> Attempts'
 twice :: App => Attempts(#n) * Link.Named(#n) -> Attempts'

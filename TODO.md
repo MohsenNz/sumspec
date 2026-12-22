@@ -7,6 +7,7 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
 - [ ] Where a local transition applies (decided in part; waits for
       derived values in "How updates change values").
 - [x] Event inputs.
+- [x] Multiple event inputs, positional dispatch arguments and reactions.
 - [x] Event outputs (decided: none; side effects go in annotations on
       transitions).
 - [ ] Guards on data: see "Guards on data, in steps" below.

@@ -34,7 +34,7 @@ fix
   :: App => Gps#g // g >= MinFix -> Gps'
   :: App => Gps#g // g < MinFix -> Gps'
 
-label Name#n
+label : Name#n
   :: App => Name#m // m == Main and n != Main -> Name'
 
 -- A newtype of a sum: the base value is named inside it.

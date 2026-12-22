@@ -87,7 +87,7 @@ trans3
   -- ↑ target     ↑ argument
 ```
 
-**Event:** the name before `::`, something that happens to the app: a user's action or an occurrence in the outside world. An event may have several transitions; see "Several transitions for one event".
+**Event:** the lowercase name before the inputs or `::`, something that happens to the app: a user's action or an occurrence in the outside world. An event may have several transitions; see "Several transitions for one event".
 
 **Source:** the left side of ->, the state the app must be in for the transition to apply (a precondition).
 
@@ -229,7 +229,7 @@ A source that applies to some variants of a sum, but not all, names them between
 
 ```haskell
 -- The same as two transitions, from Flight.Arming and from Flight.Flying.
-flightFailed FailureReason#r :: Flight.{Arming | Flying} -> Flight.Failed(r)
+flightFailed : FailureReason#r :: Flight.{Arming | Flying} -> Flight.Failed(r)
 ```
 
 `S.{A | B}` means `S.A` or `S.B`, as `S.A` picks one variant. Each alternative is written from `S`, may take arguments, and may hold more alternatives, for a named payload or an inline one:
@@ -326,7 +326,7 @@ goToAircraft :: App
 - A guard starts with `//` and is built from patterns with `not`, `and`, `or` and parentheses. `not` binds tighter than `and`, and `and` tighter than `or`. These are words only here; elsewhere they are ordinary lowercase names.
 - A guard is read where the source is. After a shared path (`App =>`), a pattern in the guard is an argument of the innermost shared path, written like the source's arguments: `not AircraftLink.Disconnected` above is `not App(AircraftLink.Disconnected)`. Without a shared path, a pattern in the guard describes the same type as the source (`Page.Home // not Page.Plan`).
 - So a local transition sees only its own part of the state. To look at a wider part, start the transition with a shared path that holds both: `App => ...`. To look at the other parts of one list element, start it with the element path: `Files[p] => Kind.Text // Flag.On -> Kind.Binary`.
-- A guard is a condition on the source. A pattern in it may use a name the transition binds in its input or source, as an element path does: `drop Id#p :: App => Page.Home // Files[p](Kind.Text) -> Page.Plan`. It names no value: `#x` in a guard is an error, so name the value in the input or on the source side. It sets no value either, so a prime in a guard is an error too.
+- A guard is a condition on the source. A pattern in it may use a name the transition binds in its input or source, as an element path does: `drop : Id#p :: App => Page.Home // Files[p](Kind.Text) -> Page.Plan`. It names no value: `#x` in a guard is an error, so name the value in the input or on the source side. It sets no value either, so a prime in a guard is an error too.
 - An element path in a guard tests a key: `// Todos[k]` holds when an element has the key `k`, and `// not Todos[k]` when none has. It reads the list in the state, so it can't test a list given as an input. The overlap warning takes `Todos[k]` and `not Todos[k]`, with the same name `k`, to exclude each other. Two element paths are the same element only when their keys have the same name, so `Todos[k](Mode.On)` and `Todos[j](Mode.Off)` can both hold, in a source or in a guard.
 - A condition that is one variant of a sum is often better written in the source as a positive pattern. `not AircraftLink.Disconnected` is the same as `AircraftLink.Connected` there. Use a guard for what a source cannot say: a negation across several parts (`not (A and B)`), or an `or` across them.
 
@@ -397,8 +397,8 @@ The overlap warning reads a constant as the literal or variant it stands for: `c
 ```
 Ids = [Id]
 
-select   Id#i :: App => Ids#ids // not (i in ids) -> Ids'
-unselect Id#i :: App => Ids#ids // i in ids       -> Ids'
+select : Id#i :: App => Ids#ids // not (i in ids) -> Ids'
+unselect : Id#i :: App => Ids#ids // i in ids       -> Ids'
 ```
 
 - The right side is a name whose type resolves through newtypes to a list type (keyed or not).
@@ -411,7 +411,7 @@ unselect Id#i :: App => Ids#ids // i in ids       -> Ids'
 
 An event may apply from more than one state, reaching a different
 target or having a different effect from each. Write the name (and the
-input) once, then one transition per state, each starting with `::`:
+inputs) once, then one transition per state, each starting with `::`:
 
 ```
 f :: A -> B
@@ -424,33 +424,36 @@ transitions; the canonical form puts each `::` under the first.
 
 ### Event inputs
 
-An event may take an input, a value it brings with it. The input's type
-goes after the event's name:
+An event can bring one or more values. Write `:` after the event name
+and separate the inputs with commas. Omit the colon for an event with
+no inputs.
 
-```
-startTyping Text :: NewTodo.Blank -> NewTodo.Typing(Text)
-```
-
-The input is one type: an atomic or a defined type, such as a list type
-(`Ids = [Id]`).
-An event that brings several values takes a product defined for them:
-
-```
-Ref = Id * Name
-
-select Ref :: State.Off -> State.On
+```sumspec
+reset :: State.On -> State.Off
+startTyping : Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
+rename : TodoId#id, Title#t :: Todos[id] => Title -> t
 ```
 
-The input is a pattern headed by its type, read like a source pattern.
-It can name the input or its parts (see "Named values"):
+Each input is a pattern headed by an atomic or a defined type. A variant
+or argument in it is a precondition, as on the source side. An input may
+name the whole value or its parts. Names from all inputs are visible in
+every transition and branch. Each name is given only once per transition.
 
-```
-startTyping Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
-select Ref(Id#i * Name#n) :: Item(i * State.Off) -> Item(State.On)
+Inputs are positional and can have the same type. Line breaks and
+comments may separate the tokens. The canonical form puts a space on
+each side of `:` and one after each comma.
+
+```sumspec
+move
+   : Position#from
+   , Position#to
+  :: Cursor(from)
+  -> Cursor(to)
 ```
 
-A variant or argument written in the input is a precondition on it, as
-on the source side.
+A named product can still be one input. For example, with
+`Ref = Id * Name`, write `select : Ref(Id#i * Name#n)` to take one
+reference or `select : Id#i, Name#n` to take two independent values.
 
 ### Shared path (=>)
 
@@ -458,7 +461,7 @@ The two sides of a transition often start with the same path. `=>` writes it onc
 
 ```
 -- The same as: Files[p](FileState.Staged) -> Files[p](FileState.Modified)
-unstage Path#p :: Files[p] => FileState.Staged -> FileState.Modified
+unstage : Path#p :: Files[p] => FileState.Staged -> FileState.Modified
 ```
 
 `S => A -> B` means `S(A) -> S(B)`: each side is what would go inside the parentheses after `S`:
@@ -483,7 +486,7 @@ Several transitions of an event often share the same paths. Write the paths once
 -- The same as:
 --   :: Files[p] => FileState.Untracked -> FileState.Staged
 --   :: Files[p] => FileState.Modified -> FileState.Staged
-add Path#p
+add : Path#p
   :: Files[p]
   => FileState.Untracked -> FileState.Staged
   => FileState.Modified -> FileState.Staged
@@ -492,7 +495,7 @@ add Path#p
 - Each branch follows the transition rules under its shared paths. A branch
   can have a single guard or a group of guarded transitions as described below.
 - The shared paths are common to all the branches. A branch can't add paths of its own: write them out in its source and target, or start a new `::`.
-- The event's input is visible in every branch. A name a branch binds (`#t`) belongs to that branch only, so two branches may use the same name.
+- The event's inputs are visible in every branch. A name a branch binds (`#t`) belongs to that branch only, so two branches may use the same name.
 - Branches have no order: they're the event's transitions, so two branches whose sources can apply to the same state get the overlap warning (see "Several transitions for one event").
 - `::` still starts a new transition, with its own shared paths, so an event may mix branches and other transitions.
 - The `=>` marker requires a shared path, so `:: A.B -> A.C => ...` is an error.
@@ -514,7 +517,7 @@ adjust :: Counter(Int#i)
 ```
 
 Each branch is a transition with the shared source. Its guard can read
-bindings from the source and the event input. Explicit guards are
+bindings from the source and the event inputs. Explicit guards are
 unordered, and overlapping explicit branches get the usual warning.
 
 An optional `// otherwise` branch must follow at least one explicit
@@ -544,7 +547,7 @@ A shared path written again and again gets a name with `__path`. Its body is wri
 __path Editor = App / Page.Plan / PlanPage.Plot
 
 -- The same as: :: App / Page.Plan / PlanPage.Plot => PlotController.Field * ... -> ...
-pointSelect core.Point#pt
+pointSelect : core.Point#pt
   :: Editor
   => PlotController.Field * ShapeSelection.Selected
   -> ShapeSelection.Selected(PointSelection.Selected(pt))
@@ -570,8 +573,8 @@ __pattern Setting(v)      = App(Plan(PlotEditor(core.Plot.Drawn(core.RouteSettin
 __pattern RouteForm       = App(Plan(PlotEditor(PlotController.Route * core.Plot.Drawn)))
 __pattern Selected(at, x) = core.Core(core.Missions[at](x))
 
-setRouteSpacing core.RouteSpacing#v :: RouteForm -> Setting(v)  @control stepper
-setSprayHeight  core.SprayHeight#v  :: RouteForm -> Setting(v)  @control stepper
+setRouteSpacing : core.RouteSpacing#v :: RouteForm -> Setting(v)  @control stepper
+setSprayHeight : core.SprayHeight#v  :: RouteForm -> Setting(v)  @control stepper
 ```
 
 A use is written like any head, with its arguments in parentheses, one per parameter, separated by commas: `Selected(at, MissionState.Stopped)`. Each argument is what may go in a head's parentheses, so it may be several factors joined by `*`: `InEditor(Doc(Title#t) * Mode.Editing)`. A pattern without parameters is used by its name alone: `RouteForm`.
@@ -579,7 +582,7 @@ A use is written like any head, with its arguments in parentheses, one per param
 A use stands for the body, each parameter replaced by its argument. The type checker expands every use before it checks the spec, as it does shared paths, so a pattern adds no meaning of its own: `setRouteSpacing` above is checked as
 
 ```
-setRouteSpacing core.RouteSpacing#v
+setRouteSpacing : core.RouteSpacing#v
   :: App(Plan(PlotEditor(PlotController.Route * core.Plot.Drawn)))
   -> App(Plan(PlotEditor(core.Plot.Drawn(core.RouteSettings(v)))))
 ```
@@ -593,7 +596,7 @@ Rules:
 - The name is uppercase. It is new to the spec: no type, atomic, constant or other pattern has it.
 - The parameters are lowercase and distinct, and the body uses each one.
 - The body is a type pattern. It names nothing (no `#x`, `Head(#x)` or `[each #x]`): a value is named at the use, in an argument (`Setting(core.RouteSpacing#v)`). Every lowercase name in it is a parameter, standing for a whole argument (spliced into the arguments where it is), or for the key of an element path (`Missions[at]`), whose argument is then one name. A parameter is never a path segment, a primed or named pattern, or a value inside a computed one.
-- A use gives exactly one argument per parameter. A comma goes only between a pattern's arguments; a type's arguments are joined by `*`. Nothing follows a pattern after a dot (`P.X`), and it takes no element key (`P[x]`).
+- A use gives exactly one argument per parameter. Separate a pattern's arguments with commas. A type's arguments are joined by `*`. Nothing follows a pattern after a dot (`P.X`), and it takes no element key (`P[x]`).
 - A pattern may use another, but not in a cycle.
 - A layer uses its bases' patterns under qualified names, as it uses their types: `core.ReadyToFly`, `core.Linked(m)`. The body is the base's, its names qualified too, so `__pattern Ready = Core(Link.Up)` in the base stands for `core.Core(core.Link.Up)`. It goes where the layer's own patterns go, and a layer's pattern may use it. The base's events are read with its patterns expanded.
 
@@ -605,7 +608,7 @@ A pattern followed by `#x` names the value it matches; a lowercase name
 alone in a pattern stands for that value:
 
 ```
-startTyping Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
+startTyping : Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
 ```
 
 - `P#x` matches `P` and names its value `x`. `P` is any pattern headed by
@@ -625,14 +628,14 @@ startTyping Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
   Secret = Code
   State  = Locked | Unlocked
 
-  unlock Code#c :: Lock(Secret(c) * State.Locked) -> Lock(State.Unlocked)
+  unlock : Code#c :: Lock(Secret(c) * State.Locked) -> Lock(State.Unlocked)
   ```
 
 - **On the target side**, a name sets the part to the named value:
   `Title(e)` is the title, set to the text `e`:
 
   ```
-  startTyping Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
+  startTyping : Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
   ```
 
 - **On the target side**, a value may also be computed from names,
@@ -694,7 +697,7 @@ Scores = [Int by Id]
 fail  :: App => Link.Connecting * Attempts(#a)
              -> Link.Failed(Attempts(a + 1)) * Attempts(a - 1)  -- a newtype
 count :: App => Tries.Counting(#n) -> Tries.Counting(n + 1)     -- a variant carrying one type
-score Id#id :: Scores[id](#s) -> Scores[id](s * 2)              -- an element
+score : Id#id :: Scores[id](#s) -> Scores[id](s * 2)              -- an element
 ```
 
 - It is never a factor or a whole side by itself: `Link.Up * (a - 1)` and `-> (a + 1)` are errors. Write the type around it: `Attempts(a - 1)`.
@@ -714,7 +717,7 @@ Points = [Point]
 
 Ring = Partial Points | Enclosed Points
 
-pick Points#ps :: Ring.Partial -> Ring.Enclosed(ps)
+pick : Points#ps :: Ring.Partial -> Ring.Enclosed(ps)
 ```
 
 - A list of lists names the inner list: `Row = [Cell]`, `Grid = [Row]`.
@@ -761,7 +764,7 @@ An element of a keyed list is picked with an element path,
 Todos = [Todo by TodoId]
 Todo  = Title * Completion * RowMode
 
-toggleTodo TodoId#id :: Todos[id](Completion.Active) -> Todos[id](Completion.Completed)
+toggleTodo : TodoId#id :: Todos[id](Completion.Active) -> Todos[id](Completion.Completed)
 ```
 
 `Todo[id]` will be resolved to a `Todo` and then `(Completion.Active)` will apply
@@ -785,7 +788,7 @@ to that `Todo`: `Todo(Completion.Active)`.
 **More Examples:**
 
 ```
-deleteTodo TodoId#id :: Screen.WithTodos(Todos[id]) -> Screen.NoTodos
+deleteTodo : TodoId#id :: Screen.WithTodos(Todos[id]) -> Screen.NoTodos
 ```
 
 A path is written from where the list is, so the parts around it can be
@@ -796,7 +799,7 @@ Projects = [Project by ProjectId]
 Project  = Name * Todos
 Ref      = ProjectId * TodoId
 
-toggleTodo Ref(ProjectId#p * TodoId#t)
+toggleTodo : Ref(ProjectId#p * TodoId#t)
   :: Projects[p](Todos[t](Completion.Active))
   -> Projects[p](Todos[t](Completion.Completed))
 ```
@@ -816,10 +819,10 @@ no arguments. Both operations keep all other entries, and an unsigned
 `L[k](...)` still updates an existing element.
 
 ```sumspec
-addTodo NewTodo(TodoId#id * Title#t)
+addTodo : TodoId#id, Title#t
   :: Todos // not Todos[id] -> +Todos[id](t * Completion.Active)
 
-deleteTodo TodoId#id :: Todos[id] -> -Todos[id]
+deleteTodo : TodoId#id :: Todos[id] -> -Todos[id]
 ```
 
 - `L` is a keyed list type, and `k` is one named value of its key type.
@@ -875,7 +878,7 @@ It stands for `L[x]`, once for each `x` in `xs`:
 Files = [FileState by Path]
 Paths = [Path]
 
-mergeConflicted Paths#ps
+mergeConflicted : Paths#ps
   :: Files[each in ps] => FileState.Unmodified -> FileState.Conflicted
 ```
 
@@ -1106,7 +1109,7 @@ __init :: App(Filter.All)
 App    = Filter * core.Core
 Filter = All | Active | Completed
 
-toggleClicked core.TodoId#id :: App -> App  >> core.toggleTodo(id)
+toggleClicked : core.TodoId#id :: App -> App  >> core.toggleTodo(id)
 ```
 
 ### Import
@@ -1154,7 +1157,7 @@ A source or a guard reads the base's state through its root, so the
 layer reads base data instead of copying it:
 
 ```
-startEditing core.TodoId#id
+startEditing : core.TodoId#id
   :: App => View.List * core.Core(core.Todos[id](core.Title#t))
          -> View.Editing(EditText(t) * id)
 ```
@@ -1172,12 +1175,17 @@ transition from the current state:
 clearClicked :: App => Filter -> Filter.All  >> core.clearCompleted
 ```
 
-When the base event takes an input, the dispatch gives it, in
-parentheses: one name or value of the input's type, or the arguments of
-the input's type as after its name in a target. With
-`rename Rename(TodoId#id * Title#t)` in the base, `>> core.rename(id * e)`
-gives the input `core.Rename(id * e)`. The names are the transition's,
-as on its target side. An event without an input takes no argument.
+Give one argument per input in declaration order, separated by commas.
+For `rename : TodoId#id, Title#t` in the base, write
+`>> core.rename(id, e)`. Each argument is checked like a target value
+using the names available to the dispatching transition. An event
+without inputs takes no parentheses.
+
+For a single product input such as `select : Ref`, both
+`>> core.select(ref)` and `>> core.select(id * name)` work. With multiple
+inputs, construct a product explicitly as in
+`>> core.update(core.Ref(id * name), mode)`. Parenthesize multiplication
+in an argument, as in `>> core.scale(id, (n * 2))`.
 
 The dispatched event happens in every state the transition applies to:
 its source and guard imply a source of the event. With
@@ -1226,8 +1234,9 @@ whether a layer dispatches it or not, in the same step:
 core.clearCompleted :: App => View.Editing -> View.List
 ```
 
-A reaction isn't listed in `__events`; the event is the base's. If it
-writes the input, it has the base event's input type. A reaction follows
+A reaction isn't listed in `__events`; the event is the base's. It can
+omit the inputs or write all of them with the base event's types in
+declaration order. It may choose its own binding names. A reaction follows
 every rule of a layer transition, writes nothing inside the base's root,
 and dispatches nothing.
 

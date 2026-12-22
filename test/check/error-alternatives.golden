@@ -16,10 +16,10 @@ test/check/error-alternatives.sumspec:14:31:
    |                               ^
 a target sets one state, so it has no alternatives; pick one variant
 
-test/check/error-alternatives.sumspec:15:7:
+test/check/error-alternatives.sumspec:15:9:
    |
-15 | input Page.{Home | Logs} :: App => Link.On -> Link.Off
-   |       ^
+15 | input : Page.{Home | Logs} :: App => Link.On -> Link.Off
+   |         ^
 an input is one value, so it has no alternatives; pick one variant
 
 test/check/error-alternatives.sumspec:16:37:

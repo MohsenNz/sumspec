@@ -257,7 +257,7 @@ events
   closeAbout : 1 transition
   closeLink : 1 transition
   closeMissionList : 1 transition
-  copyMission : 1 transition
+  copyMission : NewName(core.At#new * core.MissionName#n) :: 1 transition
   core.aircraftConnectedEvent : 1 transition, not listed
   core.armedEvent : 1 transition, not listed
   core.autoRestoredEvent : 1 transition, not listed
@@ -279,9 +279,9 @@ events
   edgeMarginDone : 1 transition
   edgeMarginPick : 1 transition
   edgeMarginReset : 1 transition
-  edgeMarginSet : 1 transition
-  edgeSelect : 1 transition
-  editDevice : 3 transitions
+  edgeMarginSet : core.EdgeInset#i :: 1 transition
+  edgeSelect : core.Edge#e :: 1 transition
+  editDevice : core.DeviceId#id :: 3 transitions
   editSelectedMission : 1 transition
   exportLogs : 2 transitions
   goToAircraft : 1 transition
@@ -293,7 +293,7 @@ events
   locateMe : 1 transition
   locationDeniedEvent : 1 transition
   locationFailedEvent : 1 transition
-  locationFoundEvent : 1 transition
+  locationFoundEvent : core.Point#p :: 1 transition
   mapFailedEvent : 1 transition
   mapReadyEvent : 1 transition
   maximizeCamera : 1 transition
@@ -303,13 +303,13 @@ events
   pageLogsBackToHome : 1 transition
   pagePlanBackToHome : 2 transitions
   panMap : 1 transition
-  pointAdd : 3 transitions
+  pointAdd : core.Point#pt :: 3 transitions
   pointDelete : 1 transition
   pointDeselect : 1 transition
   pointEnclose : 2 transitions
-  pointMove : 1 transition
+  pointMove : core.Point#pt :: 1 transition
   pointRedo : 1 transition
-  pointSelect : 1 transition
+  pointSelect : core.Point#pt :: 1 transition
   pointUndo : 1 transition
   recenterMap : 1 transition
   reconnect : 1 transition
@@ -318,42 +318,42 @@ events
   retryArming : 1 transition
   retryMap : 1 transition
   returnToHome : 1 transition
-  saveDevice : 6 transitions
-  savePlot : 2 transitions
-  selectDevice : 1 transition
-  selectMission : 1 transition
-  setBaud : 1 transition
-  setCourse : 1 transition
-  setCoverageArea : 1 transition
-  setDefaultEdgeMargin : 1 transition
-  setDeviceName : 1 transition
-  setHost : 1 transition
-  setLinkKind : 1 transition
-  setLogLevel : 1 transition
-  setLogTags : 1 transition
-  setObstacleBoundary : 1 transition
+  saveDevice : core.DeviceId#now :: 6 transitions
+  savePlot : NewName(core.At#new * core.MissionName#n) :: 2 transitions
+  selectDevice : core.DeviceId#id :: 1 transition
+  selectMission : core.At#at :: 1 transition
+  setBaud : core.Baud#b :: 1 transition
+  setCourse : core.Course#v :: 1 transition
+  setCoverageArea : core.CoverageArea#v :: 1 transition
+  setDefaultEdgeMargin : core.DefaultEdgeMargin#v :: 1 transition
+  setDeviceName : core.DeviceName#n :: 1 transition
+  setHost : core.HostName#h :: 1 transition
+  setLinkKind : LinkKind#k :: 1 transition
+  setLogLevel : LogLevelFilter#l :: 1 transition
+  setLogTags : LogTagFilter#t :: 1 transition
+  setObstacleBoundary : core.ObstacleBoundary#v :: 1 transition
   setPlotController : 2 transitions
-  setPointType : 1 transition
-  setPort : 1 transition
-  setReturnHeight : 1 transition
-  setRouteSpacing : 1 transition
-  setSingleSideSpraying : 1 transition
-  setSprayHeight : 1 transition
-  setSpraySpeed : 1 transition
+  setPointType : PointType#t :: 1 transition
+  setPort : core.Port#p :: 1 transition
+  setReturnHeight : core.ReturnHeight#v :: 1 transition
+  setRouteSpacing : core.RouteSpacing#v :: 1 transition
+  setSingleSideSpraying : core.SingleSideSpraying#v :: 1 transition
+  setSprayHeight : core.SprayHeight#v :: 1 transition
+  setSpraySpeed : core.SpraySpeed#v :: 1 transition
   shapeDelete : 1 transition
   shapeDeselect : 1 transition
-  shapeSelect : 1 transition
+  shapeSelect : Shape#s :: 1 transition
   showAbout : 1 transition
   showMission : 1 transition
   startCornerCancel : 1 transition
   startCornerPick : 1 transition
-  startCornerSet : 1 transition
+  startCornerSet : core.Point#pt :: 1 transition
   startMission : 1 transition
   stopMission : 1 transition
   switchBatteryFigure : 2 transitions
   unhideCamera : 1 transition
   watchAircraft : 1 transition
-  zoomMap : 1 transition
+  zoomMap : Zoom#z :: 1 transition
 annotations
   @after
   @announce
@@ -461,38 +461,38 @@ base variants
   Vehicle : core.LogTag
   Warning : core.LogLevel
 base events
-  core.addMission
-  core.aircraftConnectedEvent
+  core.addMission : core.NewMission(core.At#at * core.MissionName#n * core.Plot#p)
+  core.aircraftConnectedEvent : core.Aircraft#a
   core.armedEvent
-  core.armingFailedEvent
+  core.armingFailedEvent : core.FailureReason#r
   core.autoRestoredEvent
   core.batteryLowEvent
   core.cancelArming
   core.closeLink
-  core.copyMission
-  core.deleteMission
-  core.flownAwayDoneEvent
-  core.flownAwayToEvent
+  core.copyMission : core.MissionCopy(core.CopyOf(#from) * core.At#at * core.MissionName#n)
+  core.deleteMission : core.At#at
+  core.flownAwayDoneEvent : core.At#at
+  core.flownAwayToEvent : core.FlownTo(core.At#at * core.Point)
   core.gpsLostEvent
   core.groundMeasuredEvent
   core.homeReachedEvent
-  core.homeSetEvent
+  core.homeSetEvent : core.Point#p
   core.landedEvent
-  core.linkFailedEvent
+  core.linkFailedEvent : core.LinkFailure#f
   core.linkLossEvent
-  core.logged
+  core.logged : core.LogEntry
   core.manualControlTakenEvent
   core.missionCompletedEvent
-  core.removeDevice
-  core.resumeMission
+  core.removeDevice : core.DeviceId#id
+  core.resumeMission : core.At#at
   core.retryArming
   core.returnToHome
   core.routeReachedEvent
-  core.saveDevice
-  core.selectDevice
-  core.startMission
+  core.saveDevice : core.SavedDevice(core.DeviceId#id * core.DeviceName#n * core.LinkSettings#s)
+  core.selectDevice : core.DeviceId#id
+  core.startMission : core.At#at
   core.stopMission
-  core.telemetryBackEvent
-  core.telemetryFrameEvent
+  core.telemetryBackEvent : core.AircraftStatus#s
+  core.telemetryFrameEvent : core.AircraftStatus#s
   core.telemetryLostEvent
-  core.updatePlot
+  core.updatePlot : core.PlotUpdate(core.At#at * core.MissionName#n * core.Plot#p)

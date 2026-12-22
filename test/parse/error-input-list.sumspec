@@ -1,0 +1,7 @@
+__atomics { Id Name }
+__events { legacy empty missing trailing }
+
+legacy Id#i :: A -> A
+empty : :: A -> A
+missing : Id#i Name#n :: A -> A
+trailing : Id#i, :: A -> A

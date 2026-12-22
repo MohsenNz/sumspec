@@ -26,7 +26,12 @@ import SumSpec.Expand (expandPatternIn)
 import SumSpec.Lsp.Index (Kind (..), Occurrence (..))
 import SumSpec.Lsp.Position (nameRange)
 import SumSpec.Model
-import SumSpec.Pretty (renderAtomic, renderDefinition, renderPattern)
+import SumSpec.Pretty
+  ( renderAtomic
+  , renderDefinition
+  , renderEventHead
+  , renderPattern
+  )
 import SumSpec.Syntax
 import Text.Megaparsec (SourcePos (..), unPos)
 
@@ -91,7 +96,7 @@ describe source spec m kind occName' target = case kind of
       Event n input transitions = eventInfo e
       count = sum (map (length . transitionBranches) (toList transitions))
     pure $
-      [ code (nameText n <> maybe "" ((" " <>) . renderPattern) input)
+      [ code (renderEventHead n input)
       , "Event with "
           <> T.pack (show count)
           <> (if count == 1 then " transition." else " transitions.")
@@ -174,7 +179,7 @@ patternUse spec n = find ((== Just n) . useHead) (concatMap definition (specDefi
             [ [PatternPath (h :| []) [] | Shared (h :| []) Nothing <- paths]
                 <> concatMap pattern (toList from <> toList to)
                 <> maybe [] guardPatterns g
-                <> concat [concatMap pattern args | Dispatch _ args <- toList d]
+                <> concat [concatMap (concatMap pattern) args | Dispatch _ args <- toList d]
             | Transition paths branches <- toList transitions
             , Branch from g to _ d _ <- toList branches
             ]

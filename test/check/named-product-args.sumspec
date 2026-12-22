@@ -36,14 +36,14 @@ redraw
   :: Plot.Drawn(PlotDrawn(Edge.Closed)) -> Plot.Drawn(Edge.Open)
 
 -- A lone name, of a factor and of the whole value; a guard, short.
-label Label#l
+label : Label#l
   :: Plot.Drawn(Fill#f) // Plot.Drawn(Edge.Closed) -> Plot.Drawn(l * f)
 
 -- Through a newtype of a product, short and long.
 count
   :: Tally(Total(#n)) -> Tally(Total(n + 1))
 
-reset PlotDrawn#d
+reset : PlotDrawn#d
   :: App => Tally(Counts(Total)) * Plot -> Tally(Total(0)) * Plot.Drawn(d)
 
 -- Under a shared path, a branch's sides and its guard patterns are the

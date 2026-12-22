@@ -6,5 +6,5 @@ __init :: Items([])
 Items = [Item by Key]
 Key = First | Second
 
-addOther Key.Second#k :: Items // not Items[k] -> +Items[k]
-neverPresent Key.First#k :: Items[k] -> Items
+addOther : Key.Second#k :: Items // not Items[k] -> +Items[k]
+neverPresent : Key.First#k :: Items[k] -> Items

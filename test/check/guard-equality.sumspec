@@ -16,13 +16,13 @@ Nest = [Ids]
 Rows = [Box by Key]
 __const Flat = Shape.Square
 
-product Box#a :: App => Box#b // a == b -> Box'
-list Ids#a :: App => Ids#b // a != b -> Ids'
-keyed Todos#a :: App => Todos#b // a == b -> Todos'
-payload Shape#a :: App => Shape#b // a != b -> Shape'
+product : Box#a :: App => Box#b // a == b -> Box'
+list : Ids#a :: App => Ids#b // a != b -> Ids'
+keyed : Todos#a :: App => Todos#b // a == b -> Todos'
+payload : Shape#a :: App => Shape#b // a != b -> Shape'
 variant :: App => Shape#s // s == Shape.Square -> Shape'
 constant :: App => Shape#s // Flat != s -> Shape'
-newtype Wrapped#a :: App => Wrapped#b // a == b -> Wrapped'
-items Box#b :: App => Boxes#bs // not (b in bs) -> Boxes'
-keyeditems Box#b :: App => Rows#rs // b in rs -> Rows'
-nested Ids#i :: App => Nest#n // i in n -> Nest'
+newtype : Wrapped#a :: App => Wrapped#b // a == b -> Wrapped'
+items : Box#b :: App => Boxes#bs // not (b in bs) -> Boxes'
+keyeditems : Box#b :: App => Rows#rs // b in rs -> Rows'
+nested : Ids#i :: App => Nest#n // i in n -> Nest'

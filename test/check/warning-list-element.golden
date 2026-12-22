@@ -16,9 +16,9 @@ test/check/warning-list-element.sumspec:32:16:
    |                ^
 warning: keyedInside changes a Level inside one Entry of a list, but doesn't say which Entry; to pick it, use an element path, such as Keyed[id](...), or Keyed[each](...) for every one that matches
 
-test/check/warning-list-element.sumspec:34:24:
+test/check/warning-list-element.sumspec:34:26:
    |
-34 | keyedElement Name#n :: Entry(n * Level.Low) -> Entry(Level.High)
-   |                        ^
+34 | keyedElement : Name#n :: Entry(n * Level.Low) -> Entry(Level.High)
+   |                          ^
 warning: keyedElement changes one Entry of a list, but doesn't say which; to pick it, use an element path, such as Keyed[id](...), or Keyed[each](...) for every one that matches
 

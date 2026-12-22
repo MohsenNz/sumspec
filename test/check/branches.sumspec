@@ -15,13 +15,13 @@ Name = Text
 State = Done | Todo
 
 -- i, from the input, in every branch; the same #t in two branches.
-rename Id#i
+rename : Id#i
   :: App / Page.Plan
   => Mode.Edit(#t) * Items[i](State.Done) -> Items[i](Name(t)) * Mode.View
   => Mode.Edit(#t) * Items[i](State.Todo) -> Items[i](Name(t) * State.Done) * Mode.View
 
 -- t is named in the first branch only.
-mixed Id#i
+mixed : Id#i
   :: Page.Plan
   => Mode.Edit(#t) * Items[i](State.Done) -> Mode.View
   => Mode.View * Items[i](State.Todo) -> Items[i](Name(t))

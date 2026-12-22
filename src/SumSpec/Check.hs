@@ -177,7 +177,7 @@ checkSpecWith imports file source raw
         , warnOverlaps env transitions
         , warnSuffixSpaces
             source
-            ( mapMaybe eventInput rawEvents
+            ( concatMap eventInputs rawEvents
                 <> concat [[from, to] | Flat _ _ from to _ _ _ <- concatMap flatten rawEvents]
             )
         ]
@@ -436,28 +436,29 @@ checkLayerRoot env inits =
       TermName n -> [n]
       TermList t key -> termNamesIn t <> maybeToList key
 
--- | A reaction names an event of a base, writes its input with that
--- event's input type, and fires nothing. See "Reactions" in sumspec.md.
+-- | A reaction may omit the signature or repeat all input types in order.
 checkReaction :: Model -> Event -> [CheckError]
-checkReaction env (Event n input transitions) = case baseEvent env n of
+checkReaction env (Event n inputs transitions) = case baseEvent env n of
   Left err -> [err]
   Right base ->
-    [ errorAt (patternHead i) $
-        "the input of "
-          <> nameText n
-          <> " is a "
-          <> want
-          <> "; write "
-          <> want
-          <> " or leave the input out"
-    | Just i <- [input]
-    , Just want <- [patternKey <$> eventInput base]
-    , patternKey i /= want
-    ]
-      <> [ errorAt (patternHead i) (nameText n <> " takes no input; leave it out")
-         | Just i <- [input]
-         , isNothing (eventInput base)
-         ]
+    ( case (eventInputs base, inputs) of
+        (_, []) -> []
+        ([], i : _) -> [errorAt (patternHead i) (nameText n <> " takes no input; leave it out")]
+        (expected, actual)
+          | length expected /= length actual ->
+              [errorAt n (inputCount n expected <> "; write all inputs or leave them out")]
+          | otherwise ->
+              [ errorAt (patternHead i) $
+                  "expected "
+                    <> patternKey want
+                    <> " here for "
+                    <> nameText n
+                    <> ", but got "
+                    <> patternKey i
+              | (want, i) <- zip expected actual
+              , patternKey i /= patternKey want
+              ]
+    )
       <> [ errorAt (dispatchEvent d) $
              "a reaction fires nothing: it happens with "
                <> nameText n
@@ -485,29 +486,52 @@ dispatches (Event n input transitions) =
   , f <- flatten (Event n input (Transition paths (b :| []) :| []))
   ]
 
--- | A dispatch names an event of a base and gives the input it takes:
--- one name or value of the input's type, or the input type's arguments.
--- See "Dispatch" in sumspec.md.
+inputCount :: Name -> [Pattern] -> Text
+inputCount n inputs =
+  nameText n
+    <> " takes "
+    <> T.pack (show (length inputs))
+    <> (if length inputs == 1 then " input" else " inputs")
+    <> " ("
+    <> T.intercalate ", " (map patternKey inputs)
+    <> ")"
+
+-- | Each comma starts a new input. A single input may also be constructed
+-- from its factors, as in @>> core.rename(id * title)@.
 checkDispatch :: Model -> Flat -> Dispatch -> [CheckError]
-checkDispatch env f (Dispatch e args) = case baseEvent env e of
+checkDispatch env f (Dispatch e groups) = case baseEvent env e of
   Left err -> [err]
-  Right base -> case (eventInput base, args) of
-    (Nothing, []) -> []
-    (Nothing, _ : _) ->
+  Right base -> case (eventInputs base, groups) of
+    ([], []) -> []
+    ([], _) ->
       [errorAt e (nameText e <> " takes no input; write >> " <> nameText e <> " alone")]
-    (Just i, []) ->
-      [ errorAt e $
-          nameText e
-            <> " takes an input, a "
-            <> patternKey i
-            <> "; give it in parentheses: >> "
-            <> nameText e
-            <> "(...)"
+    (inputs, _)
+      | length inputs /= length groups ->
+          [ errorAt
+              e
+              ( inputCount e inputs
+                  <> "; write >> "
+                  <> nameText e
+                  <> "(...) with one argument per input"
+              )
+          ]
+      | otherwise -> concat (zipWith (checkDispatchArg (length inputs > 1)) inputs groups)
+  where
+    names = transitionNameMap env f
+    checkDispatchArg True _ (_ :| (extra : _)) =
+      [ errorAt
+          (patternHead extra)
+          "give one value per input; wrap product factors in their type"
       ]
-    (Just i, _ : _) ->
+    checkDispatchArg multiple i group =
       let
+        args = NE.toList group
         want = patternKey i
-        value = elaborateValues env (elaborate env (argument want))
+        at = patternHead (NE.head group)
+        argument = case args of
+          [a] | multiple || given (bare a) -> a
+          _ -> PatternPath (Name (namePos at) want :| []) args
+        value = valueArg env (elaborate env argument)
       in
         [ errorAtPos pos "the input of a dispatch takes no prime (')"
         | PatternPrimed pos _ <- concatMap subPatterns args
@@ -519,24 +543,16 @@ checkDispatch env f (Dispatch e args) = case baseEvent env e of
              ]
           <> concatMap misplacedEmptyLists args
           <> concatMap misplacedListUpdates args
-          <> checkPattern env names value
-          <> [ errorAt e $
-                 nameText e
-                   <> " takes a "
-                   <> want
-                   <> ", but this gives a "
-                   <> got
-             | Just got <- [argKey env names value]
-             , isType env got || Map.member (nameText (patternHead value)) names
-             , got /= want
-             ]
-  where
-    names = transitionNameMap env f
-    -- A name, or a pattern headed by a type, is the input itself; a value
-    -- or several arguments are the input type's arguments.
-    argument want = case args of
-      [a] | given (bare a) -> a
-      _ -> PatternPath (Name (namePos e) want :| []) args
+          <> case value of
+            PatternExpr expr -> checkExpr env names want expr
+            _ ->
+              checkPattern env names value
+                <> [ errorAt at $
+                       nameText e <> " takes a " <> want <> ", but this gives a " <> got
+                   | Just got <- [argKey env names value]
+                   , isType env got || Map.member (nameText (patternHead value)) names
+                   , got /= want
+                   ]
     given = \case
       PatternName _ -> True
       PatternPath (h :| _) _ -> isType env (nameText h)
@@ -1496,7 +1512,7 @@ newtypeCycle env (TypeDef start _ _ _ _) = go [nameText start] (nameText start)
 -- the transition is written: the head of its first source argument, so
 -- branches under one shared path are told apart.
 data Flat
-  = Flat Name (Maybe Pattern) Pattern Pattern (Maybe Guard) Name (Maybe GuardBranch)
+  = Flat Name [Pattern] Pattern Pattern (Maybe Guard) Name (Maybe GuardBranch)
 
 -- | An elaborated branch, with shared paths and source alternatives expanded.
 -- The caller supplies the spec after named patterns and paths have expanded.
@@ -1603,7 +1619,8 @@ checkAlternatives inits events =
     ]
     <> concat
       [ misplaced "an input is one value, so it has no alternatives; pick one variant" p
-      | Event _ (Just p) _ <- events
+      | Event _ inputs _ <- events
+      , p <- inputs
       ]
     <> concat
       [ misplaced "a target sets one state, so it has no alternatives; pick one variant" p
@@ -1717,7 +1734,7 @@ checkEvents env spec events =
        | n <- firsts nameText (specEvents spec)
        , nameText n `Set.notMember` defined
        ]
-    <> concatMap checkInput (mapMaybe eventInput events)
+    <> concatMap checkInput (concatMap eventInputs events)
   where
     listed = Set.fromList (map nameText (specEvents spec))
     defined = Set.fromList (map (nameText . eventName) events)
@@ -2078,7 +2095,7 @@ checkListPlaces defs inits transitions =
   concatMap (definitionLists . typeDefBody) defs
     <> concatMap patternLists inits
     <> concat
-      [ concatMap patternLists (maybe [] pure i <> [from, to])
+      [ concatMap patternLists (i <> [from, to])
       | Flat _ i from to _ _ _ <- transitions
       ]
   where
@@ -2126,7 +2143,7 @@ checkListPlaces defs inits transitions =
 
 -- | The names a transition gives, with their types: in its input and on
 -- its source side.
-transitionNames :: Model -> Maybe Pattern -> Pattern -> [(Name, Text)]
+transitionNames :: Model -> [Pattern] -> Pattern -> [(Name, Text)]
 transitionNames env input from =
   concatMap namings input <> namings from <> keyNamings env from
 
@@ -2226,7 +2243,7 @@ elementPaths = \case
 -- | Where names may be given: once each, in the input or on the source
 -- side, and only to a type pattern. On the target side a name is only
 -- used, to set a value.
-checkNamings :: Model -> Maybe Pattern -> Pattern -> Pattern -> [CheckError]
+checkNamings :: Model -> [Pattern] -> Pattern -> Pattern -> [CheckError]
 checkNamings env input from to =
   [ errorAt n (nameText n <> " is named twice in this transition")
   | ((n, _), _) <- repeats (nameText . fst) (transitionNames env input from)
@@ -2240,10 +2257,10 @@ checkNamings env input from to =
     <> [ errorAt
            n
            ("only a type pattern can be named; " <> nameText x <> " already names a value")
-       | (PatternName x, n) <- concatMap named (maybe [] pure input <> [from])
+       | (PatternName x, n) <- concatMap named (input <> [from])
        ]
     <> [ errorAt n "an element can't be named yet; name its parts instead"
-       | (PatternElement {}, n) <- concatMap named (maybe [] pure input <> [from])
+       | (PatternElement {}, n) <- concatMap named (input <> [from])
        ]
 
 -- | Every @P#x@ in a pattern, as @P@ and @x@.
@@ -2488,7 +2505,7 @@ valueArg env = \case
 elaborateEvent :: Model -> Event -> Event
 elaborateEvent env event =
   event
-    { eventInput = collapseAlts . elaborate env <$> eventInput event
+    { eventInputs = collapseAlts . elaborate env <$> eventInputs event
     , eventTransitions = transition <$> eventTransitions event
     }
   where
@@ -2530,7 +2547,7 @@ elaborateEvent env event =
 -- | Every pattern written in an event.
 eventPatterns :: Event -> [Pattern]
 eventPatterns (Event _ input transitions) =
-  maybeToList input
+  input
     <> concat
       [ NE.toList from <> foldMap guardPatterns guard <> NE.toList to
       | Transition _ branches <- NE.toList transitions
@@ -3525,7 +3542,7 @@ keyBlockedTransitions env initial transitions
     keyBindings t (Flat _ input from _ guard _ _) =
       Map.fromList $
         [ (nameText n, v)
-        | p <- from : maybeToList input
+        | p <- from : input
         , (q, n) <- named p
         , Just v <- [concrete t (bare q)]
         ]

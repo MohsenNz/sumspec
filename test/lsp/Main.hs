@@ -67,9 +67,9 @@ main =
               <$> getReferences doc (Position 4 13) True
               <*> getReferences doc (Position 4 13) False
           map (._range) withDecl
-            @?= [range 4 13 16, range 6 0 3, range 8 25 28, range 10 20 23, range 10 32 35]
+            @?= [range 4 13 16, range 6 0 3, range 8 25 28, range 10 22 25, range 10 34 37]
           map (._range) withoutDecl
-            @?= [range 4 13 16, range 8 25 28, range 10 20 23, range 10 32 35]
+            @?= [range 4 13 16, range 8 25 28, range 10 22 25, range 10 34 37]
       , testGroup "document highlight" documentHighlightTests
       , testGroup "rename" renameTests
       , testGroup "hover" hoverTests
@@ -81,17 +81,18 @@ main =
             InL t ->
               filter (\(l, _, _, _, _) -> l == 10) (decode t)
                 @?= [ (10, 0, 4, "event", ["declaration"])
-                    , (10, 5, 2, "type", [])
-                    , (10, 7, 2, "variable", ["declaration"])
-                    , (10, 10, 2, "operator", [])
-                    , (10, 13, 3, "type", [])
-                    , (10, 17, 2, "operator", [])
-                    , (10, 20, 3, "type", [])
-                    , (10, 24, 4, "enumMember", [])
-                    , (10, 29, 2, "operator", [])
-                    , (10, 32, 3, "type", [])
-                    , (10, 36, 3, "enumMember", [])
-                    , (10, 40, 1, "variable", [])
+                    , (10, 5, 1, "operator", [])
+                    , (10, 7, 2, "type", [])
+                    , (10, 9, 2, "variable", ["declaration"])
+                    , (10, 12, 2, "operator", [])
+                    , (10, 15, 3, "type", [])
+                    , (10, 19, 2, "operator", [])
+                    , (10, 22, 3, "type", [])
+                    , (10, 26, 4, "enumMember", [])
+                    , (10, 31, 2, "operator", [])
+                    , (10, 34, 3, "type", [])
+                    , (10, 38, 3, "enumMember", [])
+                    , (10, 42, 1, "variable", [])
                     ]
             InR _ -> assertBool "no tokens" False
       , testCase "no semantic tokens in annotation arguments, but comments" $ do
@@ -243,23 +244,24 @@ definitionTests :: [TestTree]
 definitionTests =
   [ testCase "a type" $ definitionOf (Position 4 6) ==> Just (range 5 0 4)
   , testCase "a variant in a path" $
-      definitionOf (Position 10 25) ==> Just (range 6 6 10)
+      definitionOf (Position 10 27) ==> Just (range 6 6 10)
   , testCase "an __events entry" $ definitionOf (Position 1 11) ==> Just (range 10 0 4)
   , testCase "an annotation" $ definitionOf (Position 6 22) ==> Just (range 2 16 24)
-  , testCase "a value, to its #x" $ definitionOf (Position 10 40) ==> Just (range 10 8 9)
-  , testCase "nothing at an operator" $ definitionOf (Position 10 18) ==> Nothing
+  , testCase "a value, to its #x" $
+      definitionOf (Position 10 42) ==> Just (range 10 10 11)
+  , testCase "nothing at an operator" $ definitionOf (Position 10 20) ==> Nothing
   , testCase "a key of each #x in xs, to the x" $
-      keyDefinitionOf (Position 9 52) ==> Just (range 9 31 32)
+      keyDefinitionOf (Position 9 54) ==> Just (range 9 33 34)
   , testCase "the list of each #x in xs, to its #xs" $
-      keyDefinitionOf (Position 9 36) ==> Just (range 9 10 12)
+      keyDefinitionOf (Position 9 38) ==> Just (range 9 12 14)
   , testCase "a key of each #x used as a value, to the x" $
-      keyDefinitionOf (Position 10 65) ==> Just (range 10 40 41)
+      keyDefinitionOf (Position 10 67) ==> Just (range 10 42 43)
   , testCase "the list of each in xs, to its #xs" $
-      keyDefinitionOf (Position 11 41) ==> Just (range 11 11 13)
+      keyDefinitionOf (Position 11 43) ==> Just (range 11 13 15)
   , testCase "the list in an insertion" $
-      updateDefinitionOf (Position 6 42) ==> Just (range 4 0 5)
+      updateDefinitionOf (Position 6 44) ==> Just (range 4 0 5)
   , testCase "the key in a deletion" $
-      updateDefinitionOf (Position 7 35) ==> Just (range 7 11 12)
+      updateDefinitionOf (Position 7 37) ==> Just (range 7 13 14)
   , testCase "a variant in a default" $
       defaultDefinitionOf (Position 5 18) ==> Just (range 5 25 31)
   , testCase "a constant in a default" $
@@ -278,8 +280,8 @@ definitionTests =
     updates =
       "__atomics { Key Task }\n__events { add remove }\n\n\
       \__init :: Tasks([])\nTasks = [Task by Key]\n\n\
-      \add Key#k :: Tasks // not Tasks[k] -> +Tasks[k]\n\
-      \remove Key#k :: Tasks[k] -> -Tasks[k]\n"
+      \add : Key#k :: Tasks // not Tasks[k] -> +Tasks[k]\n\
+      \remove : Key#k :: Tasks[k] -> -Tasks[k]\n"
     defaultDefinitionOf pos = do
       result <- withServer $ do
         doc <- createDoc "defaults.sumspec" "sumspec" defaults
@@ -312,7 +314,7 @@ documentHighlightTests =
       (fromUse, fromDefinition) <- withNav $ \doc ->
         (,) <$> highlightsAt doc (Position 4 13) <*> highlightsAt doc (Position 6 0)
       let expected =
-            matches [range 4 13 16, range 6 0 3, range 8 25 28, range 10 20 23, range 10 32 35]
+            matches [range 4 13 16, range 6 0 3, range 8 25 28, range 10 22 25, range 10 34 37]
       fromUse @?= expected
       fromDefinition @?= expected
   , testCase "a value highlights only its own binding and use" $ do
@@ -321,16 +323,16 @@ documentHighlightTests =
           createDoc
             "bindings.sumspec"
             "sumspec"
-            (nav <> "pick Id#i :: Sel.One(i) -> Sel.None\n")
-        highlightsAt doc (Position 10 40)
-      highlights @?= matches [range 10 8 9, range 10 40 41]
+            (nav <> "pick : Id#i :: Sel.One(i) -> Sel.None\n")
+        highlightsAt doc (Position 10 42)
+      highlights @?= matches [range 10 10 11, range 10 42 43]
   , testCase "an imported type highlights uses in the current document" $ do
       highlights <- withServer $ do
         doc <- openDoc "example/todo-ui.sumspec" "sumspec"
         highlightsAt doc (Position 37 6)
       highlights @?= matches [range 37 4 13, range 62 21 30, range 72 20 29]
   , testCase "operators and unresolved names have no highlights" $ do
-      atOperator <- withNav $ \doc -> highlightsAt doc (Position 10 18)
+      atOperator <- withNav $ \doc -> highlightsAt doc (Position 10 20)
       unresolved <- withServer $ do
         doc <- createDoc "missing.sumspec" "sumspec" (nav <> "Other = Missing\n")
         highlightsAt doc (Position 11 9)
@@ -439,16 +441,28 @@ hoverTests =
   , testCase "an annotation, with its comment" $
       hoverAt (Position 11 23) ["@control", "the widget that edits a value"]
   , testCase "an event, with its comment in __events" $
-      hoverAt (Position 17 0) ["pick Id#i", "1 transition", "Picks an element."]
-  , testCase "a value, with its type" $ hoverAt (Position 17 40) ["i : Id"]
+      hoverAt (Position 17 0) ["pick : Id#i", "1 transition", "Picks an element."]
+  , testCase "multiple inputs in hover and navigation" $ do
+      (hover, def) <- withServer $ do
+        doc <- openDoc "example/todo-core.sumspec" "sumspec"
+        _ <- waitForDiagnostics
+        (,) <$> getHover doc (Position 48 0) <*> getDefinitions doc (Position 51 5)
+      case hover of
+        Just (Hover (InL (MarkupContent _ text)) _) ->
+          assertBool "full signature" ("addTodo : TodoId#id, Title#t" `T.isInfixOf` text)
+        _ -> assertBool "an event hover" False
+      case def of
+        InL (Definition (InL location)) -> location._range @?= range 48 27 28
+        _ -> assertBool "the second input binding" False
+  , testCase "a value, with its type" $ hoverAt (Position 17 42) ["i : Id"]
   , testCase "nothing at an operator" $ do
-      result <- withDescribed (`getHover` Position 17 10)
+      result <- withDescribed (`getHover` Position 17 12)
       result @?= Nothing
   , testCase "a named pattern's use, with its expansion" $ do
       result <- withServer $ do
         doc <- createDoc "patterns.sumspec" "sumspec" patterns
         _ <- waitForDiagnostics
-        getHover doc (Position 7 13)
+        getHover doc (Position 7 15)
       case result of
         Just (Hover (InL (MarkupContent _ text)) _) ->
           mapM_
@@ -598,8 +612,6 @@ layerTests =
             , "Core"
             , "Count"
             , "ItemsLeft"
-            , "NewTodo"
-            , "Rename"
             , "Text"
             , "Title"
             , "Todo"
@@ -689,7 +701,7 @@ completionTests =
 -- > 12 Alias = Mode
 -- > 13 __const Max = Id(3)
 -- > 15 __init :: App(Mode.Off * Sel.None)
--- > 17 pick Id#i :: App => Sel.None -> Sel.One(i)
+-- > 17 pick : Id#i :: App => Sel.None -> Sel.One(i)
 described :: Text
 described =
   "__atomics { Id }\n__events {\n  pick  -- Picks an element.\n}\n\
@@ -697,16 +709,16 @@ described =
   \-- The whole state.\nApp = Mode * Sel\nMode = On | Off | Lit (Dim | Bright)\n\
   \Sel = None | One(Id) @control\nAlias = Mode\n__const Max = Id(3)\n\n\
   \__init :: App(Mode.Off * Sel.None)\n\n\
-  \pick Id#i :: App => Sel.None -> Sel.One(i)\n"
+  \pick : Id#i :: App => Sel.None -> Sel.One(i)\n"
 
--- | A named pattern and a use of it, at line 7, column 13.
+-- | A named pattern and a use of it, at line 7, column 15.
 patterns :: Text
 patterns =
   "__atomics { Id }\n__events { pick }\n\
   \App = Mode * Sel\nMode = On | Off\nSel = None | One(Id)\n\
   \__pattern Chosen(x) = App(Mode.On * Sel.One(x))\n\
   \__init :: App(Mode.Off * Sel.None)\n\
-  \pick Id#i :: Chosen(i) -> App(Mode.Off)\n"
+  \pick : Id#i :: Chosen(i) -> App(Mode.Off)\n"
 
 -- | A small spec for the navigation tests. Positions are zero-based:
 --
@@ -717,13 +729,13 @@ patterns =
 -- > 5  Mode = On | Off
 -- > 6  Sel = None | One(Id) @control
 -- > 8  __init :: App(Mode.Off * Sel.None)
--- > 10 pick Id#i :: App => Sel.None -> Sel.One(i)
+-- > 10 pick : Id#i :: App => Sel.None -> Sel.One(i)
 nav :: Text
 nav =
   "__atomics { Id }\n__events { pick }\n__annotations { @control }\n\n\
   \App = Mode * Sel\nMode = On | Off\nSel = None | One(Id) @control\n\n\
   \__init :: App(Mode.Off * Sel.None)\n\n\
-  \pick Id#i :: App => Sel.None -> Sel.One(i)\n"
+  \pick : Id#i :: App => Sel.None -> Sel.One(i)\n"
 
 -- | Element paths over several elements, L[each #x in xs] and
 -- L[each #x]: the key used as one element's key on the target, and as a value.
@@ -732,9 +744,9 @@ keys =
   "__atomics { Name Hash }\n__events { tag retag mark }\n\n\
   \App = Branches * Sel\nBranches = [Tip by Name]\nTip = Hash\nNames = [Name]\n\
   \Sel = None | One(Name)\n\n\
-  \tag Names#bs :: Branches[each #b in bs] -> Branches[b](Tip')\n\
-  \retag Names#bs :: App => Branches[each #b] * Sel.None -> Sel.One(b)\n\
-  \mark Names#bs :: App => Branches[each in bs] * Sel.None -> Sel.None\n"
+  \tag : Names#bs :: Branches[each #b in bs] -> Branches[b](Tip')\n\
+  \retag : Names#bs :: App => Branches[each #b] * Sel.None -> Sel.One(b)\n\
+  \mark : Names#bs :: App => Branches[each in bs] * Sel.None -> Sel.None\n"
 
 -- | Annotations with arguments: on a type before its "=", after a
 -- target, and in brackets over two lines with a comment.

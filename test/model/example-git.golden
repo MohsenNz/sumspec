@@ -30,22 +30,22 @@ variants
   Untracked : FileState
 constants
 events
-  add : 1 transition
+  add : Path#p :: 1 transition
   checkoutCommit : 1 transition
   commit : 2 transitions
-  edit : 2 transitions
+  edit : Path#p :: 2 transitions
   init : 1 transition
   merge : 1 transition
   mergeAbort : 1 transition
-  mergeConflicted : 1 transition
+  mergeConflicted : Paths#ps :: 1 transition
   mergeContinue : 1 transition
   rebase : 1 transition
   rebaseAbort : 1 transition
   rebaseContinue : 1 transition
   rebaseFinished : 1 transition
-  resolve : 1 transition
-  restore : 2 transitions
-  switch : 1 transition
-  unstage : 1 transition
+  resolve : Path#p :: 1 transition
+  restore : Path#p :: 2 transitions
+  switch : BranchName#b :: 1 transition
+  unstage : Path#p :: 1 transition
 annotations
 root Repository

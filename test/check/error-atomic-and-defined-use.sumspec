@@ -12,6 +12,6 @@ Ids = [Id]
 Mode = Off | On
 
 variant :: App => Mode.Off -> Mode.On
-args Id#i :: App => Ids -> Ids(i)
-member Id#i :: App => Ids#ids // i in ids -> Ids'
+args : Id#i :: App => Ids -> Ids(i)
+member : Id#i :: App => Ids#ids // i in ids -> Ids'
 compare :: App => Level#l // l > 3 -> Level'

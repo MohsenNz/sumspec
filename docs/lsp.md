@@ -98,8 +98,8 @@ sum (`Landed (Spot | Field)`). A newtype (`T = A`) is followed to the
 type it names, a few steps at most. The alternatives of `S.{A | B}` are
 resolved from where `S` is; their arguments are paths of their own.
 
-A value is scoped to one transition: the input's `#x` and the source's
-bind it; a use (in the source, the guard, the target, an element key
+A value is scoped to one transition. All inputs and the source can
+bind it with `#x`. A use (in the source, guard, target, dispatch, element key
 `L[x]` or a shared path's key) points at the first binding with the
 same text.
 

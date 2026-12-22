@@ -260,13 +260,12 @@ data TypeTerm
     TermList TypeTerm (Maybe Name)
   deriving stock (Eq, Show)
 
--- | @t X :: from -> to :: from -> to ...@: the event @t@, its optional
--- input @X@, and its transitions, in order. An event is defined once.
+-- | @t : X, Y :: from -> to :: from -> to ...@: the event @t@, its
+-- inputs, and its transitions, in order. An event is defined once.
 data Event = Event
   { eventName :: Name
-  , eventInput :: Maybe Pattern
-  -- ^ The input, @X@: a pattern headed by a type, never a 'PatternName'.
-  -- Its names are visible in every transition.
+  , eventInputs :: [Pattern]
+  -- ^ Each input is headed by a type. All input names are visible in every transition.
   , eventTransitions :: NonEmpty Transition
   }
   deriving stock (Eq, Show)
@@ -319,12 +318,13 @@ groupBranches = NE.groupBy1 sameSource
       _ -> False
 
 -- | @>> core.e(args)@: the event of a base spec a transition fires, in the
--- same step, with the arguments of its input. No arguments when it takes
+-- same step, with one argument per input. No arguments when it takes
 -- none.
 data Dispatch = Dispatch
   { dispatchEvent :: Name
   -- ^ The event, qualified (@core.e@).
-  , dispatchArgs :: [Pattern]
+  , dispatchArgs :: [NonEmpty Pattern]
+  -- ^ One group per input, with factors joined by @*@ inside a group.
   }
   deriving stock (Eq, Show)
 

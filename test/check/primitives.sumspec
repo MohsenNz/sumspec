@@ -15,5 +15,5 @@ Count = Port
 Entry = Id * Name
 Names = [Entry by Id]
 
-open Port :: App -> App
-rename Id#i :: App => Names[i] -> Names[i]
+open : Port :: App -> App
+rename : Id#i :: App => Names[i] -> Names[i]

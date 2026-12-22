@@ -14,5 +14,5 @@ Mode = On | Off
 
 reset :: App => Mode.On -> Mode.Off * core.Core(core.Link.Down)
 prime :: App => Mode.On -> Mode.Off * core.Core'
-write core.TodoId#id :: core.Todos[id] => core.Completion.Active -> core.Completion.Completed
+write : core.TodoId#id :: core.Todos[id] => core.Completion.Active -> core.Completion.Completed
 link :: App / core.Core => core.Link.Up -> core.Link.Down

@@ -22,14 +22,14 @@ Files = [FileState by Path]
 FileState = Modified | Staged
 
 -- Nested: the project p, and the todo t inside it.
-toggle Ref(ProjectId#p * TodoId#t)
+toggle : Ref(ProjectId#p * TodoId#t)
   :: App(Projects[p](Todos[t](Done.No)))
   -> App(Projects[p](Todos[t](Done.Yes)))
 -- The key may also be named on the source side.
 rename :: App(Selected.One(ProjectId#p)) -> App(Projects[p](Todos'))
 -- Without arguments: a precondition that the element exists.
-remove ProjectId#p :: App(Projects[p]) -> App(Projects')
+remove : ProjectId#p :: App(Projects[p]) -> App(Projects')
 -- On the target, an element without arguments keeps its value.
-keep ProjectId#p :: Projects[p](Todos) -> Projects[p]
+keep : ProjectId#p :: Projects[p](Todos) -> Projects[p]
 -- An element that isn't a product takes one argument, headed by its type.
-stage Path#p :: Files[p](FileState.Modified) -> Files[p](FileState.Staged)
+stage : Path#p :: Files[p](FileState.Modified) -> Files[p](FileState.Staged)

@@ -16,4 +16,4 @@ Item = Id * Name
 Items = [Item by Id]
 
 open :: App -> App
-set Port :: App -> App
+set : Port :: App -> App

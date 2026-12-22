@@ -415,7 +415,7 @@ branch env (Branch from g to notes d site) =
     <*> traverse (guard env) g
     <*> traverse (pat env) to
     <*> pure notes
-    <*> traverse (\(Dispatch e args) -> Dispatch e <$> mapM (pat env) args) d
+    <*> traverse (\(Dispatch e args) -> Dispatch e <$> traverse (traverse (pat env)) args) d
     <*> pure site
 
 guard :: Env -> Guard -> M Guard

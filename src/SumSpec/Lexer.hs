@@ -11,6 +11,7 @@ module SumSpec.Lexer
   , symbol
   , keyword
   , equals
+  , inputColon
   , slash
   , upperName
   , typeName
@@ -71,6 +72,10 @@ lexeme = L.lexeme spaceConsumer
 
 symbol :: Text -> Parser Text
 symbol = L.symbol spaceConsumer
+
+-- | An input list starts with a single colon. Leave @::@ for a transition.
+inputColon :: Parser ()
+inputColon = lexeme (try (char ':' *> notFollowedBy (char ':'))) <?> "':' before event inputs"
 
 -- | @/@ between shared paths, never the start of @//@, which starts a
 -- guard.

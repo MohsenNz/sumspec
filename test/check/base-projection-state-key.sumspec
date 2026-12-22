@@ -9,6 +9,6 @@ RunData = Id * Label
 Rows = [Row by Id]
 Row = Ready | Done
 
-start Id#id :: Run.Idle -> Run.Active(id)
-put Id#id :: Rows // not Rows[id] -> +Rows[id](Row.Ready)
-finish Id#id :: Rows[id] => Row.Ready -> Row.Done
+start : Id#id :: Run.Idle -> Run.Active(id)
+put : Id#id :: Rows // not Rows[id] -> +Rows[id](Row.Ready)
+finish : Id#id :: Rows[id] => Row.Ready -> Row.Done

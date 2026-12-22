@@ -1,6 +1,6 @@
-test/parse/error-element-in.sumspec:9:28:
+test/parse/error-element-in.sumspec:9:30:
   |
-9 | conflict Paths#ps :: Files[#p in ps] => Path -> Path
-  |                            ^
+9 | conflict : Paths#ps :: Files[#p in ps] => Path -> Path
+  |                              ^
 unexpected '#'
 expecting "each" or value name

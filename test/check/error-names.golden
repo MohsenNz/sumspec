@@ -4,10 +4,10 @@ test/check/error-names.sumspec:15:31:
    |                               ^
 unknown name t; name a value with #t in the input or on the source side
 
-test/check/error-names.sumspec:16:26:
+test/check/error-names.sumspec:16:28:
    |
-16 | twice Id#x :: Todo(Title#x) -> Todo
-   |                          ^
+16 | twice : Id#x :: Todo(Title#x) -> Todo
+   |                            ^
 x is named twice in this transition
 
 test/check/error-names.sumspec:17:32:
@@ -16,10 +16,10 @@ test/check/error-names.sumspec:17:32:
    |                                ^
 a value is named only in the input or on the source side; on the target side, write the name alone: t
 
-test/check/error-names.sumspec:18:25:
+test/check/error-names.sumspec:18:27:
    |
-18 | nameName Id#i :: Todo(i#j) -> Todo
-   |                         ^
+18 | nameName : Id#i :: Todo(i#j) -> Todo
+   |                           ^
 only a type pattern can be named; i already names a value
 
 test/check/error-names.sumspec:19:58:
@@ -28,15 +28,15 @@ test/check/error-names.sumspec:19:58:
    |                                                          ^
 e has type EditText, but Text is expected here
 
-test/check/error-names.sumspec:20:33:
+test/check/error-names.sumspec:20:35:
    |
-20 | primed Title#t :: Todo -> Todo(t')
-   |                                 ^
+20 | primed : Title#t :: Todo -> Todo(t')
+   |                                   ^
 a prime (') goes only on a bare type name; a written variant or argument already says what the new value is
 
-test/check/error-names.sumspec:21:34:
+test/check/error-names.sumspec:21:36:
    |
-21 | notFactor Text#t :: Todo -> Todo(t)
-   |                                  ^
+21 | notFactor : Text#t :: Todo -> Todo(t)
+   |                                    ^
 t (of type Text) is not a factor of Todo (Id * Title * Mode)
 

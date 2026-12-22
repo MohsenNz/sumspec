@@ -465,12 +465,12 @@ typeTerm = TermName <$> typeName <|> uncurry TermList <$> listTerm
 listTerm :: Parser (TypeTerm, Maybe Name)
 listTerm = brackets ((,) <$> typeTerm <*> optional (keyword "by" *> typeName))
 
--- event_def = ( LOWER | QLOWER ) , [ input ] , transition , { transition } ;
+-- event_def = ( LOWER | QLOWER ) , [ ":" , input , { "," , input } ] , transition , { transition } ;
 eventDef :: Parser Event
 eventDef =
   Event
     <$> eventDefName
-    <*> optional (input <?> "input type")
+    <*> option [] (inputColon *> sepBy1 (input <?> "input type") (symbol ","))
     <*> ((:|) <$> transition <*> many transition)
 
 -- transition = "::" , ( shared , { "/" , shared } , branch , { branch }
@@ -525,7 +525,7 @@ branchRest side = do
           [] -> pure firstBranch {branchGroup = Nothing}
           _ -> firstBranch :| map snd rest
 
--- dispatch = DISPATCH , QLOWER , [ "(" , arguments , ")" ] ;
+-- dispatch = DISPATCH , QLOWER , [ "(" , arguments , { "," , arguments } , ")" ] ;
 --
 -- A plain event name is reported: a dispatch fires a base's event.
 dispatch :: Parser Dispatch
@@ -533,7 +533,7 @@ dispatch = do
   dispatchOp
   offset <- getOffset
   event <- either (local offset) pure =<< qualifiedEvent
-  Dispatch event <$> option [] (NE.toList <$> parens arguments)
+  Dispatch event <$> option [] (parens (sepBy1 arguments (symbol ",")))
   where
     local offset n =
       failAt offset $

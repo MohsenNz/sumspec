@@ -4,4 +4,4 @@ __events { f }
 
 App = A
 
-f A# a :: A -> a
+f : A# a :: A -> a

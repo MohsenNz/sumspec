@@ -7,4 +7,4 @@ Key = First | Second
 
 __init :: Items([])
 
-inspect Key#key :: Items[key](Item.Visible) -> Items[key]
+inspect : Key#key :: Items[key](Item.Visible) -> Items[key]

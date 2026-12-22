@@ -17,5 +17,5 @@ element :: App => Page.Home // Files[i](Kind.Text) -> Page.Plan
 list :: Page.Home // [File] -> Page.Plan
 unknown :: App => Page.Home // Missing -> Page.Plan
 arguments :: App => Page.Home // Page.Home(A) -> Page.Devices
-named Id#i :: App => Page.Home // Files[i](Kind#k) -> Page.Plan
-primed Id#i :: App => Page.Home // Files[i](Kind') -> Page.Plan
+named : Id#i :: App => Page.Home // Files[i](Kind#k) -> Page.Plan
+primed : Id#i :: App => Page.Home // Files[i](Kind') -> Page.Plan

@@ -18,25 +18,25 @@ Names = [BranchName]
 Picked = Paths
 
 -- In a shared path, for both sides.
-conflict Paths#ps
+conflict : Paths#ps
   :: App
   => Mode.Idle -> Mode.Busy
   :: Files[each #p in ps] => FileState.Unmodified -> FileState.Conflicted
 
 -- Named on the source side, used on the target; the list is a newtype
 -- of a list.
-resolve Picked#ps
+resolve : Picked#ps
   :: Files[each #p in ps](FileState.Conflicted) -> Files[p](FileState.Staged)
 
 -- x used in the target, as the key of one element.
-retag Names#bs
+retag : Names#bs
   :: Branches[each #b in bs] -> Branches[b](Tip')
 
 -- Without arguments, each element only has to exist, and keeps its value.
-keep Paths#ps :: App => Files[each #p in ps] * Mode.Busy -> Mode.Idle
+keep : Paths#ps :: App => Files[each #p in ps] * Mode.Busy -> Mode.Idle
 
 -- The list is named on the source side.
 fromSource :: App(Files[each #p in ps] * Mode.Busy * Paths#ps) -> App(Mode.Idle)
 
 -- Unnamed, in a shared path: nothing uses the key.
-unnamed Paths#ps :: Files[each in ps] => FileState.Conflicted -> FileState.Staged
+unnamed : Paths#ps :: Files[each in ps] => FileState.Conflicted -> FileState.Staged

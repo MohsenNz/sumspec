@@ -73,7 +73,7 @@ events
   devicesBackToHome : 1 transition
   dismissFailure : 1 transition
   editMission : 1 transition
-  flightFailed : 1 transition
+  flightFailed : FailureReason#r :: 1 transition
   goToDevices : 1 transition
   goToPlan : 1 transition
   landed : 1 transition

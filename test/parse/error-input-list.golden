@@ -1,0 +1,27 @@
+test/parse/error-input-list.sumspec:4:8:
+  |
+4 | legacy Id#i :: A -> A
+  |        ^^
+unexpected "Id"
+expecting "::" or ':' before event inputs
+
+test/parse/error-input-list.sumspec:5:9:
+  |
+5 | empty : :: A -> A
+  |         ^
+unexpected ':'
+expecting input type
+
+test/parse/error-input-list.sumspec:6:16:
+  |
+6 | missing : Id#i Name#n :: A -> A
+  |                ^^
+unexpected "Na"
+expecting "::", ',', or '['
+
+test/parse/error-input-list.sumspec:7:18:
+  |
+7 | trailing : Id#i, :: A -> A
+  |                  ^
+unexpected ':'
+expecting input type

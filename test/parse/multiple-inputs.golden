@@ -1,0 +1,12 @@
+__atomics {
+  Id
+  Name
+}
+
+__events {
+  rename
+  copy
+}
+
+rename : Id#i, Name#n :: Items[i] -> Items[i](n)
+copy : Id#a, Id#b :: App -> App >> core.copy(a, b)

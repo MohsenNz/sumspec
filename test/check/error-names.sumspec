@@ -13,9 +13,9 @@ EditText = Text
 Mode = Viewing | Editing EditText
 
 unknown :: Todo -> Todo(Title(t))
-twice Id#x :: Todo(Title#x) -> Todo
+twice : Id#x :: Todo(Title#x) -> Todo
 onTarget :: Todo -> Todo(Title#t)
-nameName Id#i :: Todo(i#j) -> Todo
+nameName : Id#i :: Todo(i#j) -> Todo
 mismatch :: Todo(Mode.Editing(EditText#e)) -> Todo(Title(e))
-primed Title#t :: Todo -> Todo(t')
-notFactor Text#t :: Todo -> Todo(t)
+primed : Title#t :: Todo -> Todo(t')
+notFactor : Text#t :: Todo -> Todo(t)

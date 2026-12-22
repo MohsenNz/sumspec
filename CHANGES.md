@@ -10,6 +10,11 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- Event inputs now require a colon, including single inputs. Separate
+  multiple inputs with commas, as in `rename : TodoId#id, Title#t`.
+  Dispatch them in order with `>> core.rename(id, t)`. Reactions can
+  omit the inputs or repeat the full signature.
+
 - A source can bind a whole keyed list and require a key with `L#xs[k]`.
 - Guards can read the length of a bound list as `xs.len`.
 
@@ -121,8 +126,8 @@ release" in `VERSIONING.md`).
   holds the base's root as a factor (`App = Filter * core.Core`); its
   sources and guards read the base's state through it, and no target or
   `__init` writes inside it. A transition fires a base event after its
-  target, in the same step, `-> ... >> core.rename(id * t)`, giving the
-  event's input; a layer reacts to a base event with transitions for its
+  target, in the same step, `-> ... >> core.rename(id, t)`, giving the
+  event's inputs; a layer reacts to a base event with transitions for its
   name (`core.clearCompleted :: ...`), which happen whenever it does. The
   checker reports a file that can't be read, doesn't parse or has errors,
   an import cycle, a file reached through two imports, an unknown
@@ -254,8 +259,8 @@ release" in `VERSIONING.md`).
   nothing there has an old value to change. Write `PMode`, which may
   have any value there, or leave it out.
 - Event inputs: an event may take an input, written once after its
-  name (`toggleTodo TodoId :: ...`). The input is a type pattern, so it
-  can name its parts: `select Ref(Id#i * Name#n) :: ...`.
+  name (`toggleTodo : TodoId :: ...`). The input is a type pattern, so it
+  can name its parts: `select : Ref(Id#i * Name#n) :: ...`.
 - Named values: `P#x` names the value a pattern matches, in the input or
   on the source side, and `x` uses it. On the source side a name is an
   equality guard; on the target side it sets the value.
@@ -271,7 +276,7 @@ release" in `VERSIONING.md`).
   one argument headed by its type (`Files[p](FileState.Staged)`). An
   element takes no prime.
 - In a list without a key, an element is picked by comparing a key
-  factor with a named input: `toggleTodo TodoId#id :: Todo(id * ...)`.
+  factor with a named input: `toggleTodo : TodoId#id :: Todo(id * ...)`.
 - A list goes only as the whole body of a type definition
   (`Points = [Point]`), so every list has a type name. A list isn't a
   factor, a payload or a pattern, and its element is a type name
@@ -290,6 +295,10 @@ release" in `VERSIONING.md`).
   `@status` and `@effect`.
 
 ### Tool
+
+- Event hover and model output show the full input signature. The
+  language server resolves bindings from each input, including uses
+  in dispatch arguments.
 
 - The language specification now lives at [`spec/sumspec.md`](spec/sumspec.md).
 - GitHub Releases provides downloadable SumSpec binaries for Linux x86-64

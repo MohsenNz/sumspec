@@ -91,22 +91,22 @@ init
   :: Repository.Uninitialized
   -> Repository.Initialized(Head.Unborn * Operation.Idle)
 
-edit Path#p
+edit : Path#p
   :: Files[p]
   => FileState.Unmodified -> FileState.Modified
   => FileState.Staged     -> FileState.StagedAndModified
 
-add Path#p
+add : Path#p
   :: Files[p]
   => FileState.{Untracked | Modified | StagedAndModified}
   -> FileState.Staged
 
-unstage Path#p
+unstage : Path#p
   :: Files[p]
   => FileState.{Staged | StagedAndModified}
   -> FileState.Modified
 
-restore Path#p
+restore : Path#p
   :: Files[p]
   => FileState.Modified           -> FileState.Unmodified
   => FileState.StagedAndModified  -> FileState.Staged
@@ -129,7 +129,7 @@ commit
   -> Branches'
    * Files[p](FileState.Unmodified)
 
-switch BranchName#b
+switch : BranchName#b
   :: Repository.Initialized
   => Operation.Idle
   // Branches[b]
@@ -149,7 +149,7 @@ merge
   => Head.OnBranch * Operation.Idle
   -> Branches' * Files'
 
-mergeConflicted Paths#ps
+mergeConflicted : Paths#ps
   :: Repository.Initialized
   => Head.OnBranch
    * Files[each #p in ps](FileState.Unmodified)
@@ -157,7 +157,7 @@ mergeConflicted Paths#ps
   -> Files[p](FileState.Conflicted)
    * Operation.Merging
 
-resolve Path#p
+resolve : Path#p
   :: Files[p] => FileState.Conflicted -> FileState.Staged
 
 mergeContinue
