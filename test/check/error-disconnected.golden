@@ -1,15 +1,3 @@
-test/check/error-disconnected.sumspec:1:21:
-  |
-1 | __atomics { Id Text Unused Limit = __int }
-  |                     ^
-type Unused is not part of the root state App
-
-test/check/error-disconnected.sumspec:1:28:
-  |
-1 | __atomics { Id Text Unused Limit = __int }
-  |                            ^
-type Limit is not part of the root state App
-
 test/check/error-disconnected.sumspec:8:1:
   |
 8 | SubmitData = Id * Text

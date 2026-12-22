@@ -1,9 +1,3 @@
-test/check/error-guard-in.sumspec:2:17:
-  |
-2 | __atomics { Id  Other  Percent = __float  Name = __text  Key }
-  |                 ^
-type Other is not part of the root state App
-
 test/check/error-guard-in.sumspec:18:40:
    |
 18 | notlist Id#i :: App => Count#c // i in c -> Count'

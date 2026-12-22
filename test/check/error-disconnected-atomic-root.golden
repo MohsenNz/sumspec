@@ -1,0 +1,6 @@
+test/check/error-disconnected-atomic-root.sumspec:5:1:
+  |
+5 | Spare = Up | Down
+  | ^
+type Spare is not part of the root state Root
+

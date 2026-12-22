@@ -527,9 +527,10 @@ character     = ? any Unicode character ? ;
      in sumspec.md;
    - every type name used in a definition or pattern is an atomic or a
      defined type;
-   - every declared type, including every atomic, is the root or is
+   - every defined type is the root or is
      reachable from it through newtypes, product factors, variant
-     payloads, list elements and list keys. Event inputs do not count
+     payloads, list elements and list keys. This rule does not apply
+     to atomics. Event inputs do not count
      as paths from the root. Each imported spec is checked separately;
    - no type is both atomic and defined, and no type is defined twice;
    - a named constant has a known type, and its literal fits it (an

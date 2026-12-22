@@ -1,9 +1,3 @@
-test/check/error-newtype-cycle.sumspec:2:13:
-  |
-2 | __atomics { Text }
-  |             ^
-type Text is not part of the root state App
-
 test/check/error-newtype-cycle.sumspec:8:1:
   |
 8 | Self = Self

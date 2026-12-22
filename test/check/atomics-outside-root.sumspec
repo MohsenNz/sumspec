@@ -1,0 +1,8 @@
+__atomics { Unused Count = __int Token Limit = __int }
+__events { submit }
+
+__init :: App
+App = Ready | Done
+
+__const Maximum = Limit(10)
+submit Token :: App.Ready -> App.Done

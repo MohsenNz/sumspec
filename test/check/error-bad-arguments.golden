@@ -1,9 +1,3 @@
-test/check/error-bad-arguments.sumspec:2:15:
-  |
-2 | __atomics { A B }
-  |               ^
-type B is not part of the root state App
-
 test/check/error-bad-arguments.sumspec:10:1:
    |
 10 | Bs = [B]

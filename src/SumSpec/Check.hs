@@ -168,7 +168,7 @@ checkSpecWith imports file source raw
         , case (inits, root) of
             ([_], Just r)
               | [_] <- filter ((== r) . nameText) declarations ->
-                  checkStateTypes env r declarations
+                  checkStateTypes env r definedNames
             _ -> []
         , checkConsts env consts
         , checkDefaults env typeDefs
@@ -191,7 +191,8 @@ checkSpecWith imports file source raw
     -- twice; it is reported once.
     key e = (position (errorPos e), errorSeverity e == Error, errorMessage e)
     typeDefs = [d | DefType d <- specDefinitions spec]
-    declarations = map atomicName (specAtomics spec) <> map typeDefName typeDefs
+    definedNames = map typeDefName typeDefs
+    declarations = map atomicName (specAtomics spec) <> definedNames
     consts = [c | DefConst c <- specDefinitions spec]
     rawEvents = [e | DefEvent e <- specDefinitions spec]
     rawInits = [(k, p) | DefInit k p <- specDefinitions spec]
@@ -447,12 +448,12 @@ termNames = \case
       TermName n -> [n]
       TermList t key -> termNamesIn t <> maybeToList key
 
--- | Only the root and its type references make a declaration part of
--- the state. In particular, an event input does not introduce a root.
+-- | Defined types must be reachable from the root. Atomics are exempt,
+-- and an event input does not introduce a root.
 checkStateTypes :: Model -> Text -> [Name] -> [CheckError]
-checkStateTypes env root declarations =
+checkStateTypes env root definedNames =
   [ errorAt n ("type " <> nameText n <> " is not part of the root state " <> root)
-  | n <- declarations
+  | n <- definedNames
   , nameText n `Set.notMember` connected
   ]
   where

@@ -1,9 +1,3 @@
-test/check/error-duplicate-factor.sumspec:2:15:
-  |
-2 | __atomics { A B }
-  |               ^
-type B is not part of the root state App
-
 test/check/error-duplicate-factor.sumspec:7:11:
   |
 7 | App = A * A

@@ -432,10 +432,10 @@ startTyping Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
 rename TodoId#id Title#t :: Todos[id] => Title -> t
 ```
 
-Each input is a pattern headed by an atomic or a defined type in the
-root state. To pass several values together, use separate inputs such as
-`TodoId#id Title#t`. A product used only to group those inputs would
-be outside the root state.
+Each input is a pattern headed by any declared atomic or by a defined
+type in the root state. To pass several values together, use separate
+inputs such as `TodoId#id Title#t`. A product used only to group those
+inputs would be outside the root state.
 
 A variant or argument in an input is a precondition, as on the source
 side. An input may name the whole value or its parts. Names from all inputs
@@ -954,8 +954,8 @@ how versions are numbered.
 
 ## Initial state (__init)
 
-Every type a spec declares, including each atomic, must be the root or
-be reachable from it through type definitions. Follow newtypes, product
+Atomics may be outside the root state. Every defined type must be the
+root or be reachable from it through type definitions. Follow newtypes, product
 factors, all variant payloads (including inline ones), list elements and
 list keys. Even a variant the app never enters contributes its payload
 types. A group of types that refer only to each other still needs a path

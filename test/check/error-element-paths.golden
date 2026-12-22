@@ -1,9 +1,3 @@
-test/check/error-element-paths.sumspec:4:16:
-  |
-4 | __atomics { Id Other Text }
-  |                ^
-type Other is not part of the root state App
-
 test/check/error-element-paths.sumspec:19:17:
    |
 19 | notList Id#i :: Item[i](State.Off) -> Item[i](State.On)

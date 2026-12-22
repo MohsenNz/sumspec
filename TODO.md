@@ -8,7 +8,7 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
       derived values in "How updates change values").
 - [x] Event inputs.
 - [x] Separate event inputs with whitespace and omit the colon.
-- [x] Require every declared type, including event input types, to belong to the root state.
+- [x] Require every defined type to belong to the root state, exempting atomics.
 - [x] Multiple event inputs, positional dispatch arguments and reactions.
 - [x] Event outputs (decided: none; side effects go in annotations on
       transitions).

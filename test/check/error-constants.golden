@@ -1,15 +1,3 @@
-test/check/error-constants.sumspec:6:3:
-  |
-6 |   Tag
-  |   ^
-type Tag is not part of the root state App
-
-test/check/error-constants.sumspec:7:3:
-  |
-7 |   Taken = __int
-  |   ^
-type Taken is not part of the root state App
-
 test/check/error-constants.sumspec:15:1:
    |
 15 | Shape = Circle Percent | Square

@@ -10,9 +10,9 @@ release" in `VERSIONING.md`).
 
 ### Language
 
-- Every declared type, including each atomic, must be part of the root
-  state. Replace products used only to group event inputs with separate
-  inputs.
+- Every defined type must be part of the root state. Atomics may be
+  used outside it or left unused. Replace products used only to group
+  event inputs with separate inputs.
 
 - Event inputs now follow the event name without a colon. Separate
   them with whitespace, as in `rename TodoId#id Title#t`.

@@ -1,9 +1,3 @@
-test/check/error-keyed-lists.sumspec:4:13:
-  |
-4 | __atomics { Id }
-  |             ^
-type Id is not part of the root state App
-
 test/check/error-keyed-lists.sumspec:10:18:
    |
 10 | Items = [Item by Key]
