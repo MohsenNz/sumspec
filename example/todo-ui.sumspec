@@ -47,39 +47,39 @@ Editing
 
 EditText = core.Title
 
-startTyping core.Title#t :: NewTodo.Blank -> NewTodo.Typing(t)
+startTyping core.Title #t :: NewTodo.Blank -> NewTodo.Typing(t)
 
 -- The submit event supplies a fresh ID. The core adds the todo and the
 -- screen empties its text box.
-submitTodo core.TodoId#id
+submitTodo core.TodoId #id
   :: App
   => NewTodo.Typing(#t)
   // t != "" and not core.Core(core.Todos[id])
   -> NewTodo.Blank
   >> core.addTodo(id, t)
 
-toggleClicked core.TodoId#id :: App -> App >> core.toggleTodo(id)
+toggleClicked core.TodoId #id :: App -> App >> core.toggleTodo(id)
 toggleAllClicked :: App -> App >> core.toggleAll
 
 -- The row starts with the todo's title, read from the core.
-startEditing core.TodoId#id
+startEditing core.TodoId #id
   :: App
-  => Editing.None * core.Core(core.Todos[id](core.Title#t))
+  => Editing.None * core.Core(core.Todos[id](core.Title #t))
   -> Editing.Row(id * EditText(t))
 
 finishEditing
   :: App
-  => Editing.Row(core.TodoId#id * EditText(#e))
+  => Editing.Row(core.TodoId #id * EditText(#e))
   -> Editing.None
   >> core.rename(id, e)
 
 cancelEditing :: Editing.Row -> Editing.None
-deleteClicked core.TodoId#id :: App -> App >> core.deleteTodo(id)
+deleteClicked core.TodoId #id :: App -> App >> core.deleteTodo(id)
 clearClicked :: App -> App >> core.clearCompleted
 
 -- A reaction: when the core deletes the todo being edited, by this
 -- screen or not, the row stops being edited.
-core.deleteTodo core.TodoId#id :: Editing.Row(id) -> Editing.None
+core.deleteTodo core.TodoId #id :: Editing.Row(id) -> Editing.None
 showAll       :: Filter -> Filter.All
 showActive    :: Filter -> Filter.Active
 showCompleted :: Filter -> Filter.Completed

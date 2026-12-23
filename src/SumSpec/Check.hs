@@ -61,7 +61,7 @@ import SumSpec.Pretty
   , renderValue
   )
 import SumSpec.Syntax
-import Text.Megaparsec (SourcePos (..), initialPos, mkPos, sourcePosPretty, unPos)
+import Text.Megaparsec (SourcePos (..), initialPos, sourcePosPretty, unPos)
 
 data CheckError = CheckError
   { errorSeverity :: Severity
@@ -180,7 +180,7 @@ checkSpecWith imports file source raw
         , warnListElements env root transitions
         , warnReachability env (map snd (take 1 inits)) transitions
         , warnOverlaps env transitions
-        , warnSuffixSpaces
+        , warnPrimeSpaces
             source
             ( concatMap eventInputs rawEvents
                 <> concat [[from, to] | Flat _ _ from to _ _ _ <- concatMap flatten rawEvents]
@@ -1881,12 +1881,10 @@ checkSides env names from to =
   , fromKey /= toKey
   ]
 
--- | A prime or a naming goes right after the pattern before it (@A'@,
--- @Text#t@). A space there is read the same, so it's only a warning. The
--- AST doesn't keep where the pattern before ends (it may end in @)@), so
--- this looks at the source character before the @'@ or @#@.
-warnSuffixSpaces :: Text -> [Pattern] -> [CheckError]
-warnSuffixSpaces source patterns =
+-- | A prime goes directly after its pattern. Check the original source
+-- because the AST does not retain whitespace before the prime.
+warnPrimeSpaces :: Text -> [Pattern] -> [CheckError]
+warnPrimeSpaces source patterns =
   [ CheckError Warning pos message
   | p <- patterns
   , (pos, message) <- suffixes p
@@ -1899,7 +1897,7 @@ warnSuffixSpaces source patterns =
       PatternApply ns gs -> suffixes (PatternPath ns (concat gs))
       PatternAlts _ alts -> concatMap suffixes alts
       PatternPrimed pos inner -> (pos, primeMessage inner) : suffixes inner
-      PatternNamed inner n -> (hashPos n, namingMessage inner n) : suffixes inner
+      PatternNamed inner _ -> suffixes inner
       PatternPath _ args -> concatMap suffixes args
       PatternElement _ _ args -> concatMap suffixes args
       PatternListUpdate _ _ p -> suffixes p
@@ -1908,23 +1906,12 @@ warnSuffixSpaces source patterns =
       PatternName _ -> []
       PatternBound _ -> []
       PatternExpr _ -> []
-    -- The @#@ is right before the name: no space can go between them.
-    hashPos n =
-      let pos = namePos n
-      in  pos {sourceColumn = mkPos (unPos (sourceColumn pos) - 1)}
     primeMessage = \case
       PatternPath (n :| []) [] ->
         "a prime (') goes right after its name, with no space: write "
           <> nameText n
           <> "'"
       _ -> "a prime (') goes right after the pattern it marks, with no space"
-    namingMessage inner n =
-      "#"
-        <> nameText n
-        <> " goes right after the pattern it names, with no space"
-        <> case inner of
-          PatternPath (h :| []) [] -> ": write " <> nameText h <> "#" <> nameText n
-          _ -> ""
 
 -- | The character before a position on its line, or 'Nothing' at the start
 -- of the line. Columns are counted as megaparsec counts them, with a tab

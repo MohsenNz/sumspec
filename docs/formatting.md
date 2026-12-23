@@ -66,6 +66,10 @@ __init
 
 ## Events and transitions
 
+Use one space before a binding in an event input or pattern, as in
+`Id #id` and `Row(Title #title * Status #status)`. Keep `#` attached to
+the name. A bare binding inside parentheses stays compact, as in `Count(#n)`.
+
 Consecutive one-line `:: Source -> Target` transitions stay together.
 One empty line separates all other pairs of transitions.
 

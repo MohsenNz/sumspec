@@ -151,7 +151,15 @@ formatLayouts =
         "one empty line between indented comment paragraphs"
         "Choice\n  = A\n  -- First\n\n\n  -- Second\n  | B"
         "Choice\n  = A\n  -- First\n\n  -- Second\n  | B"
-    , preserve "expanded event" "login\n  Token#t\n  :: A\n  => B // n < Limit\n  -> C"
+    , preserve "expanded event" "login\n  Token #t\n  :: A\n  => B // n < Limit\n  -> C"
+    , canonical
+        "space before bindings in event inputs and nested patterns"
+        "e\n  A#a\n  B   #b\n  C#c\n  :: D(E#e * F#f)\n  -> G"
+        "e\n  A #a\n  B #b\n  C #c\n  :: D(E #e * F #f)\n  -> G"
+    , canonical
+        "leave bare bindings and element keys intact"
+        "e core.Id#i :: D(Count(#n) * Items#xs[i] * Rows[each #r]) -> G"
+        "e core.Id #i :: D(Count(#n) * Items #xs[i] * Rows[each #r]) -> G"
     , canonical
         "separate expanded and compact transitions by one blank line"
         "e\n  :: A\n  => B\n  -> C\n  :: D\n  => E\n  -> F\n\n\n  :: G -> H\n  :: I => J -> K"
@@ -197,7 +205,7 @@ formatLayouts =
     , canonical
         "annotations and dispatch"
         "send\n Id#i\n :: Source\n -> Target\n >> core.receive( i )\n @tag   \"a -- b\""
-        "send\n  Id#i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"a -- b\""
+        "send\n  Id #i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"a -- b\""
     , body
         "width-driven nesting"
         "go :: A -> Account.Present(Panel.Disabled * Roles([]) * Direct([]) * Operators([]) * StaffStores([]))"
@@ -225,7 +233,7 @@ formatLayouts =
     , canonical
         "put each annotation on its own line in long events"
         "send Id#i :: Source -> Target >> core.receive(i) @tag \"first annotation\" @tag \"second annotation\""
-        "send Id#i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"first annotation\"\n  @tag \"second annotation\""
+        "send Id #i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"first annotation\"\n  @tag \"second annotation\""
     ]
   where
     preserve name source = canonical name source source

@@ -188,8 +188,6 @@ data Context = Types | Patterns deriving (Eq)
 separator :: Context -> Text -> Text -> Text
 separator ctx prev k
   | T.null prev || k `elem` [".", ",", "'"] || prev == "." = ""
-  | "#" `T.isPrefixOf` k && prev `notElem` ["each", "*", "|", ",", "=>", "::", "->"] =
-      ""
   | ctx == Patterns
       && k `elem` ["(", "["]
       && (endsName || prev == "[")

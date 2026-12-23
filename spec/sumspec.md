@@ -611,17 +611,17 @@ A pattern followed by `#x` names the value it matches; a lowercase name
 alone in a pattern stands for that value:
 
 ```
-startTyping Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
+startTyping Text #t :: NewTodo.Blank -> NewTodo.Typing(t)
 ```
 
-- `P#x` matches `P` and names its value `x`. `P` is any pattern headed by
-  a type: `Text#t`, `Completion.Active#c`, `Ids#ids`. `#x` is one
-  token: no space between `#` and the name. The canonical form writes no
-  space before `#` either, and the type checker warns about one
-  (`Text #t`).
+- `P #x` matches `P` and names its value `x`. `P` is a pattern headed by a
+  type, as in `Text #t`, `Completion.Active #c` and `Ids #ids`.
+  The formatter puts one space before
+  a binding. The compact spelling `P#x` is also valid. The `#` and the name
+  form one token and must stay together.
 - A name is given once per transition, in the input or on the source
   side. A name given in the input is visible in every transition of the
-  event; one given on a source belongs to that transition. Its type is like: `Completion` for `Completion.Active#c`, `Ids` for `Ids#ids`.
+  event; one given on a source belongs to that transition. Its type is like: `Completion` for `Completion.Active #c`, `Ids` for `Ids #ids`.
 - **On the source side**, a name that is used is a guard: the value there
   must equal the named one. `unlock` applies only when the entered code
   `c` equals the lock's secret:

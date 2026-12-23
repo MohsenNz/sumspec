@@ -467,7 +467,7 @@ hoverTests =
           assertBool "full signature" ("addTodo TodoId#id Title#t" `T.isInfixOf` text)
         _ -> assertBool "an event hover" False
       case def of
-        InL (Definition (InL location)) -> location._range @?= range 37 24 25
+        InL (Definition (InL location)) -> location._range @?= range 37 26 27
         _ -> assertBool "the second input binding" False
   , testCase "a value, with its type" $ hoverAt (Position 17 40) ["i : Id"]
   , testCase "nothing at an operator" $ do

@@ -466,7 +466,7 @@ LogTag  -- the part of the app that wrote it
 -- Transitions: missions
 
 -- Inserts the mission at At: NotStarted, its figures at zero.
-addMission At#at MissionName#n Plot#p
+addMission At #at MissionName #n Plot #p
   :: Missions
   // not Missions[at]
   -> +Missions[at]
@@ -478,14 +478,14 @@ addMission At#at MissionName#n Plot#p
 -- Rewrites a mission's name and plot in place. Only NotStarted, and not
 -- while a run is active: once a run has flown ground, its figures and its
 -- BreakPoint are measured against the plot as it was.
-updatePlot At#at MissionName#n Plot#p
+updatePlot At #at MissionName #n Plot #p
   :: Core => Run.Idle * Missions[at](MissionState.NotStarted) -> Missions[at](n * p)
 
 -- A new mission from another one's Plot, under a new MissionName and At:
 -- NotStarted, figures at zero. From any MissionState, so a flown field can
 -- be flown again; the original stays as it was.
-copyMission At#from At#at MissionName#n
-  :: Missions[from](Plot#p)
+copyMission At #from At #at MissionName #n
+  :: Missions[from](Plot #p)
   // not Missions[at]
   -> +Missions[at]
       ( n
@@ -495,7 +495,7 @@ copyMission At#from At#at MissionName#n
 
 -- From any MissionState; its figures and BreakPoint go with it. Not while
 -- a run is active, which may be flying it.
-deleteMission At#at :: Core => Run.Idle * Missions[at] -> -Missions[at]
+deleteMission At #at :: Core => Run.Idle * Missions[at] -> -Missions[at]
 
 ------------------------------------------------------------------------------------
 -- Transitions: the run
@@ -521,7 +521,7 @@ __pattern SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying
 
 -- Flies the route from its start. On a Stopped mission it is "start over":
 -- the BreakPoint is dropped at armedEvent.
-startMission At#at
+startMission At #at
   :: Core
   => Run.Idle * Missions[at](MissionState.{NotStarted | Stopped}) * ReadyToFly
   -> Run.Active(at * MissionFlight.Arming(RouteEntry.FromStart))
@@ -529,13 +529,13 @@ startMission At#at
 -- Landed, on a Stopped mission: arms the aircraft to approach the
 -- BreakPoint its Stopped holds. In flight, from Holding: flies back out to
 -- the held RouteEntry.
-resumeMission At#at
+resumeMission At #at
   :: Core
-  => Run.Idle * Missions[at](MissionState.Stopped(BreakPoint#b)) * ReadyToFly
+  => Run.Idle * Missions[at](MissionState.Stopped(BreakPoint #b)) * ReadyToFly
   -> Run.Active(at * MissionFlight.Arming(RouteEntry.FromBreakPoint(b)))
 
   :: Run.Active
-  => at * MissionFlight.Flying(FPhase.Holding(RouteEntry#e))
+  => at * MissionFlight.Flying(FPhase.Holding(RouteEntry #e))
   -> MissionFlight.Flying(FPhase.Approaching(e))
 
 -- The aircraft reports Armed while the run is Arming, and first ferries
@@ -545,26 +545,26 @@ resumeMission At#at
 -- react, as the aircraft is about to fly.
 armedEvent
   :: Core
-  => Run.Active(At#at * MissionFlight.Arming(RouteEntry.FromStart)) * Missions[at]
+  => Run.Active(At #at * MissionFlight.Arming(RouteEntry.FromStart)) * Missions[at]
   -> InFlight(FPhase.Approaching(RouteEntry.FromStart))
    * Missions[at]
       ( MissionState.NotStarted
       * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0))
       )
 
-  :: MissionFlight.Arming(RouteEntry.FromBreakPoint#bp)
+  :: MissionFlight.Arming(RouteEntry.FromBreakPoint #bp)
   -> MissionFlight.Flying(FPhase.Approaching(bp))
 
   :: Core(Run.Idle)
   -> Core
   @after ArmState Armed
 
-armingFailedEvent FailureReason#r
-  :: MissionFlight.Arming(RouteEntry#e) -> MissionFlight.Failed(r * e)
+armingFailedEvent FailureReason #r
+  :: MissionFlight.Arming(RouteEntry #e) -> MissionFlight.Failed(r * e)
 
 retryArming
   :: Core
-  => Run.Active(MissionFlight.Failed(RouteEntry#e)) * ReadyToFly
+  => Run.Active(MissionFlight.Failed(RouteEntry #e)) * ReadyToFly
   -> Run.Active(MissionFlight.Arming(e))
 
 -- Gives up on arming, from either state it can be in.
@@ -575,11 +575,11 @@ cancelArming :: Run.Active(MissionFlight.{Arming | Failed}) -> Run.Idle
 -- sprayed, so it keeps the RouteEntry and writes nothing.
 stopMission
   :: Core
-  => SprayingRun(At#at) * Missions[at]
+  => SprayingRun(At #at) * Missions[at]
   -> InFlight(FPhase.Holding(RouteEntry.FromBreakPoint))
    * Missions[at](MissionState.Stopped(StopReason.Commanded))
 
-  :: MissionFlight.Flying => FPhase.Approaching(RouteEntry#e) -> FPhase.Holding(e)
+  :: MissionFlight.Flying => FPhase.Approaching(RouteEntry #e) -> FPhase.Holding(e)
 
 -- The aircraft joins the route at its RouteEntry, and the sprayer opens.
 routeReachedEvent :: MissionFlight.Flying => FPhase.Approaching -> FPhase.Spraying
@@ -588,17 +588,17 @@ routeReachedEvent :: MissionFlight.Flying => FPhase.Approaching -> FPhase.Sprayi
 -- aircraft flies home. stopMission already settled the mission.
 returnToHome
   :: MissionFlight.Flying
-  => FPhase.Approaching(RouteEntry#e)
+  => FPhase.Approaching(RouteEntry #e)
   -> FPhase.Returning.Interrupted(StopReason.Commanded * e)
 
-  => FPhase.Holding(RouteEntry#e)
+  => FPhase.Holding(RouteEntry #e)
   -> FPhase.Returning.Interrupted(StopReason.Commanded * e)
 
 -- Fires with every telemetry frame while Spraying; the figures are
 -- computed from that frame.
 groundMeasuredEvent
   :: Core
-  => SprayingRun(At#at) * Missions[at]
+  => SprayingRun(At #at) * Missions[at]
   -> Missions[at](GroundMeasurements')
   @stream
 
@@ -606,7 +606,7 @@ groundMeasuredEvent
 -- (the route upload tells it to).
 missionCompletedEvent
   :: Core
-  => SprayingRun(At#at) * Missions[at] * AircraftLink.Connected(Feed.Live)
+  => SprayingRun(At #at) * Missions[at] * AircraftLink.Connected(Feed.Live)
   -> InFlight(FPhase.Returning.Finished) * Missions[at](MissionState.Completed)
 
 -- The operator takes the transmitter. Out on the route the run waits in
@@ -615,15 +615,15 @@ missionCompletedEvent
 -- Returning is not paused: a battery-low ferry home must not be resumed.
 manualControlTakenEvent
   :: Core
-  => SprayingRun(At#at) * Missions[at]
+  => SprayingRun(At #at) * Missions[at]
   -> InFlight(FPhase.PilotControl(RouteEntry.FromBreakPoint))
    * Missions[at](MissionState.Stopped(StopReason.ManualTakeover))
 
   :: MissionFlight.Flying
-  => FPhase.Approaching(RouteEntry#e)
+  => FPhase.Approaching(RouteEntry #e)
   -> FPhase.PilotControl(e)
 
-  => FPhase.Holding(RouteEntry#e)
+  => FPhase.Holding(RouteEntry #e)
   -> FPhase.PilotControl(e)
 
   :: Run.Active(MissionFlight.{Arming | Failed | Flying(FPhase.Returning)})
@@ -632,7 +632,7 @@ manualControlTakenEvent
 -- The pilot switches back to AUTO: the app holds the aircraft instead of
 -- letting it fly on, and waits on resumeMission.
 autoRestoredEvent
-  :: MissionFlight.Flying => FPhase.PilotControl(RouteEntry#e) -> FPhase.Holding(e)
+  :: MissionFlight.Flying => FPhase.PilotControl(RouteEntry #e) -> FPhase.Holding(e)
 
 -- The aircraft disarms in PilotControl; the mission keeps what the
 -- takeover settled.
@@ -642,7 +642,7 @@ landedEvent :: InFlight(FPhase.PilotControl) -> Run.Idle
 -- it marks a BreakPoint and settles the mission Stopped.
 batteryLowEvent
   :: Core
-  => SprayingRun(At#at) * Missions[at]
+  => SprayingRun(At #at) * Missions[at]
   -> InFlight
       ( FPhase.Returning.Interrupted
           ( StopReason.BatteryLow
@@ -652,13 +652,13 @@ batteryLowEvent
    * Missions[at](MissionState.Stopped(StopReason.BatteryLow))
 
   :: MissionFlight.Flying
-  => FPhase.Approaching(RouteEntry#e)
+  => FPhase.Approaching(RouteEntry #e)
   -> FPhase.Returning.Interrupted(StopReason.BatteryLow * e)
 
-  => FPhase.Holding(RouteEntry#e)
+  => FPhase.Holding(RouteEntry #e)
   -> FPhase.Returning.Interrupted(StopReason.BatteryLow * e)
 
-  => FPhase.PilotControl(RouteEntry#e)
+  => FPhase.PilotControl(RouteEntry #e)
   -> FPhase.Returning.Interrupted(StopReason.BatteryLow * e)
   @after BatteryReserve Low
 
@@ -667,7 +667,7 @@ batteryLowEvent
 -- Spraying it marks a BreakPoint at the last position with a fix.
 gpsLostEvent
   :: Core
-  => SprayingRun(At#at) * Missions[at]
+  => SprayingRun(At #at) * Missions[at]
   -> Run.Idle * Missions[at](MissionState.Stopped(StopReason.GpsLost))
 
   :: InFlight(FPhase.{Approaching | Holding | Returning | PilotControl})
@@ -682,7 +682,7 @@ homeReachedEvent :: InFlight(FPhase.Returning) -> Run.Idle
 -- with last-known figures.
 linkLossEvent
   :: Core
-  => SprayingRun(At#at) * Missions[at] * AircraftLink.Connected(Feed.Stale)
+  => SprayingRun(At #at) * Missions[at] * AircraftLink.Connected(Feed.Stale)
   -> Run.Idle
    * Missions[at](MissionState.Stopped(StopReason.LinkLost))
    * AircraftLink.Disconnected
@@ -705,13 +705,13 @@ linkLossEvent
 -- the mission it was flying meanwhile; it only moves the mission on.
 
 -- It passed the last waypoint: the mission is Completed.
-flownAwayDoneEvent At#at
+flownAwayDoneEvent At #at
   :: Missions[at] => MissionState.{NotStarted | Stopped} -> MissionState.Completed
 
 -- It passed this waypoint. Where further along the route than the
 -- mission's BreakPoint, the mission is Stopped(LinkLost) at that waypoint;
 -- otherwise nothing changes.
-flownAwayToEvent At#at Point
+flownAwayToEvent At #at Point
   :: Missions[at] => MissionState.{NotStarted | Stopped} -> MissionState'
 
 ------------------------------------------------------------------------------------
@@ -726,7 +726,7 @@ __pattern Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
 -- A new device is appended, unlinked: selecting it links it. An existing
 -- one is rewritten in place; if it is the linked device, the link reopens
 -- on the new settings.
-saveDevice DeviceId#id DeviceName#n LinkSettings#s
+saveDevice DeviceId #id DeviceName #n LinkSettings #s
   :: Core
   => Devices
   // not Devices[id]
@@ -742,7 +742,7 @@ saveDevice DeviceId#id DeviceName#n LinkSettings#s
 
 -- Removing the linked device closes the link; removing LastDevice's device
 -- clears it.
-removeDevice DeviceId#id
+removeDevice DeviceId #id
   :: Core
   => Devices * LinkSession * AircraftLink * LastDevice
   // Devices[id] and not Armed
@@ -751,7 +751,7 @@ removeDevice DeviceId#id
 -- Links the device, closing the old link first, so a connected aircraft is
 -- dropped. On the linked device it reconnects; on a Failed one it retries.
 -- The device becomes LastDevice.
-selectDevice DeviceId#id
+selectDevice DeviceId #id
   :: Core
   => Devices[id] * LinkSession * AircraftLink * LastDevice
   // not Armed
@@ -766,23 +766,23 @@ closeLink
 
 -- The link to the aircraft comes up. The device records the aircraft's
 -- SystemId; the first frame arrives with it, so the feed starts Live.
-aircraftConnectedEvent Aircraft#a
+aircraftConnectedEvent Aircraft #a
   :: Core
-  => LinkSession.Open(DeviceId#id) * AircraftLink.Disconnected * Devices[id]
+  => LinkSession.Open(DeviceId #id) * AircraftLink.Disconnected * Devices[id]
   -> AircraftLink.Connected(a) * Devices[id](LastSystemId.Heard)
 
 -- The device could not open the link: the port is taken, the host is
 -- unknown, no serial port is attached or its use was refused.
-linkFailedEvent LinkFailure#f
+linkFailedEvent LinkFailure #f
   :: Core
-  => LinkSession.Open(DeviceId#id) * AircraftLink.Disconnected
+  => LinkSession.Open(DeviceId #id) * AircraftLink.Disconnected
   -> LinkSession.Failed(id * f)
 
 -- The aircraft reports a new home: at its first GPS fix, at each arming,
 -- or when the pilot resets it.
-homeSetEvent Point#p :: AircraftLink.Connected => HomePoint -> HomePoint.Known(p)
+homeSetEvent Point #p :: AircraftLink.Connected => HomePoint -> HomePoint.Known(p)
 
-telemetryFrameEvent AircraftStatus#s
+telemetryFrameEvent AircraftStatus #s
   :: AircraftLink.Connected
   => Feed.Live
   -> Feed.Live(LinkQuality') * s * BatteryReserve'
@@ -794,7 +794,7 @@ telemetryLostEvent
   -> Feed.Stale
   @after TelemetryAge 3
 
-telemetryBackEvent AircraftStatus#s
+telemetryBackEvent AircraftStatus #s
   :: AircraftLink.Connected => Feed.Stale -> Feed.Live * s * BatteryReserve'
 
 ------------------------------------------------------------------------------------

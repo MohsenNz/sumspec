@@ -28,7 +28,7 @@ clamp
 reset :: Counter(#n) // n == 0 -> Counter(15) // n > 0 -> Counter(0)
 
 -- A guard group can be nested under each shared path branch.
-adjust Int#otherwise
+adjust Int #otherwise
   :: App
   => Mode.Manual * Counter(#n)
   // n < otherwise

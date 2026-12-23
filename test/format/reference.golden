@@ -216,7 +216,7 @@ Operators = [OperatorCode by StoreId]
 StaffStores = [StoreId]
 
 -- Rule: valid style for event
-importOperator StoreId#s OperatorCode#code
+importOperator StoreId #s OperatorCode #code
   :: Account.Present => Operators // not Operators[s] -> +Operators[s](code)
 
 -- Rule: turn this:
@@ -251,21 +251,21 @@ deleteUser   :: Account.Present -> Account.Absent
 
 -- Rule: valid format
 login
-  TokenId#t
+  TokenId #t
   :: Panel.Enabled
   => Sessions // not Sessions[t]
   -> +Sessions[t](Session.Live)
 
 -- Rule: valid format
-logout TokenId#t :: Sessions[t](Session.Live) -> -Sessions[t]
-sessionExpired TokenId#t :: Sessions[t] => Session.Live -> Session.Expired
+logout TokenId #t :: Sessions[t](Session.Live) -> -Sessions[t]
+sessionExpired TokenId #t :: Sessions[t] => Session.Live -> Session.Expired
 
 -- Rule: this is invalid.
 -- changePassword TokenId#t
 --   :: Panel.Enabled => Sessions[t](Session.Live)
 --   -> PasswordHash' * Sessions([])
 -- turn it into:
-changePassword TokenId#t
+changePassword TokenId #t
   :: Panel.Enabled
   => Sessions[t](Session.Live)
   -> PasswordHash' * Sessions([])
@@ -274,20 +274,20 @@ resetPassword :: Panel.Enabled -> Panel.Enabled(PasswordHash' * Sessions([]))
 
 -- Rule: align grouped events when the difference between shortest and longest names
 -- is not more than 6 characters
-syncRoles       Roles#rs  :: Roles  -> rs
-syncPermissions Direct#ps :: Direct -> ps
+syncRoles       Roles #rs  :: Roles  -> rs
+syncPermissions Direct #ps :: Direct -> ps
 
 -- TODO
-syncRolePermissions PanelRoleId#r RolePermissions#gs :: Roles[r] -> Roles[r](gs)
-replaceOperators   Operators#ops   :: Operators   -> ops
-replaceStaffStores StaffStores#ids :: StaffStores -> ids
+syncRolePermissions PanelRoleId #r RolePermissions #gs :: Roles[r] -> Roles[r](gs)
+replaceOperators   Operators #ops   :: Operators   -> ops
+replaceStaffStores StaffStores #ids :: StaffStores -> ids
 
-replaceAccess Operators#ops StaffStores#ids
+replaceAccess Operators #ops StaffStores #ids
   :: Account.Present => Operators * StaffStores -> ops * ids
 
 -- The authenticated active terminal supplies its own active store.
-authorizeOperator StoreId#s OperatorCode#code
-  :: Operators[s] => OperatorCode#saved // saved == code -> OperatorCode
+authorizeOperator StoreId #s OperatorCode #code
+  :: Operators[s] => OperatorCode #saved // saved == code -> OperatorCode
 
 Enrollment
   = Unissued
@@ -318,20 +318,20 @@ KioskGrants = [KioskGrant by AttemptId]
 KioskGrant  = RequestHash * Deadline * Envelope
 
 -- Rule: valid
-invitePos Time#now
+invitePos Time #now
   :: Enrollment.Unissued
   -> Enrollment.Open(DeviceKind.Pos * Deadline(now + 600))
 
 -- Rule: valid
-inviteKiosk Time#now
+inviteKiosk Time #now
   :: Enrollment.Unissued
   -> Enrollment.Open(DeviceKind.Kiosk * Deadline(now + 600))
 
-cancel Time#now
+cancel Time #now
   :: Enrollment.Open(Deadline(#end)) // now < end -> Enrollment.Cancelled
 
 -- Rule: valid
-redeem Time#now Identity#who
+redeem Time #now Identity #who
   :: Enrollment.Open(DeviceKind.Pos * Deadline(#end)) // now < end
   -> Enrollment.Paired
       ( Deadline(end)
@@ -352,44 +352,44 @@ redeem Time#now Identity#who
 
 -- Rule: valid
 replayRedemption
-  Time#now
-  Identity(Installation#i * Key#k)
+  Time #now
+  Identity(Installation #i * Key #k)
   :: Enrollment.Paired
-  => Deadline(#end) * Identity(Installation#saved * Key#key)
+  => Deadline(#end) * Identity(Installation #saved * Key #key)
   // now < end and i == saved and k == key and not Device.Kiosk(Assignment.Revoked)
   -> Identity
 
 -- Fresh signed installation requests outlive the pairing code.
-bootstrap Nonce#n Time#now
+bootstrap Nonce #n Time #now
   :: Enrollment.Paired
   => Proofs
   // not Proofs[n] and not Device.Kiosk(Assignment.Revoked)
   -> +Proofs[n](now + 601)
 
-proofExpired Nonce#n Time#now :: Proofs[n](#end) // now >= end -> -Proofs[n]
+proofExpired Nonce #n Time #now :: Proofs[n](#end) // now >= end -> -Proofs[n]
 bindBroker   :: Broker.Unbound -> Broker.Bound
 revokeBroker :: Broker.Bound   -> Broker.Revoked
 
 -- Rule: make at least a single line after multi-lines definitions, and
 --       make sure there is a single empty line before it.
-configure Revision(#expected) Terminal#t
+configure Revision(#expected) Terminal #t
   :: Enrollment.Paired
   => Device.Kiosk(Revision(#r) * Assignment.{Enrolled | Configured | Suspended})
   // r == expected and not Broker.Revoked
   -> Device.Kiosk(Revision(r + 1) * Assignment.Configured(t))
 
 activate Revision(#expected) :: Enrollment.Paired
-  => Device.Kiosk(Revision(#r) * Assignment.Configured(Terminal#t))
+  => Device.Kiosk(Revision(#r) * Assignment.Configured(Terminal #t))
   // r == expected and not Broker.Revoked
   -> Device.Kiosk(Revision(r + 1) * Assignment.Active(t))
 
 suspend Revision(#expected) :: Enrollment.Paired
-  => Device.Kiosk(Revision(#r) * Assignment.Active(Terminal#t))
+  => Device.Kiosk(Revision(#r) * Assignment.Active(Terminal #t))
   // r == expected and not Broker.Revoked
   -> Device.Kiosk(Revision(r + 1) * Assignment.Suspended(t))
 
 reactivate Revision(#expected) :: Enrollment.Paired
-  => Device.Kiosk(Revision(#r) * Assignment.Suspended(Terminal#t))
+  => Device.Kiosk(Revision(#r) * Assignment.Suspended(Terminal #t))
   // r == expected and not Broker.Revoked
   -> Device.Kiosk(Revision(r + 1) * Assignment.Active(t))
 
@@ -414,23 +414,23 @@ __pattern KioskReceipts
       )
 
 -- Rule: in multi-lines type like ActiveKiosk the sub items get indentation more than ActiveKiosk itself
-provisionKiosk Revision(#v) Terminal#terminal AttemptId#a RequestHash#h Time#now
+provisionKiosk Revision(#v) Terminal #terminal AttemptId #a RequestHash #h Time #now
   :: Central
   => ActiveKiosk
       ( Revision(#r)
-      * Assignment.Active(Terminal#t)
+      * Assignment.Active(Terminal #t)
       * KioskGrants
       )
    * KioskReceipts
   // r == v and t == terminal and not Enrollment.Paired(Device.Kiosk(KioskGrants[a]))
   -> ActiveKiosk(+KioskGrants[a](h * Deadline(now + 30)))
 
-replayCheckout Revision(#v) Terminal#terminal AttemptId#a RequestHash#h Time#now
+replayCheckout Revision(#v) Terminal #terminal AttemptId #a RequestHash #h Time #now
   :: Central
   => ActiveKiosk
       ( Revision(#r)
-      * Assignment.Active(Terminal#t)
-      * KioskGrants[a](RequestHash#saved * Deadline(#end))
+      * Assignment.Active(Terminal #t)
+      * KioskGrants[a](RequestHash #saved * Deadline(#end))
       )
    * KioskReceipts
   // r == v and t == terminal and saved == h and now < end

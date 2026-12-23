@@ -18,13 +18,13 @@ Request
   | ChangesRequested
   | Approved Amount
 
-submit Amount#amount
+submit Amount #amount
   :: Request.Draft
   // amount >= 1000
   -> Request.InReview(amount)
   // otherwise
   -> Request.Approved(amount)
 
-approve :: Request.InReview(Amount#a) -> Request.Approved(a)
+approve :: Request.InReview(Amount #a) -> Request.Approved(a)
 requestChanges :: Request.InReview -> Request.ChangesRequested
 revise :: Request.ChangesRequested -> Request.Draft

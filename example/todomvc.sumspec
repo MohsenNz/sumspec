@@ -66,7 +66,7 @@ ItemsLeft = Count
 ClearCompleted = Hidden | Shown
 Filter = All | Active | Completed
 
-startTyping Text#t :: NewTodo.Blank -> NewTodo.Typing(t)
+startTyping Text #t :: NewTodo.Blank -> NewTodo.Typing(t)
 
 addTodo
   :: App
@@ -80,7 +80,7 @@ addTodo
   -> Screen.WithTodos(Todos' * ToggleAll.NotAllDone * Footer(ItemsLeft(n + 1)))
    * NewTodo.Blank
 
-toggleTodo TodoId#id
+toggleTodo TodoId #id
   :: Todos[id]
   => Completion.Active
   -> Completion.Completed
@@ -92,16 +92,16 @@ toggleAll
   :: ToggleAll.NotAllDone -> ToggleAll.AllDone
   :: ToggleAll.AllDone -> ToggleAll.NotAllDone
 
-startEditing TodoId#id
+startEditing TodoId #id
   :: Todos[id] => Title(#title) * RowMode.Viewing -> RowMode.Editing(EditText(title))
 
-finishEditing TodoId#id
+finishEditing TodoId #id
   :: Todos[id] => RowMode.Editing(EditText(#e)) -> Title(e) * RowMode.Viewing
 
-cancelEditing TodoId#id :: Todos[id] => RowMode.Editing -> RowMode.Viewing
+cancelEditing TodoId #id :: Todos[id] => RowMode.Editing -> RowMode.Viewing
 
-deleteTodo TodoId#id
-  :: Screen.WithTodos(Todos#ts[id])
+deleteTodo TodoId #id
+  :: Screen.WithTodos(Todos #ts[id])
   // ts.len > 1
   -> Screen.WithTodos(-Todos[id] * ToggleAll' * Footer')
   // ts.len == 1

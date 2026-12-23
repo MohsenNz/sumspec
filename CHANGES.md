@@ -300,6 +300,10 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- The formatter adds a space before bindings in inputs and patterns, as
+  in `Id #id`. Bare bindings such as `Count(#n)` stay compact. The checker
+  accepts both `Id#id` and `Id #id` without a spacing warning.
+
 - Formatting preserves valid multiline definitions while enforcing spacing,
   alignment and wrapping. CI checks the examples and current Parvaz specs.
 - Expanded constructors put the opening parenthesis beside the first
@@ -453,8 +457,7 @@ release" in `VERSIONING.md`).
 - The checker reports a missing or repeated `__init` (in place of the
   missing `App`), and a prime, naming, name or element path in it. The
   warnings about list elements walk from the root.
-- `sumspec check` warns about a space before a prime or a naming
-  (`A '`, `Text #t`).
+- `sumspec check` warns about a space before a prime (`A '`).
 - The checker reports:
   - an input whose type is unknown, and an event defined twice;
   - unknown names, names given twice or on the target side, and names

@@ -710,9 +710,8 @@ character     = ? any Unicode character ? ;
      (L[id], or L[each] for every element that matches), and a key for a
      named list without one. See "Keys" and "Element paths" in
      sumspec.md;
-   - a space before a prime or a naming (A ', Text #t); it's read the
-     same, and the canonical form writes A' and Text#t. See "Source and
-     target" and "Named values" in sumspec.md;
+   - a space before a prime (A '), which is read as A'. See "Source and
+     target" in sumspec.md;
    - a variant of a type inside the root that the app never reaches:
      neither __init nor a transition that can happen puts the app
      there. A part that takes its default reaches only what the default

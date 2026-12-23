@@ -1,5 +1,5 @@
--- A prime or a naming goes right after the pattern before it; a space
--- there is read the same, so the checker only warns.
+-- A space before a prime warns. Both spaced and unspaced bindings
+-- are valid in inputs, nested arguments and after parentheses.
 __atomics { A Id Name Text }
 __events { primed named inArgs afterParens tabbed lineStart fine }
 
@@ -9,8 +9,8 @@ App = A * Holder * Ref
 Holder = Empty | Full Text
 Ref = Id * Name
 
--- Warns: a space before a prime, before a naming in the input, inside
--- arguments and after parentheses, a tab, and a prime on its own line.
+-- Only primed and lineStart warn, even when a tab precedes a binding
+-- or the same pattern contains bindings written both ways.
 primed :: App -> App(A ')
 named Text #t :: Holder.Empty -> Holder.Full(t)
 inArgs Ref(Id #i * Name#n) :: App -> App
@@ -19,5 +19,5 @@ tabbed Text	#t :: Holder.Empty -> Holder.Full(t)
 lineStart :: App -> App(A
 ')
 
--- Fine: no space.
+-- A prime touching its pattern is fine.
 fine Ref(Id#i * Name#n)#r :: App -> App(A')
