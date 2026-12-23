@@ -93,8 +93,12 @@ nodes declarations source = let (ns, g, _) = scan source in (ns, g)
             if c == '@' && not declarations
               then case scanArguments (T.unpack r) of
                 Right (n, _) ->
-                  let (args, after) = T.splitAt n r
-                  in  (T.unwords (filter (not . T.null) [prefix, T.strip args]), after)
+                  let
+                    args = T.stripEnd (T.take n r)
+                    -- Keep padding before a trailing comment in the gap.
+                    after = T.drop (T.length args) r
+                  in
+                    (T.unwords (filter (not . T.null) [prefix, T.stripStart args]), after)
                 Left _ -> (prefix, r)
               else (prefix, r)
       | isAsciiLower c
@@ -116,12 +120,14 @@ nodes declarations source = let (ns, g, _) = scan source in (ns, g)
 data Gap = Gap
   { startsLine :: Bool
   , suffixComment :: Text
+  , sourceEnd :: Int
+  , commentPadding :: Int
   , continuations :: [Text]
   , leadingComments :: [Text]
   }
 
 emptyGap :: Gap
-emptyGap = Gap False "" [] []
+emptyGap = Gap False "" 0 0 [] []
 
 endColumn :: Text -> Int
 endColumn = T.length . T.takeWhileEnd (/= '\n')
@@ -148,6 +154,8 @@ readGap col raw = case T.lines raw of
       Gap
         (T.any (== '\n') raw)
         suffix
+        col
+        (indent first)
         (map T.strip more)
         (if T.null suffix then dropWhile T.null leading else leading)
 
@@ -159,18 +167,28 @@ boundary indent g =
   breakLine
     False
     indent
-    0
+    (sourceEnd g)
     g {continuations = [], leadingComments = continuations g <> leadingComments g}
 
 breakLine :: Bool -> Int -> Int -> Gap -> Text
-breakLine blank indent col (Gap _ suffix more notes) =
-  (if T.null suffix then "" else "  " <> suffix)
+breakLine blank indent col g =
+  (if T.null suffix then "" else spaces separation <> suffix)
     <> foldMap (continuation <>) more
     <> (if blank then "\n" else "")
     <> foldMap renderNote (if blank then dropWhile T.null notes else notes)
     <> newline
   where
-    continuation = "\n" <> spaces (col + 2)
+    suffix = suffixComment g
+    original = sourceEnd g
+    padding = commentPadding g
+    more = continuations g
+    notes = leadingComments g
+    -- Retain a manually chosen column when formatting changes the code
+    -- before it. Never pull a comment closer than the normal two spaces.
+    separation
+      | padding >= 2 = max 2 (original + padding - col)
+      | otherwise = 2
+    continuation = "\n" <> spaces (col + separation)
     newline = "\n" <> spaces indent
     renderNote t = if T.null t then "\n" else newline <> t
 

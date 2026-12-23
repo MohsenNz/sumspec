@@ -11,6 +11,17 @@ at 85 characters where possible. It preserves token spelling, parentheses,
 comments and opaque annotation arguments. It keeps one empty line between
 comment paragraphs.
 
+Trailing comments normally have two spaces before `--`. You can add
+spaces to align them by hand. The formatter preserves that padding and
+leaves unaligned comments alone.
+
+```sumspec
+LogTag       -- the part of the app that wrote it
+  = Link     -- the link opening, failing, closing
+  | Mavlink  -- the app's exchange with the aircraft
+  | Crash    -- the app stopped
+```
+
 Each atomic type and each event name in `__events` gets its own line.
 Consecutive single-line definitions of the same kind form a group. Comments,
 changes of kind and multiline definitions start new groups. One blank line

@@ -300,6 +300,8 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- The formatter preserves manual alignment of trailing comments.
+
 - The formatter adds a space before bindings in inputs and patterns, as
   in `Id #id`. Bare bindings such as `Count(#n)` stay compact. The checker
   accepts both `Id#id` and `Id #id` without a spacing warning.

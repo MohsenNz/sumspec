@@ -131,6 +131,27 @@ formatLayouts =
         "__atomics\n{ A\n\n B }\n\n__events {go\n stop}\nX = A\n\nLongOne = B"
     , preserve "short inline sum" "Completion = Active | Completed"
     , preserve "short expanded sum" "Completion\n  = Active\n  | Completed"
+    , preserve
+        "preserve manually aligned comments on a sum and its variants"
+        ( T.intercalate
+            "\n"
+            [ "LogTag       -- the part of the app that wrote it"
+            , "  = Link     -- the link opening, failing, closing"
+            , "  | Mavlink  -- the app's exchange with the aircraft"
+            , "  | Vehicle  -- the aircraft's own words"
+            , "  | Storage  -- saved missions and devices"
+            , "  | Basemap  -- the basemap's tiles"
+            , "  | Crash    -- the app stopped; written before it went"
+            ]
+        )
+    , preserve
+        "leave unaligned comments unaligned"
+        "LogTag  -- source\n  = Link  -- link\n  | Mavlink  -- traffic"
+    , canonical
+        "keep the comment column when the code changes width"
+        "LogTag       -- source\n  =Link      -- link\n             -- continued\n  | Mavlink  -- traffic"
+        "LogTag       -- source\n  = Link     -- link\n             -- continued\n  | Mavlink  -- traffic"
+    , preserve "padding after an annotation" "A = B @tag value     -- note"
     , preserve "short expanded product" "Central\n  = Account\n  * Enrollment"
     , preserve
         "expanded payload"
@@ -201,7 +222,7 @@ formatLayouts =
     , body
         "leading and trailing comments"
         "X=A -- keep\n\n-- next\nY=B"
-        "X = A    -- keep\n   -- next\n\n Y = B"
+        "X = A  -- keep\n   -- next\n\n Y = B"
     , canonical
         "annotations and dispatch"
         "send\n Id#i\n :: Source\n -> Target\n >> core.receive( i )\n @tag   \"a -- b\""
