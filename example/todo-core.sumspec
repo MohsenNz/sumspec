@@ -45,6 +45,7 @@ toggleTodo TodoId#id
   :: Core
   => Todos[id](Completion.Active) * ItemsLeft(#n)
   -> Todos[id](Completion.Completed) * ItemsLeft(n - 1)
+
   => Todos[id](Completion.Completed) * ItemsLeft(#n)
   -> Todos[id](Completion.Active) * ItemsLeft(n + 1)
 

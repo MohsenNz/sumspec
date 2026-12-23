@@ -590,6 +590,7 @@ returnToHome
   :: MissionFlight.Flying
   => FPhase.Approaching(RouteEntry#e)
   -> FPhase.Returning.Interrupted(StopReason.Commanded * e)
+
   => FPhase.Holding(RouteEntry#e)
   -> FPhase.Returning.Interrupted(StopReason.Commanded * e)
 
@@ -621,6 +622,7 @@ manualControlTakenEvent
   :: MissionFlight.Flying
   => FPhase.Approaching(RouteEntry#e)
   -> FPhase.PilotControl(e)
+
   => FPhase.Holding(RouteEntry#e)
   -> FPhase.PilotControl(e)
 
@@ -652,8 +654,10 @@ batteryLowEvent
   :: MissionFlight.Flying
   => FPhase.Approaching(RouteEntry#e)
   -> FPhase.Returning.Interrupted(StopReason.BatteryLow * e)
+
   => FPhase.Holding(RouteEntry#e)
   -> FPhase.Returning.Interrupted(StopReason.BatteryLow * e)
+
   => FPhase.PilotControl(RouteEntry#e)
   -> FPhase.Returning.Interrupted(StopReason.BatteryLow * e)
   @after BatteryReserve Low
@@ -682,6 +686,7 @@ linkLossEvent
   -> Run.Idle
    * Missions[at](MissionState.Stopped(StopReason.LinkLost))
    * AircraftLink.Disconnected
+
   => Run.Active
       ( MissionFlight.
           { Arming
@@ -691,6 +696,7 @@ linkLossEvent
       )
    * AircraftLink.Connected(Feed.Stale)
   -> Run.Idle * AircraftLink.Disconnected
+
   => Run.Idle * AircraftLink.Connected(Feed.Stale)
   -> AircraftLink.Disconnected
   @after TelemetryAge 60
@@ -725,9 +731,11 @@ saveDevice DeviceId#id DeviceName#n LinkSettings#s
   => Devices
   // not Devices[id]
   -> +Devices[id](n * s)
+
   => Devices
   // Devices[id] and LinkSession.Open(id) and not Armed
   -> Devices[id](n * s) * AircraftLink.Disconnected
+
   => Devices
   // Devices[id] and not LinkSession.Open(id)
   -> Devices[id](n * s)

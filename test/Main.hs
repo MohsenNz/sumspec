@@ -172,6 +172,17 @@ formatLayouts =
         "e :: A -> B -- first\n-- second\n:: C -> D"
         "e\n  :: A -> B  -- first\n\n  -- second\n  :: C -> D"
     , preserve "shared path on signature line" "go :: Root\n  => A\n  -> B"
+    , canonical
+        "group adjacent one-line branches and separate multiline branches"
+        "e\n  :: A\n  => B\n  -> C\n  => D\n  -> E\n  => F\n  -> G\n  => H -> I\n\n  => J -> K\n  => L -> M\n  => N\n  -> O"
+        "e\n  :: A\n  => B\n  -> C\n\n  => D\n  -> E\n\n  => F\n  -> G\n\n  => H -> I\n  => J -> K\n  => L -> M\n\n  => N\n  -> O"
+    , canonical
+        "group short guarded branches separately under each shared path"
+        "e :: A => B // n > 0 -> C => D -> E :: F => G -> H => I -> J"
+        "e\n  :: A\n  => B // n > 0 -> C\n  => D -> E\n\n  :: F\n  => G -> H\n  => I -> J"
+    , preserve
+        "keep comments with their branches"
+        "e\n  :: A\n  => B -> C  -- first\n\n  -- second\n  => D\n  // n > 0\n  -> E"
     , preserve "named pattern" "__pattern Pair\n  = Both\n      ( A\n      * B\n      )"
     , preserve "named path" "__path Shared\n  = Page.Home\n  / Items"
     , canonical

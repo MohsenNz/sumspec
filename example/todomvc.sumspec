@@ -73,6 +73,7 @@ addTodo
   => Screen.NoTodos * NewTodo.Typing(#text)
   // text != ""
   -> Screen.WithTodos(ToggleAll.NotAllDone * Footer(ItemsLeft(1))) * NewTodo.Blank
+
   -- One more active todo: the count of items left goes up by one.
   => Screen.WithTodos(Footer(ItemsLeft(#n))) * NewTodo.Typing(#text)
   // text != ""
@@ -83,6 +84,7 @@ toggleTodo TodoId#id
   :: Todos[id]
   => Completion.Active
   -> Completion.Completed
+
   => Completion.Completed
   -> Completion.Active
 

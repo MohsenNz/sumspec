@@ -216,6 +216,7 @@ declineAttempt AttemptId#id
   => Basket.Open(TenderSlot.InFlight(#active)) * Attempts[id](AttemptStatus.Sent)
   // active == id
   -> Basket.Open(TenderSlot.Available) * Attempts[id](AttemptStatus.Declined)
+
   => Basket.Open(TenderSlot.Unresolved(#active))
    * Attempts[id](AttemptStatus.Unknown)
   // active == id
@@ -237,6 +238,7 @@ confirmAttempt AttemptId#id PaidAmount(#paid)
       * TenderSlot.Available
       )
    * Attempts[id](AttemptStatus.Confirmed(PaidAmount(paid)))
+
   => Basket.Open(Remaining(#due) * TenderSlot.Unresolved(#active))
    * Attempts[id](TenderAmount(#amount) * AttemptStatus.Unknown)
   // active == id and paid == amount and paid < due
@@ -257,6 +259,7 @@ reconcileNoDebit AttemptId#id ReconciliationEvidence#evidence
   // active == id
   -> Basket.Open(TenderSlot.Available)
    * Attempts[id](AttemptStatus.NoDebit(evidence))
+
   => Basket.Open(TenderSlot.InFlight(#active))
    * Attempts[id](Provider.Sep * AttemptStatus.Sent)
   // active == id
@@ -301,6 +304,7 @@ finalizeSale
    * Attempts[id](AttemptStatus.Confirmed(PaidAmount(paid)))
    * +Sales[sale](checkout * lines * BasketTotalPrice(total) * receipt)
    * +Journal[event](sale * bytes * outbox)
+
   => Basket.Open
       ( CheckoutId#checkout
       * LineSnapshot#lines
@@ -337,6 +341,7 @@ parkUnpaid AttemptId#id
    * Attempts[id](Provider#provider * AttemptStatus.Unknown)
   // provider != Provider.Sep and active == id and total == due
   -> Basket.Empty * Attempts[id](AttemptStatus.ParkedUnknown)
+
   => Basket.Open
       ( BasketTotalPrice(#total)
       * Remaining(#due)
@@ -345,6 +350,7 @@ parkUnpaid AttemptId#id
    * Attempts[id](Provider.WalletV1 * AttemptStatus.Saved)
   // active == id and total == due
   -> Basket.Empty * Attempts[id](AttemptStatus.ParkedSaved)
+
   => Basket.Open
       ( BasketTotalPrice(#total)
       * Remaining(#due)

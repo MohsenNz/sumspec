@@ -308,6 +308,8 @@ release" in `VERSIONING.md`).
   keeps a blank line between separate comment paragraphs.
 - The formatter groups consecutive one-line `:: Source -> Target` transitions
   and separates other transitions with one empty line.
+- Under a shared path, the formatter groups one-line `=>` branches and
+  separates multiline branches with an empty line.
 
 - Added `sumspec fmt FILE`, with `--write` for in-place formatting and
   `--check` for CI, and whole-document formatting in the language server.

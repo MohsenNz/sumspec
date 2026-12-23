@@ -77,6 +77,21 @@ advance
   :: Order => Approved -> Shipped
 ```
 
+When a shared path has multiple `=>` branches, each branch starts on a new
+line. Consecutive one-line branches stay together. One empty line separates
+branches if either spans multiple lines.
+
+```sumspec
+advance
+  :: Order
+  => Draft
+  // amount > 0
+  -> Pending
+
+  => Pending -> Approved
+  => Approved -> Shipped
+```
+
 In a wrapped guard, `and` and `or` line up with the first condition after
 `//`. In multiline events, each annotation starts on its own line at the
 same indentation as `->`.

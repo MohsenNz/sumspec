@@ -508,6 +508,7 @@ eventCells ns = case break ((== "::") . key) ns of
 eventLayout :: Row -> Text
 eventLayout ns
   | _ : _ : _ <- transitions = renderTransitions
+  | _ : _ : _ <- filter isBranch body = renderTransitions
   | fits Patterns 0 ns = flat Patterns ns
   | first : rest@(_ : _) <- splitBefore newClause ns
   , any ((== "::") . key) first
@@ -519,25 +520,33 @@ eventLayout ns
   where
     (headRow, body) = break ((== "::") . key) ns
     transitions = splitBefore ((== "::") . key) body
+    isBranch = (== "=>") . key
     heading = case headRow of
       name : args
         | not (fits Patterns 0 headRow) ->
             key name <> foldMap render (inputs args)
       _ -> flat Patterns headRow
     render r = line 2 r <> flow Patterns 2 2 r
-    renderTransitions = snd (foldl appendTransition (Nothing, heading) transitions)
-    -- Only adjacent, single-line source-to-target transitions share a group.
-    -- A comment introducing the next transition starts a new group.
-    appendTransition (previous, acc) r =
+    renderTransitions = renderGroup transition heading transitions
+    -- A shared path starts a fresh group. Each branch can wrap independently.
+    transition r = case splitBefore isBranch r of
+      path : branches@(_ : _ : _) ->
+        (False, renderGroup branch (flow Patterns 2 2 path) branches)
+      _ -> (map key (filter operator r) == ["->"], renderPart r)
+    branch r = (True, renderPart r)
+    renderPart r = case transitionRows r of
+      [] -> ""
+      row : rows -> flow Patterns 2 2 row <> foldMap render rows
+    -- Only plain transitions can group, but any single-line branch can.
+    renderGroup layout prefix = snd . foldl (appendPart layout) (Nothing, prefix)
+    appendPart layout (previous, acc) r =
       let
-        simple = fits Patterns 2 r && map key (filter operator r) == ["->"]
+        (canGroup, bodyText) = layout r
+        simple = canGroup && not (T.any (== '\n') bodyText)
         notes = firstGap r
         blank = case previous of
           Nothing -> False
           Just wasSimple -> not (wasSimple && simple && null (leadingComments notes))
-        bodyText = case transitionRows r of
-          [] -> ""
-          row : rows -> flow Patterns 2 2 row <> foldMap render rows
       in
         (Just simple, acc <> breakLine blank 2 (endColumn acc) notes <> bodyText)
     transitionRows r

@@ -91,6 +91,7 @@ edit Path#p
   :: Files[p]
   => FileState.Unmodified
   -> FileState.Modified
+
   => FileState.Staged
   -> FileState.StagedAndModified
 
@@ -106,6 +107,7 @@ restore Path#p
   :: Files[p]
   => FileState.Modified
   -> FileState.Unmodified
+
   => FileState.StagedAndModified
   -> FileState.Staged
 
@@ -115,6 +117,7 @@ commit
   :: Repository.Initialized
   => Head.Unborn * Operation.Idle * Files[each #p](FileState.Staged)
   -> Head.OnBranch * Branches' * Files[p](FileState.Unmodified)
+
   => Head.OnBranch * Operation.Idle * Files[each #p](FileState.Staged)
   -> Branches' * Files[p](FileState.Unmodified)
 

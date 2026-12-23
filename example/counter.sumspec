@@ -35,6 +35,7 @@ adjust Int#otherwise
   -> Counter(otherwise)
   // otherwise
   -> Counter(n)
+
   => Mode.Automatic * Counter(#n)
   // n > otherwise
   -> Counter(otherwise)

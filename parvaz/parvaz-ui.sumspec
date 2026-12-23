@@ -956,8 +956,10 @@ pointAdd core.Point#pt
   -> core.Plot.Drawn
    * ShapeSelection.Selected(Shape.Boundary)
    * PointHistory(Undo.Ready * Redo.Empty)
+
   => PlotController.Field * ShapeSelection.Selected
   -> core.Plot' * PointHistory(Undo.Ready * Redo.Empty)
+
   => PlotController.Field
    * ShapeSelection.Empty
    * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))
@@ -1021,6 +1023,7 @@ pointEnclose
    * ShapeSelection.Selected(Shape.Boundary)
    * core.Plot.Drawn(core.Boundary(core.Ring.Closeable))
   -> core.Plot.Drawn(core.Boundary') * PointHistory(Undo.Ready * Redo.Empty)
+
   => PlotController.Field * ShapeSelection.Selected(Shape.Marking) * core.Plot.Drawn
   -> core.Plot.Drawn(core.Markings')
    * ShapeSelection.Empty
@@ -1045,6 +1048,7 @@ setPlotController
   => PlotController.Field
   // core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))
   -> PlotController.Route * ShapeSelection.Selected(Shape.Boundary)
+
   => PlotController.Route
   -> PlotController.Field(PointType.BoundaryPoint)
    * ShapeSelection.Selected(Shape.Boundary)
