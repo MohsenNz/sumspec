@@ -340,6 +340,7 @@ redeem Time#now Identity#who
       * Broker.Unbound
       * Device.Pos
       )
+
   :: Enrollment.Open(DeviceKind.Kiosk * Deadline(#end)) // now < end
   -> Enrollment.Paired
       ( Deadline(end)

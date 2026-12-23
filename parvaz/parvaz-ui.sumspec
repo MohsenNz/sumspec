@@ -604,6 +604,7 @@ pagePlanBackToHome
   :: App(Page.Plan(PlanPage.{JustMap | ShowMission}))
   -> App(Page.Home)
   @control button_icon_f
+
   :: App(Page.Plan(PlanPage.ManualAircraft))
   // not Armed
   -> App(Page.Home)
@@ -622,6 +623,7 @@ exportLogs
   :: App(Page.Home)
   -> App
   @control menu_item
+
   :: App(Page.Logs)
   -> App
   @control button_icon
@@ -678,6 +680,7 @@ savePlot core.At#new core.MissionName#n
   -> Selected(new)
   >> core.addMission(new, n, p)
   @control name_prompt  -- floats over the canvas
+
   :: InPlan
       ( PlanPage.Plot
           ( PlotOrigin.Editing(#at)
@@ -694,6 +697,7 @@ cancelPlot
   -> InPlan(PlanPage.JustMap)
   @control button_icon  -- inside the panel
   @requiresConfirmation
+
   :: InPlan(PlanPage.Plot(PlotOrigin.Editing(#at)))
   -> Selected(at)
   @control button_icon
@@ -775,6 +779,7 @@ resumeMission
   >> core.resumeMission(at)
   @control button_icon_f
   @requiresConfirmation
+
   :: Running(core.At#at * core.MissionFlight.Flying(core.FPhase.Holding))
   -> App
   >> core.resumeMission(at)
@@ -795,6 +800,7 @@ cancelArming
   >> core.cancelArming
   @control button
   @requiresConfirmation
+
   :: Running(core.At#at * core.MissionFlight.Failed)
   -> Selected(at)
   >> core.cancelArming
@@ -829,6 +835,7 @@ core.manualControlTakenEvent
       )
   -> App
   @announce
+
   :: Running(core.MissionFlight.{Arming | Failed | Flying(core.FPhase.Returning)})
   -> InPlan(PlanPage.ManualAircraft)
   @announce
@@ -855,12 +862,15 @@ core.linkLossEvent
   :: Running(core.At#at)
   -> Selected(at)
   @announce
+
   :: InPlan(PlanPage.ManualAircraft)
   -> InPlan(PlanPage.JustMap)
   @announce
+
   :: InPlan(PlanPage.{JustMap | Plot | ShowMission})
   -> App
   @announce
+
   :: App(Page.{Home | Devices | Logs})
   -> App
   @announce
@@ -923,6 +933,7 @@ switchBatteryFigure
   :: BatteryFigure.Voltage
   -> BatteryFigure.Charge
   @control tile_tap
+
   :: BatteryFigure.Charge
   -> BatteryFigure.Voltage
   @control tile_tap
@@ -1200,6 +1211,7 @@ editDevice core.DeviceId#id
       )
   -> Form(DeviceOrigin.Existing(id) * n * LinkKind.Udp * p)
   @control button_icon  -- on the row
+
   :: App
       ( Page.Devices(DevicesPage.Listing)
       * core.Core
@@ -1211,6 +1223,7 @@ editDevice core.DeviceId#id
       )
   -> Form(DeviceOrigin.Existing(id) * n * LinkKind.Tcp * Host.Named(h) * p)
   @control button_icon
+
   :: App
       ( Page.Devices(DevicesPage.Listing)
       * core.Core
@@ -1249,6 +1262,7 @@ saveDevice core.DeviceId#now
   -> DeviceList
   >> core.saveDevice(now, n, core.LinkSettings.Udp(p))
   @control button
+
   :: Form
       ( DeviceOrigin.New
       * core.DeviceName#n
@@ -1259,10 +1273,12 @@ saveDevice core.DeviceId#now
   -> DeviceList
   >> core.saveDevice(now, n, core.LinkSettings.Tcp(h * p))
   @control button
+
   :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Serial * core.Baud#b)
   -> DeviceList
   >> core.saveDevice(now, n, core.LinkSettings.Serial(b))
   @control button
+
   :: Form
       ( DeviceOrigin.Existing(#id)
       * core.DeviceName#n
@@ -1273,6 +1289,7 @@ saveDevice core.DeviceId#now
   -> DeviceList
   >> core.saveDevice(id, n, core.LinkSettings.Udp(p))
   @control button
+
   :: Form
       ( DeviceOrigin.Existing(#id)
       * core.DeviceName#n
@@ -1284,6 +1301,7 @@ saveDevice core.DeviceId#now
   -> DeviceList
   >> core.saveDevice(id, n, core.LinkSettings.Tcp(h * p))
   @control button
+
   :: Form
       ( DeviceOrigin.Existing(#id)
       * core.DeviceName#n

@@ -120,6 +120,7 @@ newPlot
   :: Page.Plan
   => PMode.JustMap * Missions
   -> PMode.Plot(PlotOrigin.Draft * Plot.Empty) * Missions
+
   :: Page.Plan
   => PMode.ShowMission.List * Missions
   -> PMode.Plot(PlotOrigin.Draft * Plot.Empty) * Missions

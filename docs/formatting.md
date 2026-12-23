@@ -1,0 +1,101 @@
+# Formatting SumSpec files
+
+Use `sumspec fmt FILE` to preview formatted source or `sumspec fmt --write FILE`
+to update the file in place. Your editor's **Format Document** command uses
+the same rules through the SumSpec language server.
+
+## Spacing and grouping
+
+The formatter uses two spaces per indentation level and wraps long lines
+at 85 characters where possible. It preserves token spelling, parentheses,
+comments and opaque annotation arguments. It keeps one empty line between
+comment paragraphs.
+
+Each atomic type and each event name in `__events` gets its own line.
+Consecutive single-line definitions of the same kind form a group. Comments,
+changes of kind and multiline definitions start new groups. One blank line
+separates groups, with leading comments kept next to the definition they
+describe.
+
+Within a group, the formatter aligns compatible definitions when the
+longest and shortest names differ by at most six characters and the
+aligned lines fit within 85 characters.
+
+```sumspec
+Sessions = [Session by TokenId]
+Session  = Live | Expired
+Roles    = [RolePermissions by PanelRoleId]
+```
+
+## Types and constructors
+
+The formatter keeps valid single-line and multiline layouts. For example,
+both `Completion = Active | Completed` and the following form are valid.
+
+```sumspec
+Completion
+  = Active
+  | Completed
+```
+
+Sums with payloads always expand. The same six-character alignment rule
+applies to the names of variants that carry payloads.
+
+```sumspec
+Batch
+  = Idle
+  | Receiving Feed
+  | Received  Feed
+  | Pending
+  | Applied   Feed
+```
+
+When constructor arguments span multiple lines, the opening parenthesis
+starts a new line beside the first argument. The remaining `*` operators
+and closing parenthesis line up with it. A multiline initial state puts
+`__init` on its own line.
+
+```sumspec
+__init
+  :: Commerce
+      ( Lookup.Unread
+      * Basket.Empty
+      * Attempts([])
+      )
+```
+
+## Events and transitions
+
+Consecutive one-line `:: Source -> Target` transitions stay together.
+One empty line separates all other pairs of transitions.
+
+```sumspec
+advance
+  :: Draft -> Pending
+  :: Pending -> Approved
+
+  :: Order => Approved -> Shipped
+```
+
+In a wrapped guard, `and` and `or` line up with the first condition after
+`//`. In multiline events, each annotation starts on its own line at the
+same indentation as `->`.
+
+```sumspec
+close
+  :: Basket.Open
+  // ids.len > 0
+     and due > 0
+     and not Writeoffs[checkout]
+  -> Basket.Empty
+  @control button
+```
+
+## Checking formatting
+
+Run `sumspec fmt --check FILE` to check a file without changing it.
+The command exits with status 1 if the file needs formatting or has a
+syntax error. Parsing and type checking accept other layouts.
+
+This repository's CI checks the tracked specs in [example/](../example/)
+and [parvaz/](../parvaz/).

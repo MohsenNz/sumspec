@@ -306,6 +306,8 @@ release" in `VERSIONING.md`).
   argument. Multiline initial states put `__init` on its own line.
 - Wrapped guards align `and` and `or` with the first condition. The formatter
   keeps a blank line between separate comment paragraphs.
+- The formatter groups consecutive one-line `:: Source -> Target` transitions
+  and separates other transitions with one empty line.
 
 - Added `sumspec fmt FILE`, with `--write` for in-place formatting and
   `--check` for CI, and whole-document formatting in the language server.

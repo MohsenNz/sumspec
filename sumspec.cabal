@@ -14,6 +14,7 @@ build-type:         Simple
 extra-doc-files:
   CHANGES.md
   README.md
+  docs/formatting.md
 extra-source-files:
   app/overview-viewer.css
   app/overview-viewer.js

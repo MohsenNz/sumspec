@@ -507,6 +507,7 @@ eventCells ns = case break ((== "::") . key) ns of
 
 eventLayout :: Row -> Text
 eventLayout ns
+  | _ : _ : _ <- transitions = renderTransitions
   | fits Patterns 0 ns = flat Patterns ns
   | first : rest@(_ : _) <- splitBefore newClause ns
   , any ((== "::") . key) first
@@ -514,21 +515,37 @@ eventLayout ns
   , validClause first
   , all validContinuation rest =
       flat Patterns first <> foldMap render rest
-  | otherwise = heading <> foldMap transition (splitBefore ((== "::") . key) body)
+  | otherwise = renderTransitions
   where
     (headRow, body) = break ((== "::") . key) ns
+    transitions = splitBefore ((== "::") . key) body
     heading = case headRow of
       name : args
         | not (fits Patterns 0 headRow) ->
             key name <> foldMap render (inputs args)
       _ -> flat Patterns headRow
     render r = line 2 r <> flow Patterns 2 2 r
-    transition r
-      | fits Patterns 2 r && not (any annotation r) = render r
+    renderTransitions = snd (foldl appendTransition (Nothing, heading) transitions)
+    -- Only adjacent, single-line source-to-target transitions share a group.
+    -- A comment introducing the next transition starts a new group.
+    appendTransition (previous, acc) r =
+      let
+        simple = fits Patterns 2 r && map key (filter operator r) == ["->"]
+        notes = firstGap r
+        blank = case previous of
+          Nothing -> False
+          Just wasSimple -> not (wasSimple && simple && null (leadingComments notes))
+        bodyText = case transitionRows r of
+          [] -> ""
+          row : rows -> flow Patterns 2 2 row <> foldMap render rows
+      in
+        (Just simple, acc <> breakLine blank 2 (endColumn acc) notes <> bodyText)
+    transitionRows r
+      | fits Patterns 2 r && not (any annotation r) = [r]
       | rows <- splitBefore newClause r
       , all validContinuation rows =
-          foldMap render rows
-      | otherwise = foldMap render (splitBefore operator r)
+          rows
+      | otherwise = splitBefore operator r
     -- Keep an existing clause on one line, including an inline guard.
     -- A shared path and its branch may share a line only with the target.
     validContinuation [] = False

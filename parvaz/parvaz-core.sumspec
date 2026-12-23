@@ -533,6 +533,7 @@ resumeMission At#at
   :: Core
   => Run.Idle * Missions[at](MissionState.Stopped(BreakPoint#b)) * ReadyToFly
   -> Run.Active(at * MissionFlight.Arming(RouteEntry.FromBreakPoint(b)))
+
   :: Run.Active
   => at * MissionFlight.Flying(FPhase.Holding(RouteEntry#e))
   -> MissionFlight.Flying(FPhase.Approaching(e))
@@ -550,8 +551,10 @@ armedEvent
       ( MissionState.NotStarted
       * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0))
       )
+
   :: MissionFlight.Arming(RouteEntry.FromBreakPoint#bp)
   -> MissionFlight.Flying(FPhase.Approaching(bp))
+
   :: Core(Run.Idle)
   -> Core
   @after ArmState Armed
@@ -575,6 +578,7 @@ stopMission
   => SprayingRun(At#at) * Missions[at]
   -> InFlight(FPhase.Holding(RouteEntry.FromBreakPoint))
    * Missions[at](MissionState.Stopped(StopReason.Commanded))
+
   :: MissionFlight.Flying => FPhase.Approaching(RouteEntry#e) -> FPhase.Holding(e)
 
 -- The aircraft joins the route at its RouteEntry, and the sprayer opens.
@@ -613,11 +617,13 @@ manualControlTakenEvent
   => SprayingRun(At#at) * Missions[at]
   -> InFlight(FPhase.PilotControl(RouteEntry.FromBreakPoint))
    * Missions[at](MissionState.Stopped(StopReason.ManualTakeover))
+
   :: MissionFlight.Flying
   => FPhase.Approaching(RouteEntry#e)
   -> FPhase.PilotControl(e)
   => FPhase.Holding(RouteEntry#e)
   -> FPhase.PilotControl(e)
+
   :: Run.Active(MissionFlight.{Arming | Failed | Flying(FPhase.Returning)})
   -> Run.Idle
 
@@ -642,6 +648,7 @@ batteryLowEvent
           )
       )
    * Missions[at](MissionState.Stopped(StopReason.BatteryLow))
+
   :: MissionFlight.Flying
   => FPhase.Approaching(RouteEntry#e)
   -> FPhase.Returning.Interrupted(StopReason.BatteryLow * e)
@@ -658,6 +665,7 @@ gpsLostEvent
   :: Core
   => SprayingRun(At#at) * Missions[at]
   -> Run.Idle * Missions[at](MissionState.Stopped(StopReason.GpsLost))
+
   :: InFlight(FPhase.{Approaching | Holding | Returning | PilotControl})
   -> Run.Idle
   @after GPSFix (NoFix | Fix2D)

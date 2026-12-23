@@ -152,6 +152,25 @@ formatLayouts =
         "Choice\n  = A\n  -- First\n\n\n  -- Second\n  | B"
         "Choice\n  = A\n  -- First\n\n  -- Second\n  | B"
     , preserve "expanded event" "login\n  Token#t\n  :: A\n  => B // n < Limit\n  -> C"
+    , canonical
+        "separate expanded and compact transitions by one blank line"
+        "e\n  :: A\n  => B\n  -> C\n  :: D\n  => E\n  -> F\n\n\n  :: G -> H\n  :: I => J -> K"
+        "e\n  :: A\n  => B\n  -> C\n\n  :: D\n  => E\n  -> F\n\n  :: G -> H\n\n  :: I => J -> K"
+    , canonical
+        "group simple transitions even when the event fits on one line"
+        "e :: A -> B :: C -> D"
+        "e\n  :: A -> B\n  :: C -> D"
+    , canonical
+        "only adjacent single-line source and target pairs share a group"
+        "e\n  :: A -> B\n\n  :: C -> D\n  :: E -> F\n  :: G => H -> I\n  :: J\n  -> K\n  :: L\n  -> M"
+        "e\n  :: A -> B\n  :: C -> D\n  :: E -> F\n\n  :: G => H -> I\n\n  :: J\n  -> K\n\n  :: L\n  -> M"
+    , preserve
+        "guards and dispatches interrupt simple groups"
+        "e\n  :: A -> B\n\n  :: C // n > 0 -> D\n\n  :: E -> F >> core.go\n\n  :: G -> H\n  :: I -> J"
+    , canonical
+        "keep transition comments attached"
+        "e :: A -> B -- first\n-- second\n:: C -> D"
+        "e\n  :: A -> B  -- first\n\n  -- second\n  :: C -> D"
     , preserve "shared path on signature line" "go :: Root\n  => A\n  -> B"
     , preserve "named pattern" "__pattern Pair\n  = Both\n      ( A\n      * B\n      )"
     , preserve "named path" "__path Shared\n  = Page.Home\n  / Items"
