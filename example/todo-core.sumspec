@@ -27,23 +27,12 @@ __events {
 -- The app starts with no active todo.
 __init :: Core(Todos([]) * ItemsLeft(0))
 
-Core
-  = Todos
-  * ItemsLeft
-
-Todos = [Todo by TodoId]
-
-Todo
-  = Title
-  * Completion
-
-Title = Text
-
-Completion
-  = Active
-  | Completed
-
-ItemsLeft = Count
+Core       = Todos * ItemsLeft
+Todos      = [Todo by TodoId]
+Todo       = Title * Completion
+Title      = Text
+Completion = Active | Completed
+ItemsLeft  = Count
 
 -- One more active todo: the count of items left goes up by one.
 addTodo TodoId#id Title#t
@@ -60,12 +49,8 @@ toggleTodo TodoId#id
   -> Todos[id](Completion.Active) * ItemsLeft(n + 1)
 
 toggleAll :: Core -> Core(Todos' * ItemsLeft')
-
-rename TodoId#id Title#t
-  :: Todos[id] => Title // t != "" -> t
-
-deleteTodo TodoId#id
-  :: Core => Todos[id] -> -Todos[id] * ItemsLeft'
+rename TodoId#id Title#t :: Todos[id] => Title // t != "" -> t
+deleteTodo TodoId#id :: Core => Todos[id] -> -Todos[id] * ItemsLeft'
 
 -- Only completed todos go, so the count of items left stays.
 clearCompleted :: Core => Todos -> -Todos[each](Completion.Completed)

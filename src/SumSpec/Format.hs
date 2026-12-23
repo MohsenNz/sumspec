@@ -1,11 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Layout for source files. Unlike the diagnostic pretty printer this
--- keeps the spelling of tokens, parentheses and the trivia between them.
+-- preserves token spelling, comments and intentional multiline layouts.
 module SumSpec.Format (formatSpec) where
 
 import Data.Char (isAlphaNum, isAsciiLower, isSpace)
-import Data.List (mapAccumL, transpose)
+import Data.List (groupBy, mapAccumL, transpose)
 import Data.Text (Text)
 import Data.Text qualified as T
 import SumSpec.Parser
@@ -40,7 +40,7 @@ spaces n = T.replicate n " "
 
 -- A bracketed expression is one node. The gap before the closing
 -- delimiter belongs to the group, including any final line comments.
-data Node = Node {key :: Text, gap :: Text, inside :: [Node], closingGap :: Text}
+data Node = Node {key :: Text, gap :: Gap, inside :: [Node], closingGap :: Gap}
 
 type Row = [Node]
 
@@ -52,21 +52,24 @@ close _ = ""
 
 -- The parser has already validated each slice. Keep strings and annotation
 -- arguments opaque, including any brackets or comment markers inside them.
-nodes :: Bool -> Text -> (Row, Text)
+nodes :: Bool -> Text -> (Row, Gap)
 nodes declarations source = let (ns, g, _) = scan source in (ns, g)
   where
     scan s =
-      let (g, rest) = trivia s
-      in  case T.uncons rest of
-            Nothing -> ([], g, "")
-            Just (c, cs) | c `elem` (")]}" :: String) -> ([], g, cs)
-            _ ->
-              let
-                (k, after) = token rest
-                (children, end, next) = if T.null (close k) then ([], "", after) else scan after
-                (more, lastGap, left) = scan next
-              in
-                (Node k g children end : more, lastGap, left)
+      let
+        (raw, rest) = trivia s
+        g = readGap (endColumn (T.dropEnd (T.length s) source)) raw
+      in
+        case T.uncons rest of
+          Nothing -> ([], g, "")
+          Just (c, cs) | c `elem` (")]}" :: String) -> ([], g, cs)
+          _ ->
+            let
+              (k, after) = token rest
+              (children, end, next) = if T.null (close k) then ([], emptyGap, after) else scan after
+              (more, lastGap, left) = scan next
+            in
+              (Node k g children end : more, lastGap, left)
     trivia s =
       let (ws, r) = T.span isSpace s
       in  if "--" `T.isPrefixOf` r
@@ -107,27 +110,72 @@ nodes declarations source = let (ns, g, _) = scan source in (ns, g)
         c = T.head s
         ident x = isAlphaNum x || x == '_'
 
--- Render a forced line boundary. The first comment on the same line
--- stays with the preceding token. Blank lines separate comment groups.
-boundary :: Int -> Text -> Text
-boundary indent g = case T.splitOn "\n" g of
+-- Preserve the distinction used by hover: lines aligned under an
+-- inline comment continue that comment. A newline within a definition
+-- requests expansion, while grouping between definitions is automatic.
+data Gap = Gap
+  { startsLine :: Bool
+  , suffixComment :: Text
+  , continuations :: [Text]
+  , leadingComments :: [Text]
+  }
+
+emptyGap :: Gap
+emptyGap = Gap False "" [] []
+
+endColumn :: Text -> Int
+endColumn = T.length . T.takeWhileEnd (/= '\n')
+
+readGap :: Int -> Text -> Gap
+readGap col raw = case T.lines raw of
+  [] -> emptyGap
   first : rest ->
     let
-      inline = if T.null (T.strip first) then "" else "  " <> T.strip first
-      go [] = "\n" <> spaces indent
-      go [""] = go []
-      go (x : xs)
-        | T.null x = "\n" <> go (dropWhile T.null xs)
-        | otherwise = "\n" <> spaces indent <> x <> go xs
+      suffix = T.strip first
+      indent = T.length . T.takeWhile isSpace
+      aligned t = not (T.null suffix) && indent t == col + indent first
+      (more, notes) = span (\t -> not (T.all isSpace t) && aligned t) rest
+      -- Retain one empty line between comment paragraphs, including
+      -- between an inline comment and a separate block of documentation.
+      paragraphs [] = []
+      paragraphs (t : ts)
+        | T.null t = case dropWhile T.null ts of
+            [] -> []
+            remaining -> "" : paragraphs remaining
+        | otherwise = t : paragraphs ts
+      leading = paragraphs (map T.strip notes)
     in
-      inline <> go (map T.strip rest)
-  [] -> ""
+      Gap
+        (T.any (== '\n') raw)
+        suffix
+        (map T.strip more)
+        (if T.null suffix then dropWhile T.null leading else leading)
 
-broken :: Text -> Bool
-broken g = T.any (== '\n') g || "--" `T.isInfixOf` g
+hasComments :: Gap -> Bool
+hasComments g = not (T.null (suffixComment g) && null (leadingComments g))
 
-firstGap :: Row -> Text
-firstGap [] = ""
+boundary :: Int -> Gap -> Text
+boundary indent g =
+  breakLine
+    False
+    indent
+    0
+    g {continuations = [], leadingComments = continuations g <> leadingComments g}
+
+breakLine :: Bool -> Int -> Int -> Gap -> Text
+breakLine blank indent col (Gap _ suffix more notes) =
+  (if T.null suffix then "" else "  " <> suffix)
+    <> foldMap (continuation <>) more
+    <> (if blank then "\n" else "")
+    <> foldMap renderNote (if blank then dropWhile T.null notes else notes)
+    <> newline
+  where
+    continuation = "\n" <> spaces (col + 2)
+    newline = "\n" <> spaces indent
+    renderNote t = if T.null t then "\n" else newline <> t
+
+firstGap :: Row -> Gap
+firstGap [] = emptyGap
 firstGap (n : _) = gap n
 
 line :: Int -> Row -> Text
@@ -192,18 +240,18 @@ flat ctx =
     . parts ctx
 
 multiline :: Row -> Bool
-multiline ns = any (broken . gap) (drop 1 ns) || any nested ns
+multiline ns = any (startsLine . gap) (drop 1 ns) || any nested ns
   where
     nested n =
-      broken (firstGap (inside n))
+      startsLine (firstGap (inside n))
         || multiline (inside n)
-        || broken (closingGap n)
+        || startsLine (closingGap n)
         || T.any (== '\n') (key n)
 
 fits :: Context -> Int -> Row -> Bool
 fits ctx col ns =
   not (multiline ns)
-    && (ctx /= Types || not (any nestedSum ns))
+    && (ctx == Patterns || not (any nestedSum ns))
     && col + T.length (flat ctx ns) <= width
   where
     nestedSum n = not (null (nestedPayloads (inside n))) || any nestedSum (inside n)
@@ -235,29 +283,36 @@ flow ctx base col ns
   | otherwise = snd (foldl emit (col, "") (parts ctx ns))
   where
     split n = key n `elem` ["*", "|", "/", "and", "or", ">>"] || "@" `T.isPrefixOf` key n
+    -- Align the operands after a one-character star with the operand
+    -- after a two-character transition operator. Keep the same nesting base.
+    continuation row@(op : _)
+      | key op `elem` ["and", "or"]
+      , start : _ <- ns
+      , key start == "//" =
+          line (col + 3) row <> flow ctx (col + 3) (col + 3) row
+      | key op == "*"
+      , start : _ <- ns
+      , key start `elem` ["::", "=>", "->"] =
+          line (base + 1) row <> flow ctx base (base + 1) row
     continuation row = line (base + 2) row <> flow ctx (base + 2) (base + 2) row
     emit (pos, out) (sep, n) =
       let
         k = key n
-        body = inside n
         raw = flat ctx [n]
         start = pos + T.length sep
         expanded = not (T.null (close k)) && not (fits ctx start [n])
-        hanging =
-          expanded
-            && (broken (firstGap body) || ctx == Patterns && base == 0 && not (broken (gap n)))
-        indent = base + if hanging then 2 else 4
+        indent = base + 4
         wrap =
           not (T.null out)
-            && ( broken (gap n)
-                   || expanded && not hanging
-                   || start + T.length raw > width && sep == " " && not expanded
+            && ( startsLine (gap n)
+                   || expanded
+                   || start + T.length raw > width && sep == " "
                )
         before = if wrap then boundary indent (gap n) else sep
         actual = if wrap then indent else start
         piece
           | not expanded = raw
-          | otherwise = group ctx indent hanging n
+          | otherwise = group ctx indent n
         end =
           if T.any (== '\n') piece
             then T.length (snd (T.breakOnEnd "\n" piece))
@@ -265,8 +320,8 @@ flow ctx base col ns
       in
         (end, out <> before <> piece)
 
-group :: Context -> Int -> Bool -> Node -> Text
-group ctx indent hanging n =
+group :: Context -> Int -> Node -> Text
+group ctx indent n =
   key n <> content <> boundary indent (closingGap n) <> close (key n)
   where
     rawRows = splitBefore (\x -> key x `elem` ["*", "|"]) (inside n)
@@ -276,81 +331,100 @@ group ctx indent hanging n =
     content = case rows of
       [] -> ""
       r : rs ->
-        (if hanging || broken (firstGap r) then line (indent + 2) r else " ")
+        (if hasComments (firstGap r) then line (indent + 2) r else " ")
           <> flow ctx indent (indent + 2) r
           <> foldMap (\xs -> line indent xs <> flow ctx indent indent xs) rs
 
--- Each block owns the whitespace up to the next declaration.
-data Block = Block {output :: Text, trailing :: Text, columns :: Maybe (Context, [Text])}
+-- Group only consecutive single-line definitions of the same kind.
+-- Headers and multiline definitions each form a group of their own.
+data Kind = TypeDecl | EventDecl | InitDecl | ConstDecl | PatternDecl | PathDecl
+  deriving (Eq)
+
+data Block = Block
+  { output :: Text
+  , trailing :: Gap
+  , kind :: Maybe Kind
+  , columns :: Maybe [Text]
+  }
 
 block :: Maybe Definition -> Text -> Block
-block def source = Block body end cells
+block def source = Block body end category cells
   where
+    category
+      | T.any (== '\n') body = Nothing
+      | otherwise = case def of
+          Just DefType {} -> Just TypeDecl
+          Just DefEvent {} -> Just EventDecl
+          Just DefInit {} -> Just InitDecl
+          Just DefConst {} -> Just ConstDecl
+          Just DefPattern {} -> Just PatternDecl
+          Just DefPath {} -> Just PathDecl
+          Nothing -> Nothing
     (ns, end) = nodes ("__annotations" `T.isPrefixOf` source) source
     body = case def of
       Nothing -> case ns of
         [h, b] | key b == "{" -> header h b
-        _ -> T.stripStart (line 0 ns <> flow Patterns 0 0 ns)
+        _ -> T.stripStart (line 0 ns <> "\n" <> flow Patterns 0 0 ns)
       Just (DefType t) -> typeLayout t ns
+      Just DefInit {}
+        | name : rhs <- ns
+        , not (fits Patterns 0 ns) ->
+            key name <> line 2 rhs <> flow Patterns 2 2 rhs
+        | otherwise -> flat Patterns ns
       Just (DefEvent _) -> eventLayout ns
-      Just (DefPattern _)
+      Just d
         | not (fits Patterns 0 ns) ->
-            let (lhs, rhs) = break ((== "=") . key) ns
-            in  flow Patterns 0 0 lhs <> line 2 rhs <> flow Patterns 2 2 rhs
+            let
+              (lhs, rhs) = break ((== "=") . key) ns
+              rows = case d of
+                DefPath {} -> splitBefore ((== "/") . key) rhs
+                _ -> [rhs]
+            in
+              flow Patterns 0 0 lhs <> foldMap (\r -> line 2 r <> flow Patterns 2 2 r) rows
       _ -> flow Patterns 0 0 ns
     cells
       | T.any (== '\n') body = Nothing
       | otherwise = case def of
           Just (DefType _) -> case ns of
-            n : eq : rest | key eq == "=" -> Just (Types, [key n, "= " <> flat Types rest])
+            n : eq : rest | key eq == "=" -> Just [key n, "= " <> flat Types rest]
             _ -> Nothing
           Just (DefEvent _) -> eventCells ns
           _ -> Nothing
 
 assemble :: [Block] -> Text
 assemble [] = ""
-assemble (b : bs) = T.stripStart (output b <> join (trailing b) (output b) bs)
+assemble (prefix : blocks) =
+  T.stripStart
+    (output prefix <> join (trailing prefix) (output prefix) blocks)
   where
-    join g _ [] = T.stripEnd (boundary 0 g)
-    join g previous (x : xs) =
+    join notes prev [] = T.stripEnd (breakLine False 0 (endColumn prev) notes)
+    join notes prev (x : xs) =
       let
-        (others, rest) = collect x xs
-        run = x : others
-        blank = not (T.null previous) && (T.any (== '\n') previous || T.any (== '\n') (output x))
-        gapText = if blank then separate g else g
-        render row txt = txt <> join (trailing row) txt rest
-        draw [row] [txt] = render row txt
-        draw (row : rows) (txt : texts) = txt <> boundary 0 (trailing row) <> draw rows texts
-        draw _ _ = ""
+        (run, rest) = collect x xs
+        -- Different event arities can share a group but only compatible
+        -- signatures have the same columns to align.
+        compatible a b = fmap length (columns a) == fmap length (columns b)
+        rendered = concatMap align (groupBy compatible run)
       in
-        boundary 0 gapText <> draw run (align run)
-    -- Keep a trailing comment and its continuation lines together.
-    separate g = case map T.strip (T.splitOn "\n" g) of
-      first : rest ->
-        let (attached, after) = if T.null first then ([], rest) else span (not . T.null) rest
-        in  T.intercalate "\n" (first : attached)
-              <> "\n\n"
-              <> T.intercalate "\n" (dropWhile T.null after)
-      [] -> g
+        (if T.null prev then boundary 0 notes else breakLine True 0 (endColumn prev) notes)
+          <> T.intercalate "\n" rendered
+          <> join (trailing (last run)) (last rendered) rest
     collect x (y : ys)
-      | Just (a, u) <- columns x
-      , Just (b', v) <- columns y
-      , a == b'
-      , length u == length v
-      , T.count "\n" (trailing x) < 2
-      , not ("--" `T.isInfixOf` trailing x) =
-          let (zs, rest) = collect y ys in (y : zs, rest)
-    collect _ rest = ([], rest)
+      | Just k <- kind x
+      , kind y == Just k
+      , not (hasComments (trailing x)) =
+          let (more, rest) = collect y ys in (x : more, rest)
+    collect x rest = ([x], rest)
 
 align :: [Block] -> [Text]
 align blocks
-  | (names : _) <- cols
+  | names : _ <- cols
   , withinSix (map T.length names)
   , all ((<= width) . T.length) padded =
       padded
   | otherwise = map output blocks
   where
-    rows = [r | Block _ _ (Just (_, r)) <- blocks]
+    rows = [r | Just r <- map columns blocks]
     cols = transpose rows
     sizes = map (maximum . map T.length) cols
     padded = map (T.stripEnd . T.unwords . zipWith (\n -> T.justifyLeft n ' ') sizes) rows
@@ -360,35 +434,33 @@ withinSix [] = False
 withinSix xs = maximum xs - minimum xs <= 6
 
 header :: Node -> Node -> Text
-header h b =
-  key h
-    <> opening
-    <> "{"
-    <> entries (inside b)
-    <> T.stripEnd (boundary 2 (closingGap b))
-    <> "\n"
-    <> "}"
+header h b = start <> entries True (endColumn start) (inside b)
   where
-    opening = if broken (gap b) then boundary 0 (gap b) else " "
-    entries [] = ""
-    entries (x : xs) =
-      let (row, rest) = case (key h, xs) of
-            ("__imports", file : more) -> ([x, file], more)
-            ("__atomics", eq : t : more) | key eq == "=" -> ([x, eq, t], more)
-            _ -> ([x], xs)
-      in  line 2 row <> flow Types 2 2 row <> entries rest
+    start = key h <> opening <> "{"
+    opening = if hasComments (gap b) then boundary 0 (gap b) else " "
+    entries _ col [] = T.stripEnd (breakLine False 2 col (closingGap b)) <> "\n}"
+    entries first col (x : xs) =
+      let
+        (row, rest) = case (key h, xs) of
+          ("__imports", file : more) -> ([x, file], more)
+          ("__atomics", eq : t : more) | key eq == "=" -> ([x, eq, t], more)
+          _ -> ([x], xs)
+        blank = not first && not (null (leadingComments (gap x)))
+        text = breakLine blank 2 col (gap x) <> flow Types 2 2 row
+      in
+        text <> entries False (endColumn text) rest
 
 typeLayout :: TypeDef -> Row -> Text
 typeLayout t ns
   | null payloads && fits Types 0 ns = flat Types ns
-  | otherwise = flow Types 0 0 lhs <> foldMap render (alignVariants 2 payloads rows)
+  | otherwise = foldl render (flow Types 0 0 lhs) (alignVariants 2 payloads rows)
   where
     (lhs, rhs) = break ((== "=") . key) ns
     rows = splitBefore (\n -> key n `elem` ["|", "*"]) rhs
     payloads = case typeDefBody t of
       TypeSum vs -> [nameText name | Variant name (Just _) _ <- vs]
       _ -> []
-    render r = line 2 r <> flow Types 2 2 r
+    render acc r = acc <> breakLine False 2 (endColumn acc) (firstGap r) <> flow Types 2 2 r
 
 alignVariants :: Int -> [Text] -> [Row] -> [Row]
 alignVariants indent payloads rows
@@ -421,14 +493,13 @@ inputs (x : xs) = go [x] xs
           go (y : acc) ys
     go acc ys = reverse acc : inputs ys
 
-eventCells :: Row -> Maybe (Context, [Text])
+eventCells :: Row -> Maybe [Text]
 eventCells ns = case break ((== "::") . key) ns of
   (name : args, op : rest)
     | (from, arrow : to) <- break ((== "->") . key) rest
     , all (\x -> key x `notElem` ["::", "->", "=>", "//"]) to ->
         Just
-          ( Patterns
-          , [key name]
+          ( [key name]
               <> map (flat Patterns) (inputs args)
               <> [key op <> " " <> flat Patterns from, key arrow <> " " <> flat Patterns to]
           )
@@ -437,6 +508,12 @@ eventCells ns = case break ((== "::") . key) ns of
 eventLayout :: Row -> Text
 eventLayout ns
   | fits Patterns 0 ns = flat Patterns ns
+  | first : rest@(_ : _) <- splitBefore newClause ns
+  , any ((== "::") . key) first
+  , fits Patterns 0 first
+  , validClause first
+  , all validContinuation rest =
+      flat Patterns first <> foldMap render rest
   | otherwise = heading <> foldMap transition (splitBefore ((== "::") . key) body)
   where
     (headRow, body) = break ((== "::") . key) ns
@@ -448,7 +525,23 @@ eventLayout ns
     render r = line 2 r <> flow Patterns 2 2 r
     transition r
       | fits Patterns 2 r && not (any annotation r) = render r
-      | otherwise =
-          foldMap render (splitBefore startsLine r)
-    startsLine n = key n `elem` ["=>", "//", "->", ">>"] || annotation n
+      | rows <- splitBefore newClause r
+      , all validContinuation rows =
+          foldMap render rows
+      | otherwise = foldMap render (splitBefore operator r)
+    -- Keep an existing clause on one line, including an inline guard.
+    -- A shared path and its branch may share a line only with the target.
+    validContinuation [] = False
+    validContinuation row@(n : rest) =
+      (key n == "::" || operator n)
+        && validClause row
+        && (fits Patterns 2 row || not (any operator rest))
+    validClause [n] | annotation n = True
+    validClause row =
+      not (any annotation row)
+        && (not (has "::" && has "=>") || has "->")
+      where
+        has word = any ((== word) . key) row
+    newClause n = startsLine (gap n) && (key n == "::" || operator n)
+    operator n = key n `elem` ["=>", "//", "->", ">>"] || annotation n
     annotation n = "@" `T.isPrefixOf` key n

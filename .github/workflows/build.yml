@@ -25,8 +25,13 @@ jobs:
       - name: Run the Cabal tests
         run: |
           nix develop -c cabal update
-          nix develop -c cabal build test:sumspec-test test:sumspec-lsp-test
+          nix develop -c cabal build exe:sumspec test:sumspec-test test:sumspec-lsp-test
           nix develop -c cabal test all --test-show-details=failures
+      - name: Check formatting of tracked SumSpec examples
+        run: |
+          exe=$(nix develop -c cabal list-bin exe:sumspec)
+          git ls-files -z 'example/*.sumspec' 'parvaz/*.sumspec' |
+            xargs -0 -r -n 1 "$exe" fmt --check
 
   build:
     if: github.event_name == 'workflow_dispatch'

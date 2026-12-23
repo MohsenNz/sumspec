@@ -19,6 +19,7 @@ Mode
   | Two
 
 __const Example = N(-42)
+
 go :: Mode.One // -1 < 0 and -2 <= -1 -> Mode.Two
 
 test
@@ -39,11 +40,11 @@ test
 T
   = One  -- inline
   | Other B  -- end
+
 -- followup
 
 -- first
-A       = X
+A = X
 BBBBBBB = X
-
 C = X
 DDDDDDDD = Y

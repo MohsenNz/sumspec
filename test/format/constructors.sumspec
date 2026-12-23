@@ -1,0 +1,27 @@
+__atomics {}
+__events { e }
+
+__init :: Commerce(
+    Lookup.Unread
+  * Basket.Empty
+  * Attempts([])
+  * Sales([])
+  * Journal([])
+  * Writeoffs([])
+  * UsedCheckouts([])
+  )
+
+e
+  :: T
+  => Basket.Empty
+  -> Basket.Open(
+      checkout
+    * lines
+    * BasketTotalPrice(total)
+    * Remaining(total)
+    * MaxSplit(total - 10000)
+    * Funding.Unpaid
+    * TenderAttempts([])
+    * TenderSlot.Available
+    )
+   * +UsedCheckouts[checkout](checkout * lines * BasketTotalPrice(total))

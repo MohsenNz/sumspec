@@ -344,8 +344,8 @@ documentHighlightTests =
   , testCase "an imported type highlights uses in the current document" $ do
       highlights <- withServer $ do
         doc <- openDoc "example/todo-ui.sumspec" "sumspec"
-        highlightsAt doc (Position 37 6)
-      highlights @?= matches [range 37 4 13, range 62 21 30, range 72 20 29]
+        highlightsAt doc (Position 34 37)
+      highlights @?= matches [range 34 35 44, range 56 21 30, range 66 20 29]
   , testCase "operators and unresolved names have no highlights" $ do
       atOperator <- withNav $ \doc -> highlightsAt doc (Position 10 18)
       unresolved <- withServer $ do
@@ -461,13 +461,13 @@ hoverTests =
       (hover, def) <- withServer $ do
         doc <- openDoc "example/todo-core.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        (,) <$> getHover doc (Position 48 0) <*> getDefinitions doc (Position 51 5)
+        (,) <$> getHover doc (Position 37 0) <*> getDefinitions doc (Position 40 5)
       case hover of
         Just (Hover (InL (MarkupContent _ text)) _) ->
           assertBool "full signature" ("addTodo TodoId#id Title#t" `T.isInfixOf` text)
         _ -> assertBool "an event hover" False
       case def of
-        InL (Definition (InL location)) -> location._range @?= range 48 24 25
+        InL (Definition (InL location)) -> location._range @?= range 37 24 25
         _ -> assertBool "the second input binding" False
   , testCase "a value, with its type" $ hoverAt (Position 17 40) ["i : Id"]
   , testCase "nothing at an operator" $ do
@@ -518,7 +518,7 @@ layerTests =
       defs <- withServer $ do
         doc <- openDoc "example/todo-ui.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        getDefinitions doc (Position 37 6)
+        getDefinitions doc (Position 34 37)
       case defs of
         InL (Definition (InL (Location uri r))) -> do
           assertBool "in todo-core.sumspec" ("todo-core.sumspec" `T.isSuffixOf` getUri uri)
@@ -646,10 +646,10 @@ layerTests =
         getSemanticTokens doc
       case tokens of
         InL t ->
-          filter (\(l, _, _, _, _) -> l == 37) (decode t)
-            @?= [ (37, 2, 1, "operator", [])
-                , (37, 4, 4, "namespace", [])
-                , (37, 9, 4, "type", [])
+          filter (\(l, c, _, _, _) -> l == 34 && c >= 33) (decode t)
+            @?= [ (34, 33, 1, "operator", [])
+                , (34, 35, 4, "namespace", [])
+                , (34, 40, 4, "type", [])
                 ]
         InR _ -> assertBool "no tokens" False
   ]

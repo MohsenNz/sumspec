@@ -300,6 +300,13 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- Formatting preserves valid multiline definitions while enforcing spacing,
+  alignment and wrapping. CI checks the examples and current Parvaz specs.
+- Expanded constructors put the opening parenthesis beside the first
+  argument. Multiline initial states put `__init` on its own line.
+- Wrapped guards align `and` and `or` with the first condition. The formatter
+  keeps a blank line between separate comment paragraphs.
+
 - Added `sumspec fmt FILE`, with `--write` for in-place formatting and
   `--check` for CI, and whole-document formatting in the language server.
 

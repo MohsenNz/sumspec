@@ -415,6 +415,7 @@ __pattern KioskReceipts
       * PricingStatus.Complete(Outcome.Applied)
       )
 
+-- Rule: in multi-lines type like ActiveKiosk the sub items get indentation more than ActiveKiosk itself
 provisionKiosk Revision(#v) Terminal#terminal AttemptId#a RequestHash#h Time#now
   :: Central
   => ActiveKiosk

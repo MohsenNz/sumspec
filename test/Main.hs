@@ -65,6 +65,7 @@ main = do
                 )
           ]
       , formatCLI
+      , formatLayouts
       , testGroup "format width" [formatWidth n | n <- [84 .. 86]]
       , testGroup "parse" [golden parseOnce c | c <- parseCases]
       , testGroup "round trip" [golden parseTwice c | c <- parseCases]
@@ -91,6 +92,15 @@ formatCLI = testCase "fmt prints, checks and writes only valid syntax" $ do
     run ["--write"] >>= assertEqual "write" (ExitSuccess, "", "")
     T.readFile file >>= assertEqual "on disk" expected
     run ["--check"] >>= assertEqual "already formatted" (ExitSuccess, "", "")
+    mapM_
+      ( \layout -> do
+          let valid = expected <> "\n" <> layout <> "\n"
+          T.writeFile file valid
+          run ["--check"] >>= assertEqual "valid sum layout" (ExitSuccess, "", "")
+          run ["--write"] >>= assertEqual "format sum" (ExitSuccess, "", "")
+          T.readFile file >>= assertEqual "preserve sum layout" valid
+      )
+      ["Completion = Active | Completed", "Completion\n  = Active\n  | Completed"]
     T.writeFile file "broken"
     (failure, out, err) <- run ["--write"]
     assertBool "diagnostic" (failure == ExitFailure 1 && null out && not (null err))
@@ -109,6 +119,97 @@ formatStable file = testCase file $ do
       assertEqual "idempotent" (Right formatted) (formatSpec file formatted)
     (_, Left err) -> assertFailure (renderParseError err)
     _ -> assertFailure "formatted a parse error"
+
+-- Keep intentional line breaks while normalizing spacing and wrapping.
+formatLayouts :: TestTree
+formatLayouts =
+  testGroup
+    "format layouts"
+    [ same
+        "headers, blank lines and alignment"
+        "__atomics{A B} __events{go stop} X=A LongOne=B"
+        "__atomics\n{ A\n\n B }\n\n__events {go\n stop}\nX = A\n\nLongOne = B"
+    , preserve "short inline sum" "Completion = Active | Completed"
+    , preserve "short expanded sum" "Completion\n  = Active\n  | Completed"
+    , preserve "short expanded product" "Central\n  = Account\n  * Enrollment"
+    , preserve
+        "expanded payload"
+        "Mode\n  = Present\n      ( X\n      * Y\n      )\n  | Absent"
+    , preserve "compact initial state" "__init :: Mode.Present(X(1) * Y([]))"
+    , canonical
+        "expand even a short multiline initial state below its header"
+        "__init :: Mode.Present(\n    X(1)\n  * Y([])\n  )"
+        "__init\n  :: Mode.Present\n      ( X(1)\n      * Y([])\n      )"
+    , canonical
+        "align boolean operators under the first guard operand"
+        "go\n  :: App\n  // ids.len > 0\n    and due > 0\n    and not Writeoffs[checkout]\n    or done == 1\n  -> App"
+        "go\n  :: App\n  // ids.len > 0\n     and due > 0\n     and not Writeoffs[checkout]\n     or done == 1\n  -> App"
+    , preserve
+        "separate comment paragraphs"
+        "-- A title\n\n-- Details\n-- More details\nX = A"
+    , canonical
+        "one empty line between indented comment paragraphs"
+        "Choice\n  = A\n  -- First\n\n\n  -- Second\n  | B"
+        "Choice\n  = A\n  -- First\n\n  -- Second\n  | B"
+    , preserve "expanded event" "login\n  Token#t\n  :: A\n  => B // n < Limit\n  -> C"
+    , preserve "shared path on signature line" "go :: Root\n  => A\n  -> B"
+    , preserve "named pattern" "__pattern Pair\n  = Both\n      ( A\n      * B\n      )"
+    , preserve "named path" "__path Shared\n  = Page.Home\n  / Items"
+    , canonical
+        "normalize a multiline sum"
+        "Completion\n =Active\n    |Completed"
+        "Completion\n  = Active\n  | Completed"
+    , canonical "expand payloads even when short" "Mode = A X | B" "Mode\n  = A X\n  | B"
+    , body
+        "leading and trailing comments"
+        "X=A -- keep\n\n-- next\nY=B"
+        "X = A    -- keep\n   -- next\n\n Y = B"
+    , canonical
+        "annotations and dispatch"
+        "send\n Id#i\n :: Source\n -> Target\n >> core.receive( i )\n @tag   \"a -- b\""
+        "send\n  Id#i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"a -- b\""
+    , body
+        "width-driven nesting"
+        "go :: A -> Account.Present(Panel.Disabled * Roles([]) * Direct([]) * Operators([]) * StaffStores([]))"
+        "go\n :: A -> Account.Present( Panel.Disabled * Roles([]) * Direct([]) * Operators([]) * StaffStores([]) )"
+    , let a = T.replicate 41 "A"
+      in  canonical
+            "align wrapped source and target factors after transition operators"
+            (T.unwords ["go :: Root =>", a, "* B *", a, "->", a, "*", a])
+            ( T.intercalate
+                "\n"
+                ["go", "  :: Root", "  => " <> a, "   * B", "   * " <> a, "  -> " <> a, "   * " <> a]
+            )
+    , canonical
+        "align across blank lines at six characters"
+        "A=X\n\nBBBBBBB=Y"
+        "A       = X\nBBBBBBB = Y"
+    , canonical
+        "skip alignment at seven characters"
+        "A       = X\nBBBBBBBB = Y"
+        "A = X\nBBBBBBBB = Y"
+    , canonical
+        "keep a comment continuation with its definition"
+        "A=X -- first\n    -- second\nB=Y"
+        "A = X  -- first\n       -- second\n\nB = Y"
+    , canonical
+        "put each annotation on its own line in long events"
+        "send Id#i :: Source -> Target >> core.receive(i) @tag \"first annotation\" @tag \"second annotation\""
+        "send Id#i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"first annotation\"\n  @tag \"second annotation\""
+    ]
+  where
+    preserve name source = canonical name source source
+    canonical name source expected = testCase name $ do
+      let
+        prefix = "__atomics {\n}\n\n__events {\n}\n\n"
+        result = prefix <> expected <> "\n"
+      assertEqual "canonical layout" (Right result) (formatSpec name (prefix <> source))
+      assertEqual "stable layout" (Right result) (formatSpec name result)
+    body name a b = let prefix = "__atomics{} __events{}\n" in same name (prefix <> a) (prefix <> b)
+    same name a b = testCase name $ case (formatSpec "a" a, formatSpec "b" b) of
+      (Right x, Right y) -> assertEqual "same layout" x y
+      (Left e, _) -> assertFailure (renderParseError e)
+      (_, Left e) -> assertFailure (renderParseError e)
 
 formatWidth :: Int -> TestTree
 formatWidth n = testCase (show n) $ do

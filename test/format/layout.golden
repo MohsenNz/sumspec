@@ -11,6 +11,7 @@ __atomics {
 __events {
   foo
   bar
+
   -- group
   baz
 }
@@ -19,9 +20,8 @@ __annotations {
   @tag
 }
 
-X       = A
+X = A
 LongOne = B
-
 Y = A
 LongName = B
 
@@ -32,9 +32,13 @@ Choice
   | None
 
 List = [A by B]
+
 __const Limit = N(-10)
+
 __pattern Pair(x, y) = Both(x * y)
+
 __path Shared = Page.Home / Items
+
 __init :: App(Both([] * N(0)))
 
 foo A#a
@@ -52,7 +56,6 @@ bar A#a N#n
  z)
 
 baz :: App // n == 1 -> App // otherwise -> App
-
 short :: App -> App @tag inline
 
 expanded

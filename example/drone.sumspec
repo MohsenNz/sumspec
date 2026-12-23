@@ -18,36 +18,33 @@ __events {
   devicesBackToHome
   newPlot
   showMission
-  selectMission         -- The mission list may have any value here: a new state.
-  editMission           -- Edits the selected mission's plot.
-  startFlight           -- Flies a plot whose boundary is closed.
-  takeOff               -- Only with enough battery charge: a guard on a named constant.
-  flightFailed          -- An occurrence: the drone reports why the flight failed.
-  landed                -- An occurrence: the drone is back on the ground. The flight is saved
-                        -- as a mission, so Missions gets a new value.
-  dismissFailure        -- The user closes the failure report and is back at the map.
-  batteryChanged        -- An occurrence: the drone reports its charge, so BatteryCharge gets
-                        -- a new value.
+  selectMission  -- The mission list may have any value here: a new state.
+  editMission  -- Edits the selected mission's plot.
+  startFlight  -- Flies a plot whose boundary is closed.
+  takeOff  -- Only with enough battery charge: a guard on a named constant.
+  flightFailed  -- An occurrence: the drone reports why the flight failed.
+  landed  -- An occurrence: the drone is back on the ground. The flight is saved
+          -- as a mission, so Missions gets a new value.
+  dismissFailure  -- The user closes the failure report and is back at the map.
+  batteryChanged  -- An occurrence: the drone reports its charge, so BatteryCharge gets
+                  -- a new value.
 }
 
 -- Metadata for the generator, which gives each annotation its meaning;
 -- SumSpec only checks that every annotation used is listed here.
 __annotations {
   @control  -- the widget that edits a value or triggers a transition
-  @status   -- how a variant is shown: loading, error or empty
-  @effect   -- a side effect of the transition
+  @status  -- how a variant is shown: loading, error or empty
+  @effect  -- a side effect of the transition
 }
 
 __init :: App(Page.Home)
 
-App
-  = Page
-  * Settings
-  * BatteryCharge
+App = Page * Settings * BatteryCharge
 
 Page
   = Home
-  | Plan    (PMode * Missions)
+  | Plan (PMode * Missions)
   | Devices
 
 PMode
@@ -56,56 +53,40 @@ PMode
   | Flight Flight
   | ShowMission
       ( List
-          ( Empty                @status empty
-          | NonEmpty MissionSummaries )
-      | Selected Mission )
+          ( Empty @status empty
+          | NonEmpty MissionSummaries
+          )
+      | Selected Mission
+      )
 
 Flight
   = Arming
   | Flying
-  | Failed FailureReason  @status error
+  | Failed FailureReason @status error
 
 MissionSummaries = [MissionSummary]
-
 MissionSummary = MissionName * At * Area * Distance * MissionState
-
 PlotOrigin = Draft | Editing
-
 Missions = [Mission]
-
-Mission
-  = MissionName
-  * At
-  * Area
-  * Distance
-  * MissionState
-  * Plot          @control map
-
+Mission = MissionName * At * Area * Distance * MissionState * Plot @control map
 MissionName = Text
-
 At = Timestamp
-
 Area = Hectares
-
 Distance = Meters
 
 MissionState
   = NotStarted
   | Completed
-  | Stopped     (StopReason * BreakPoint)
+  | Stopped (StopReason * BreakPoint)
 
 StopReason = Commanded | BatteryLow | LinkLost
-
 BreakPoint = Point
 
 Plot __default Empty
   = Empty
-  | Drawn
-      ( Boundary
-      * Markings )
+  | Drawn (Boundary * Markings)
 
 Boundary = Ring
-
 Markings = [Marking]
 
 Marking
@@ -125,47 +106,54 @@ Path
   | Total   Points
 
 Points = [Point]
-
-Spot = Point
+Spot   = Point
 
 -- A named constant: the lowest charge the drone may take off with.
 __const MinTakeoffCharge = BatteryCharge(20)
 
-goToPlan          :: Page.Home -> Page.Plan(PMode.JustMap * Missions)  @control button
-goToDevices       :: Page.Home -> Page.Devices                          @control button
-planBackToHome    :: Page.Plan(PMode.JustMap * Missions) -> Page.Home
+goToPlan :: Page.Home -> Page.Plan(PMode.JustMap * Missions) @control button
+goToDevices :: Page.Home -> Page.Devices @control button
+planBackToHome :: Page.Plan(PMode.JustMap * Missions) -> Page.Home
 devicesBackToHome :: Page.Devices -> Page.Home
 
-newPlot       :: Page.Plan => PMode.JustMap * Missions
-                           -> PMode.Plot(PlotOrigin.Draft * Plot.Empty) * Missions
+newPlot
+  :: Page.Plan
+  => PMode.JustMap * Missions
+  -> PMode.Plot(PlotOrigin.Draft * Plot.Empty) * Missions
+  :: Page.Plan
+  => PMode.ShowMission.List * Missions
+  -> PMode.Plot(PlotOrigin.Draft * Plot.Empty) * Missions
 
-              :: Page.Plan => PMode.ShowMission.List * Missions
-                           -> PMode.Plot(PlotOrigin.Draft * Plot.Empty) * Missions
+showMission
+  :: Page.Plan => PMode.JustMap * Missions -> PMode.ShowMission.List * Missions
 
-showMission   :: Page.Plan => PMode.JustMap * Missions
-                           -> PMode.ShowMission.List * Missions
+selectMission
+  :: Page.Plan => PMode.ShowMission.List.NonEmpty -> PMode.ShowMission.Selected
 
-selectMission :: Page.Plan => PMode.ShowMission.List.NonEmpty
-                           -> PMode.ShowMission.Selected
+editMission
+  :: Page.Plan
+  => PMode.ShowMission.Selected(Mission(Plot#p))
+  -> PMode.Plot(PlotOrigin.Editing * p)
 
-editMission   :: Page.Plan => PMode.ShowMission.Selected(Mission(Plot#p))
-                           -> PMode.Plot(PlotOrigin.Editing * p)
+startFlight
+  :: Page.Plan
+  => PMode.Plot(Plot.Drawn(Boundary(Ring.Enclosed)))
+  -> PMode.Flight(Flight.Arming)
+  @control button
 
-startFlight   :: Page.Plan => PMode.Plot(Plot.Drawn(Boundary(Ring.Enclosed)))
-                           -> PMode.Flight(Flight.Arming)
-                           @control button
-
-takeOff       :: App => Page.Plan(PMode.Flight(Flight.Arming)) * BatteryCharge#c
-                        // c >= MinTakeoffCharge
-                        -> Page.Plan(PMode.Flight(Flight.Flying))
+takeOff
+  :: App
+  => Page.Plan(PMode.Flight(Flight.Arming)) * BatteryCharge#c
+  // c >= MinTakeoffCharge
+  -> Page.Plan(PMode.Flight(Flight.Flying))
 
 flightFailed FailureReason#r :: Flight.{Arming | Flying} -> Flight.Failed(r)
 
-landed         :: Page.Plan => PMode.Flight(Flight.Flying)
-                            -> PMode.JustMap * Missions'
-                            @effect notify "Mission saved"
+landed
+  :: Page.Plan
+  => PMode.Flight(Flight.Flying)
+  -> PMode.JustMap * Missions'
+  @effect notify "Mission saved"
 
-dismissFailure :: Page.Plan => PMode.Flight(Flight.Failed)
-                            -> PMode.JustMap
-
-batteryChanged :: App => BatteryCharge -> BatteryCharge'
+dismissFailure :: Page.Plan => PMode.Flight(Flight.Failed) -> PMode.JustMap
+batteryChanged :: App => BatteryCharge                     -> BatteryCharge'

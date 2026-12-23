@@ -104,20 +104,21 @@ Central
   * Evidence
 
 -- Rule: see how multi-lines and single-lines are.
-__init :: Central(
-    Account.Absent
-  * Enrollment.Unissued
-  * Import(Batch.Idle * Pages(0))
-  * Branch(
-      CatalogSource.Empty
-    * Selection([])
-    * Sequence(0)
-    * Latest.None
-    * Job.Idle
-    * Failures(0)
-    )
-  * Evidence(Catalog.Pending * PricingStatus.Waiting * Replies([]))
-  )
+__init
+  :: Central
+      ( Account.Absent
+      * Enrollment.Unissued
+      * Import(Batch.Idle * Pages(0))
+      * Branch
+          ( CatalogSource.Empty
+          * Selection([])
+          * Sequence(0)
+          * Latest.None
+          * Job.Idle
+          * Failures(0)
+          )
+      * Evidence(Catalog.Pending * PricingStatus.Waiting * Replies([]))
+      )
 
 -- Rule: Multiple line
 --       write sumtypes with payload in multiple line
@@ -135,7 +136,6 @@ Account
 --       * Operators
 --       * StaffStores
 --       )
-
 Import = Batch * Pages * Stores * Materials * Listings * Receipts
 
 -- Rule: Also align the payloads if the difference between shortest and longest variant names not be more than 6 characters
@@ -146,9 +146,8 @@ Batch
   | Pending
   | Applied   Feed
 
-Feed  = Sites | Listings
-Pages = Count
-
+Feed   = Sites | Listings
+Pages  = Count
 Branch = CatalogSource * Selection * Sequence * Latest * Job * Failures
 
 CatalogSource
@@ -180,7 +179,6 @@ Job
 PublicationMode = Import | Sync | Publish
 ReleaseOrigin = New | Reused
 Failures = Count
-
 Evidence = Catalog * PricingStatus * Replies
 
 Catalog
@@ -194,12 +192,11 @@ PricingStatus
   | Staged   Parent
   | Complete Outcome
 
-Parent  = ReceiptId * Digest
+Parent = ReceiptId * Digest
 Outcome = Applied | AppliedWithErrors | Rejected
 Replies = [ReceiptReply by ReceiptId]
-
-ReceiptReply  = Digest * Decision * SignedReply * ReplyDelivery
-Decision      = Accepted | Rejected
+ReceiptReply = Digest * Decision * SignedReply * ReplyDelivery
+Decision = Accepted | Rejected
 ReplyDelivery = Queued | Published
 
 Panel
@@ -215,8 +212,7 @@ Roles    = [RolePermissions by PanelRoleId]
 -- Rule: here is an example in which ,(=) get not aligned
 RolePermissions = [PanelPermission]
 Direct = [PanelPermission]
-
-Operators   = [OperatorCode by StoreId]
+Operators = [OperatorCode by StoreId]
 StaffStores = [StoreId]
 
 -- Rule: valid style for event
@@ -257,8 +253,7 @@ deleteUser   :: Account.Present -> Account.Absent
 login
   TokenId#t
   :: Panel.Enabled
-  => Sessions
-  // not Sessions[t]
+  => Sessions // not Sessions[t]
   -> +Sessions[t](Session.Live)
 
 -- Rule: valid format
@@ -284,7 +279,6 @@ syncPermissions Direct#ps :: Direct -> ps
 
 -- TODO
 syncRolePermissions PanelRoleId#r RolePermissions#gs :: Roles[r] -> Roles[r](gs)
-
 replaceOperators   Operators#ops   :: Operators   -> ops
 replaceStaffStores StaffStores#ids :: StaffStores -> ids
 
@@ -338,8 +332,7 @@ cancel Time#now
 
 -- Rule: valid
 redeem Time#now Identity#who
-  :: Enrollment.Open(DeviceKind.Pos * Deadline(#end))
-  // now < end
+  :: Enrollment.Open(DeviceKind.Pos * Deadline(#end)) // now < end
   -> Enrollment.Paired
       ( Deadline(end)
       * who
@@ -347,8 +340,7 @@ redeem Time#now Identity#who
       * Broker.Unbound
       * Device.Pos
       )
-  :: Enrollment.Open(DeviceKind.Kiosk * Deadline(#end))
-  // now < end
+  :: Enrollment.Open(DeviceKind.Kiosk * Deadline(#end)) // now < end
   -> Enrollment.Paired
       ( Deadline(end)
       * who
@@ -374,7 +366,6 @@ bootstrap Nonce#n Time#now
   -> +Proofs[n](now + 601)
 
 proofExpired Nonce#n Time#now :: Proofs[n](#end) // now >= end -> -Proofs[n]
-
 bindBroker   :: Broker.Unbound -> Broker.Bound
 revokeBroker :: Broker.Bound   -> Broker.Revoked
 
@@ -386,20 +377,17 @@ configure Revision(#expected) Terminal#t
   // r == expected and not Broker.Revoked
   -> Device.Kiosk(Revision(r + 1) * Assignment.Configured(t))
 
-activate Revision(#expected)
-  :: Enrollment.Paired
+activate Revision(#expected) :: Enrollment.Paired
   => Device.Kiosk(Revision(#r) * Assignment.Configured(Terminal#t))
   // r == expected and not Broker.Revoked
   -> Device.Kiosk(Revision(r + 1) * Assignment.Active(t))
 
-suspend Revision(#expected)
-  :: Enrollment.Paired
+suspend Revision(#expected) :: Enrollment.Paired
   => Device.Kiosk(Revision(#r) * Assignment.Active(Terminal#t))
   // r == expected and not Broker.Revoked
   -> Device.Kiosk(Revision(r + 1) * Assignment.Suspended(t))
 
-reactivate Revision(#expected)
-  :: Enrollment.Paired
+reactivate Revision(#expected) :: Enrollment.Paired
   => Device.Kiosk(Revision(#r) * Assignment.Suspended(Terminal#t))
   // r == expected and not Broker.Revoked
   -> Device.Kiosk(Revision(r + 1) * Assignment.Active(t))
@@ -424,6 +412,7 @@ __pattern KioskReceipts
       * PricingStatus.Complete(Outcome.Applied)
       )
 
+-- Rule: in multi-lines type like ActiveKiosk the sub items get indentation more than ActiveKiosk itself
 provisionKiosk Revision(#v) Terminal#terminal AttemptId#a RequestHash#h Time#now
   :: Central
   => ActiveKiosk
@@ -431,7 +420,7 @@ provisionKiosk Revision(#v) Terminal#terminal AttemptId#a RequestHash#h Time#now
       * Assignment.Active(Terminal#t)
       * KioskGrants
       )
-    * KioskReceipts
+   * KioskReceipts
   // r == v and t == terminal and not Enrollment.Paired(Device.Kiosk(KioskGrants[a]))
   -> ActiveKiosk(+KioskGrants[a](h * Deadline(now + 30)))
 
@@ -442,6 +431,6 @@ replayCheckout Revision(#v) Terminal#terminal AttemptId#a RequestHash#h Time#now
       * Assignment.Active(Terminal#t)
       * KioskGrants[a](RequestHash#saved * Deadline(#end))
       )
-    * KioskReceipts
+   * KioskReceipts
   // r == v and t == terminal and saved == h and now < end
   -> ActiveKiosk(KioskGrants[a])

@@ -212,15 +212,47 @@ Use `sumspec fmt --write FILE` to update the file in place, or
 `sumspec fmt --check FILE` to check formatting in CI. The check exits
 with status 1 if the file needs formatting or has a syntax error.
 
-The formatter uses two spaces per indentation level and aims for 85
-characters per line. It keeps intentional line breaks and blank-line
-groups. A single blank line separates a multiline definition from its
-neighbors, with leading comments kept next to the definition.
+The formatter keeps valid single-line and multiline layouts. For example,
+both `Completion = Active | Completed` and the following form pass
+`sumspec fmt --check` when used on their own.
+
+```sumspec
+Completion
+  = Active
+  | Completed
+```
+
+The formatter normalizes spacing and indentation, uses two spaces per
+level and wraps long lines at 85 characters where possible. It preserves
+token spelling, parentheses, comments and opaque annotation arguments.
+Blank lines between comment paragraphs are kept as a single empty line.
+In a wrapped guard, `and` and `or` line up with the first condition after `//`.
+
+When constructor arguments span multiple lines, the opening parenthesis
+starts a new line beside the first argument. The remaining `*` operators
+and closing parenthesis line up with it. A multiline initial state puts
+`__init` on its own line.
+
+```sumspec
+__init
+  :: Commerce
+      ( Lookup.Unread
+      * Basket.Empty
+      * Attempts([])
+      )
+```
+
+Consecutive single-line definitions of the same kind form a group.
+Comments, changes of kind and multiline definitions start new groups.
+One blank line separates groups, with leading comments kept next to
+the definition they describe.
 Each atomic type gets its own line. In multiline events, each
 annotation starts on its own line at the same indentation as `->`.
 The formatter expands sums with payloads and aligns consecutive short
 definitions when their names differ in length by at most six characters.
 Your editor's Format Document command uses the same rules through the LSP.
+CI checks the tracked specs in `example/` and `parvaz/` with
+`sumspec fmt --check`. Parsing and type checking accept other layouts.
 
 `sumspec lsp` is a language server that shows the same errors and
 warnings in your editor as you type (Neovim: `editors/nvim/README.md`).

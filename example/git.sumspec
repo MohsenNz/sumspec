@@ -56,15 +56,13 @@ Repository
   | Initialized (Head * Branches * Files * Operation)
 
 Head
-  = Unborn BranchName
+  = Unborn   BranchName
   | OnBranch BranchName
   | Detached Hash
 
 Branches = [Tip by BranchName]
-
-Tip = Hash
-
-Files = [FileState by Path]
+Tip      = Hash
+Files    = [FileState by Path]
 
 FileState
   = Untracked
@@ -76,26 +74,25 @@ FileState
 
 Operation
   = Idle
-  | Merging (MergeHead * Paths)
+  | Merging  (MergeHead * Paths)
   | Rebasing (Onto * Remaining)
 
 MergeHead = Hash
-
-Onto = Hash
-
+Onto      = Hash
 Remaining = [Hash]
 
 -- The original conflict paths, retained until the merge ends.
 Paths = [Path]
 
 init
-  :: Repository.Uninitialized
-  -> Repository.Initialized(Head.Unborn * Operation.Idle)
+  :: Repository.Uninitialized -> Repository.Initialized(Head.Unborn * Operation.Idle)
 
 edit Path#p
   :: Files[p]
-  => FileState.Unmodified -> FileState.Modified
-  => FileState.Staged     -> FileState.StagedAndModified
+  => FileState.Unmodified
+  -> FileState.Modified
+  => FileState.Staged
+  -> FileState.StagedAndModified
 
 add Path#p
   :: Files[p]
@@ -103,32 +100,23 @@ add Path#p
   -> FileState.Staged
 
 unstage Path#p
-  :: Files[p]
-  => FileState.{Staged | StagedAndModified}
-  -> FileState.Modified
+  :: Files[p] => FileState.{Staged | StagedAndModified} -> FileState.Modified
 
 restore Path#p
   :: Files[p]
-  => FileState.Modified           -> FileState.Unmodified
-  => FileState.StagedAndModified  -> FileState.Staged
+  => FileState.Modified
+  -> FileState.Unmodified
+  => FileState.StagedAndModified
+  -> FileState.Staged
 
 -- Every staged file becomes unmodified: Files[each #p] is every file
 -- that matches the source.
 commit
   :: Repository.Initialized
-
-  => Head.Unborn
-   * Operation.Idle
-   * Files[each #p](FileState.Staged)
-  -> Head.OnBranch
-   * Branches'
-   * Files[p](FileState.Unmodified)
-
-  => Head.OnBranch
-   * Operation.Idle
-   * Files[each #p](FileState.Staged)
-  -> Branches'
-   * Files[p](FileState.Unmodified)
+  => Head.Unborn * Operation.Idle * Files[each #p](FileState.Staged)
+  -> Head.OnBranch * Branches' * Files[p](FileState.Unmodified)
+  => Head.OnBranch * Operation.Idle * Files[each #p](FileState.Staged)
+  -> Branches' * Files[p](FileState.Unmodified)
 
 switch BranchName#b
   :: Repository.Initialized
@@ -136,35 +124,24 @@ switch BranchName#b
   // Branches[b]
   -> Head.OnBranch(b) * Files'
 
-checkoutCommit
-  :: Repository.Initialized
-  => Operation.Idle
-  -> Head.Detached * Files'
+checkoutCommit :: Repository.Initialized => Operation.Idle -> Head.Detached * Files'
 
 -- Whether a merge succeeds or stops with conflicts depends on the files'
 -- contents, which the model doesn't hold, so each outcome is an event,
 -- and a conflicted merge brings the paths of the files that conflict,
 -- each of which becomes conflicted.
 merge
-  :: Repository.Initialized
-  => Head.OnBranch * Operation.Idle
-  -> Branches' * Files'
+  :: Repository.Initialized => Head.OnBranch * Operation.Idle -> Branches' * Files'
 
 mergeConflicted Paths#ps
   :: Repository.Initialized
-  => Head.OnBranch
-   * Files[each #p in ps](FileState.Unmodified)
-   * Operation.Idle
-  -> Files[p](FileState.Conflicted)
-   * Operation.Merging(ps)
+  => Head.OnBranch * Files[each #p in ps](FileState.Unmodified) * Operation.Idle
+  -> Files[p](FileState.Conflicted) * Operation.Merging(ps)
 
-resolve Path#p
-  :: Files[p] => FileState.Conflicted -> FileState.Staged
+resolve Path#p :: Files[p] => FileState.Conflicted -> FileState.Staged
 
 mergeContinue
-  :: Repository.Initialized
-  => Operation.Merging
-  -> Branches' * Operation.Idle
+  :: Repository.Initialized => Operation.Merging -> Branches' * Operation.Idle
 
 -- Every conflicted file goes back to unmodified.
 mergeAbort
