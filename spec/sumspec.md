@@ -825,6 +825,11 @@ key. The arguments construct a fresh element, using the usual new-state
 rules for its type. A bare `+L[k]` takes those rules for the whole
 element. A fresh element has no old value to prime.
 
+For a product element, you can supply one name bound to the entire
+element or give its factors. With `Todos = [Todo by TodoId]`,
+`+Todos[id](todo)` inserts the bound `Todo` unchanged. You cannot mix
+that name with factors in the same insertion.
+
 Write `-L[k]` to delete the element at a present key. A deletion takes
 no arguments. Both operations keep all other entries, and an unsigned
 `L[k](...)` still updates an existing element.

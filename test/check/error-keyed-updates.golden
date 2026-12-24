@@ -130,3 +130,9 @@ test/check/error-keyed-updates.sumspec:37:20:
    |                    ^
 an element path goes on the source or target side, not in the input
 
+test/check/error-keyed-updates.sumspec:38:68:
+   |
+38 | mixed .\ Key, Task . k, task :: Tasks // not Tasks[k] -> +Tasks[k](task * Mode.On)
+   |                                                                    ^
+task (of type Task) is not a factor of Task (Meter * Mode)
+

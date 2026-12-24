@@ -154,7 +154,7 @@ freezeBasket
       * LineSnapshot #lines
       * BasketTotalPrice(#total)
       )
-   . _
+   . b
   :: Commerce
   => Basket.Empty
   // total > 0 and not UsedCheckouts[checkout]
@@ -168,7 +168,7 @@ freezeBasket
       * TenderAttempts([])
       * TenderSlot.Available
       )
-   * +UsedCheckouts[checkout](checkout * lines * BasketTotalPrice(total))
+   * +UsedCheckouts[checkout](b)
 
 -- The tender intent and its provider/API context are durable before dispatch.
 -- Native split-tender admission also rejects a nonzero remainder below 10,000 IRR.

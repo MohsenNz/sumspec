@@ -2589,6 +2589,13 @@ checkBoundHeads env = \case
 -- | The names a transition gives, with the type of each.
 type Names = Map Text Text
 
+-- A lone binding of the element type supplies the entire inserted value.
+-- A product's other arguments still describe its factors.
+wholeElement :: Names -> Name -> [Pattern] -> Bool
+wholeElement names element [PatternName n] =
+  Map.lookup (nameText n) names == Just (nameText element)
+wholeElement _ _ _ = False
+
 -- | A whole side of a transition, or an input. Its first name must be a
 -- type, or it's a name. Primes are checked by 'checkPrimes' and the
 -- places of names by 'checkNamings'; here a primed or named pattern is
@@ -2621,6 +2628,10 @@ checkPattern env names = \case
               <> [errorAt n "a bulk deletion filter binds no values" | (_, n) <- concatMap named args]
               <> checkElementArgs env names (nameText h) element h args
           _ -> [errorAt h "bulk deletion requires a named list"]
+  PatternListUpdate InsertElement _ (PatternElement ns@(h :| []) key@KeyOne {} args)
+    | Just (TypeTerm (TermList (TermName e) _)) <- typeBody env (nameText h)
+    , wholeElement names e args ->
+        checkPattern env names (PatternElement ns key [])
   PatternListUpdate op pos p ->
     [ errorAtPos pos "a keyed list update requires a single key, such as L[k]"
     | PatternElement _ KeyEach {} _ <- [p]
@@ -3348,6 +3359,7 @@ reach env names fixed = goPattern []
       PatternListUpdate InsertElement _ p@(PatternElement (h :| _) _ args) ->
         case typeBody env (nameText h) of
           Just (TypeTerm (TermList (TermName e) _))
+            | wholeElement names e args -> typeOnly (nameText h) <> anyOf (nameText e)
             | null args -> typeOnly (nameText h) <> freshType env (nameText e)
             | otherwise -> typeOnly (nameText e) <> goPattern at AnyValue p
           _ -> mempty

@@ -10,6 +10,9 @@ may break existing specs or change their meaning.
 
 ### Language
 
+- Keyed list inserts accept a whole product binding, as in
+  `+Todos[id](todo)`, as well as individual factors.
+
 - Write event inputs as `rename .\ TodoId, Title . id, t`. Give each
   input a name or `_`. Inside inputs, `#name` binds nested values only.
   Dispatch them in order with `>> core.rename(id, t)`. Reactions can

@@ -126,6 +126,7 @@ update before any code:
       `@region`) from the core's types to the UI's projections.
 - [ ] Computed projections (`:=`, Part B in `spec/efsm-gaps.md`): a value
       worked out from the base's data, such as a count or a route's length.
+- [x] Insert a bound product as a whole keyed list element.
 - [x] A target adds or removes one element of a keyed list, instead of
       writing the whole list (`Missions'`).
 - [ ] The overlap check reads `x == V` and `x != V` on a sum with payloads,

@@ -684,8 +684,10 @@ character     = ? any Unicode character ? ;
    - L#xs[x] goes only in a source. It uses the same key check as L[x]
      and names the whole list of type L as xs;
    - a keyed list update goes only on the target side, where L fits.
-     +L[x](...) constructs a fresh element at an absent key, and -L[x]
-     removes a present key and takes no arguments. The source or guard
+     +L[x](...) constructs a fresh element at an absent key. For a
+     product element, a single name bound to the element type may
+     replace the factor arguments. -L[x] removes a present key and
+     takes no arguments. The source or guard
      must establish the required key fact on every alternative. L must
      already exist in the source state, and the target cannot also
      write another value or element at that list location. See
