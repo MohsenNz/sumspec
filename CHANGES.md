@@ -312,6 +312,12 @@ may break existing specs or change their meaning.
 
 ### Tool
 
+- The formatter keeps one-line annotation lists together when they fit,
+  even inside multiline declarations and events.
+  Multiline annotation lists align under the first `@` on declarations
+  and event targets. When they would exceed 85 columns, the formatter
+  moves the whole list below the annotated item.
+
 - The formatter aligns the first annotation on each annotated variant in
   expanded sums with no payloads or aligned payloads when the rows fit
   within 85 columns.

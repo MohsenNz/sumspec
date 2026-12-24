@@ -310,11 +310,49 @@ splitBefore :: (Node -> Bool) -> Row -> [Row]
 splitBefore _ [] = []
 splitBefore p (x : xs) = let (a, b) = break p xs in (x : a) : splitBefore p b
 
+annotation :: Node -> Bool
+annotation = T.isPrefixOf "@" . key
+
+-- Choose the layout of the list independently of its enclosing declaration.
+renderAnnotations :: Context -> Int -> Int -> Text -> Row -> Text
+renderAnnotations ctx base col body notes
+  | startsLine (firstGap notes)
+  , fits ctx separate notes =
+      body <> breakLine False separate col (firstGap notes) <> flat ctx notes
+  | not (startsLine (firstGap notes))
+  , fits ctx inline notes =
+      body <> " " <> flat ctx notes
+  | otherwise = body <> snd (foldl append (col, "") notes)
+  where
+    separate = case ctx of
+      Types -> base + 2
+      Patterns -> 2
+    inline = col + 1
+    beside = not (hasComments (firstGap notes)) && all (fits ctx inline . pure) notes
+    depth = if beside then inline else base + 4
+    append (prev, acc) n =
+      let
+        before
+          | beside && T.null acc = " "
+          | otherwise = breakLine False depth prev (gap n)
+        text = key n
+      in
+        (depth + T.length text, acc <> before <> text)
+
 -- Render a side of a transition, a payload or a nested expression.
 -- 'base' is the enclosing operator's indentation, 'col' the start column.
 flow :: Context -> Int -> Int -> Row -> Text
 flow ctx base col ns
   | fits ctx col ns = flat ctx ns
+  | ctx == Types
+  , (owner, notes@(_ : _ : _)) <- break annotation ns
+  , not (null owner)
+  , all annotation notes =
+      let
+        body = flow ctx base col owner
+        end = endColumn (spaces col <> body)
+      in
+        renderAnnotations Types base end body notes
   | first : more@(_ : _) <- splitBefore split ns =
       flow ctx base col first <> foldMap continuation more
   | otherwise = snd (foldl emit (col, "") (parts ctx ns))
@@ -518,6 +556,12 @@ header h b = start <> entries True (endColumn start) (inside b)
 typeLayout :: Int -> TypeDef -> Gap -> Row -> Text
 typeLayout indent t end ns
   | null payloads && fits Types indent ns = flat Types ns
+  | TypeTerm _ <- typeDefBody t
+  , (term, notes@(_ : _ : _)) <- break annotation rhs
+  , let owner = lhs <> term
+  , fits Types indent owner =
+      let body = flat Types owner
+      in  renderAnnotations Types indent (indent + T.length body) body notes
   | otherwise =
       foldl render (flow Types indent indent lhs) (alignVariants depth payloads end rows)
   where
@@ -550,7 +594,7 @@ alignVariants indent payloads end rows
       let leading = case r of op : _ | key op `elem` ["=", "|"] -> 0; _ -> 2
       in  indent + leading + T.length (flat Types r)
     -- Only the first annotation on each variant participates.
-    cells = map (break (T.isPrefixOf "@" . key)) padded
+    cells = map (break annotation) padded
     annotated = [rowEnd lhs | (lhs, _ : _) <- cells]
     column = maximum annotated + if null payloads then 2 else 1
     aligned = map alignNote cells
@@ -631,12 +675,12 @@ eventLayout ns
   | _ : _ : _ <- filter isBranch body = renderTransitions
   | fits Patterns 0 ns = flat Patterns ns
   | _ : _ : _ <- headRow = renderTransitions
-  | first : rest@(_ : _) <- splitBefore newClause ns
+  | first : rest@(_ : _) <- clauses ns
   , any ((== "::") . key) first
   , fits Patterns 0 first
   , validClause first
   , all validContinuation rest =
-      renderClauses (flat Patterns first) rest
+      renderClauses 0 (flat Patterns first) rest
   | otherwise = renderTransitions
   where
     (headRow, body) = break ((== "::") . key) ns
@@ -651,8 +695,18 @@ eventLayout ns
       _ -> renderPart r
     renderPart r = case transitionRows r of
       [] -> ""
-      row : rows -> renderClauses (flow Patterns 2 2 row) rows
-    renderClauses prefix = foldl appendClause prefix . alignArrows (flow Patterns 2 2)
+      row : rows -> renderClauses 2 (flow Patterns 2 2 row) rows
+    renderClauses col prefix = go prefix . alignArrows (flow Patterns 2 2)
+      where
+        go acc [] = acc
+        go acc partsLeft@(part : rest)
+          | (notes@(_ : _ : _), more) <- span (all annotation . fst) partsLeft =
+              let
+                end = endColumn (spaces col <> acc)
+                base = if T.any (== '\n') acc then 2 else col
+              in
+                go (renderAnnotations Patterns base end acc (concatMap fst notes)) more
+          | otherwise = go (appendClause acc part) rest
     appendClause acc (r, bodyText) =
       let
         notes = firstGap r
@@ -708,7 +762,7 @@ eventLayout ns
           in  (flat Patterns lhs, flat Patterns rhs)
     transitionRows r
       | fits Patterns 2 r && not (any annotation r) = [r]
-      | otherwise = concatMap wrapClause (splitBefore newClause r)
+      | otherwise = concatMap wrapClause (clauses r)
     wrapClause row
       | validContinuation row = [row]
       | otherwise = splitBefore operator row
@@ -725,6 +779,19 @@ eventLayout ns
         && (not (has "::" && has "=>") || has "->")
       where
         has word = any ((== word) . key) row
-    newClause n = startsLine (gap n) && (key n == "::" || operator n)
+    -- Separate each annotation in a list without changing how a lone
+    -- annotation on a different transition wraps.
+    clauses = collect []
+      where
+        collect acc [] = flush acc []
+        collect acc remaining@(x : y : _)
+          | annotation x && annotation y =
+              let (notes, rest) = span annotation remaining
+              in  flush acc (map pure notes <> collect [] rest)
+        collect acc (n : rest)
+          | startsLine (gap n) && (key n == "::" || operator n) =
+              flush acc (collect [n] rest)
+          | otherwise = collect (n : acc) rest
+        flush [] rest = rest
+        flush acc rest = reverse acc : rest
     operator n = key n `elem` ["=>", "//", "->", ">>"] || annotation n
-    annotation n = "@" `T.isPrefixOf` key n

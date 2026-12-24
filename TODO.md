@@ -81,6 +81,7 @@ The plan is in `docs/lsp.md`. In order:
 - [x] Preserve blank lines between groups of top-level definitions.
 - [x] Comment-preserving formatting through `sumspec fmt` and the language server.
 - [x] Move handwritten formatter layouts into `test/format/` golden tests.
+- [x] Preserve compact annotation lists and align multiline annotations.
 - [x] Align annotations on simple sum variants.
 - [x] Align arrows in groups of one-line transitions and guards.
 - [x] Wrap long input lists with leading commas and compact bindings.

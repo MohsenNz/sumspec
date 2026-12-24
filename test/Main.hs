@@ -174,6 +174,29 @@ generatedLayouts =
             "use leading commas for bindings that also overflow"
             ("go .\\ A, B . " <> x <> ", y :: A -> B")
             ("go\n  .\\ A\n   , B\n   . " <> x <> "\n   , y\n  :: A -> B")
+    , preserve
+        "keep a one-line annotation list at column 85 in an expanded event"
+        ("go\n  :: A\n  -> B @a @" <> T.replicate 74 "b")
+    , let note = "@" <> T.replicate 75 "b"
+      in  canonical
+            "wrap a one-line annotation list at column 86"
+            ("go\n  :: A\n  -> B @a " <> note)
+            ("go\n  :: A\n  -> B @a\n       " <> note)
+    , let note = "@" <> T.replicate 72 "a"
+      in  canonical
+            "align multiline annotations through column 85"
+            ("AType\n  = Varent1 @a1\n  " <> note <> "\n  | B")
+            ("AType\n  = Varent1 @a1\n            " <> note <> "\n  | B")
+    , let note = "@" <> T.replicate 73 "a"
+      in  canonical
+            "move every annotation below the variant at column 86"
+            ("AType\n  = Varent1 @a1\n  " <> note <> "\n  @a3\n  | B")
+            ("AType\n  = Varent1\n      @a1\n      " <> note <> "\n      @a3\n  | B")
+    , let note = "@" <> T.replicate 67 "b"
+      in  canonical
+            "move a long annotation list below a compact newtype"
+            ("ANewType = AnyType " <> note <> " @b2")
+            ("ANewType = AnyType\n    " <> note <> "\n    @b2")
     , let note = "@" <> T.replicate 74 "a"
       in  canonical
             "align variant annotations at exactly 85 columns"

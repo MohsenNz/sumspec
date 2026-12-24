@@ -214,12 +214,11 @@ __init :: App(Page.Home)
 
 ------------------------------------------------------------------------------------
 -- The app
-App
-  @platform Android
-  @targets mobile
-  @orientation landscape
-  @theme light
-  @aspectRatio 20:9
+App @platform Android
+    @targets mobile
+    @orientation landscape
+    @theme light
+    @aspectRatio 20:9
   = Page
   * Map  -- outlives the plan page, so it opens where it was left
   * core.Core  -- the core's state: only the core's events change it
@@ -459,11 +458,10 @@ RunView = RunPanel * AircraftPanel * AircraftCanvas * BatteryFigure
 -- mission's row of MissionRows, its RouteProgress a progress bar along the
 -- panel's top edge, its Area and Distance as tiles).
 RunPanel __from core.Core
-  / core.Run.Active
-  @region panel
-  @placement right
-  @size (1/4*screen)
-  @overflow scroll
+  / core.Run.Active @region panel
+                    @placement right
+                    @size (1/4*screen)
+                    @overflow scroll
   = core.MissionFlight
   * RunningMission
 
@@ -504,9 +502,8 @@ AircraftGauges __from core.AircraftStatus
 HomeMarker __from core.Aircraft @region canvas @when HomePoint.Known = core.HomePoint
 
 -- The aircraft drawn on the map, while it has a fix.
-AircraftPose __from core.AircraftStatus
-  @region canvas
-  @when GPSFix.{Fix2D | Fix3D | DGPS | RTKFix}
+AircraftPose __from core.AircraftStatus @region canvas
+                                        @when GPSFix.{Fix2D | Fix3D | DGPS | RTKFix}
   = core.Latitude
   * core.Longitude
   * core.Heading
@@ -594,9 +591,8 @@ reconnect
           )
       )
   -> App
-  >> core.selectDevice(id)
-  @when LastDevice.Known
-  @control button
+  >> core.selectDevice(id) @when LastDevice.Known
+                           @control button
 
 -- Not during a run or while drawing; not from ManualAircraft while the
 -- aircraft is armed.
@@ -697,14 +693,12 @@ savePlot
 
 cancelPlot
   :: InPlan(PlanPage.Plot(PlotOrigin.Draft))
-  -> InPlan(PlanPage.JustMap)
-  @control button_icon  -- inside the panel
-  @requiresConfirmation
+  -> InPlan(PlanPage.JustMap) @control button_icon  -- inside the panel
+                              @requiresConfirmation
 
   :: InPlan(PlanPage.Plot(PlotOrigin.Editing(#at)))
-  -> Selected(at)
-  @control button_icon
-  @requiresConfirmation
+  -> Selected(at) @control button_icon
+                  @requiresConfirmation
 
 ------------------------------------------------------------------------------------
 -- The mission list
@@ -745,9 +739,8 @@ deleteMission
       * core.Core(core.Run.Idle)
       )
   -> InPlan(PlanPage.ShowMission(MissionPanel.List))
-  >> core.deleteMission(at)
-  @control button_icon_f
-  @requiresConfirmation
+  >> core.deleteMission(at) @control button_icon_f
+                            @requiresConfirmation
 
 ------------------------------------------------------------------------------------
 -- The run
@@ -766,9 +759,8 @@ startMission
       * core.ReadyToFly
       )
   -> Page.Plan(PlanPage.MissionRun)
-  >> core.startMission(at)
-  @control button_icon_f
-  @requiresConfirmation
+  >> core.startMission(at) @control button_icon_f
+                           @requiresConfirmation
 
 -- Landed, on a Stopped mission: the primary action, beside startMission's
 -- "Start over". In flight, from Holding: flies back out to the route.
@@ -782,9 +774,8 @@ resumeMission
       * core.ReadyToFly
       )
   -> Page.Plan(PlanPage.MissionRun)
-  >> core.resumeMission(at)
-  @control button_icon_f
-  @requiresConfirmation
+  >> core.resumeMission(at) @control button_icon_f
+                            @requiresConfirmation
 
   :: Running(core.At #at * core.MissionFlight.Flying(core.FPhase.Holding))
   -> App
@@ -803,9 +794,8 @@ retryArming
 cancelArming
   :: Running(core.At #at * core.MissionFlight.Arming)
   -> Selected(at)
-  >> core.cancelArming
-  @control button
-  @requiresConfirmation
+  >> core.cancelArming @control button
+                       @requiresConfirmation
 
   :: Running(core.At #at * core.MissionFlight.Failed)
   -> Selected(at)
@@ -815,9 +805,8 @@ cancelArming
 stopMission
   :: Running(core.MissionFlight.Flying(core.FPhase.{Spraying | Approaching}))
   -> App
-  >> core.stopMission
-  @control button_icon_f
-  @requiresConfirmation
+  >> core.stopMission @control button_icon_f
+                      @requiresConfirmation
 
 -- The way a flight ends early; the run stays on screen until home.
 returnToHome
@@ -1150,9 +1139,8 @@ edgeMarginSet
   .\ core.EdgeInset . i
   :: Editor
   => PlotController.Route * EdgePick.Selected * core.Plot.Drawn
-  -> core.Plot.Drawn(core.RouteSettings(core.EdgeMargins'))
-  @control stepper
-  @step 0.5
+  -> core.Plot.Drawn(core.RouteSettings(core.EdgeMargins')) @control stepper
+                                                            @step 0.5
 
 -- Drops the selected edge's EdgeMargin, so it takes DefaultEdgeMargin
 -- again. Disabled for an edge with none, which the spec can't say.
@@ -1174,37 +1162,32 @@ edgeMarginDone
 setRouteSpacing
   .\ core.RouteSpacing . v
   :: RouteForm
-  -> Setting(v)
-  @control stepper
-  @step 0.5
+  -> Setting(v) @control stepper
+                @step 0.5
 
 setSprayHeight
   .\ core.SprayHeight . v
   :: RouteForm
-  -> Setting(v)
-  @control stepper
-  @step 0.5
+  -> Setting(v) @control stepper
+                @step 0.5
 
 setReturnHeight
   .\ core.ReturnHeight . v
   :: RouteForm
-  -> Setting(v)
-  @control stepper
-  @step 1
+  -> Setting(v) @control stepper
+                @step 1
 
 setSpraySpeed
   .\ core.SpraySpeed . v
   :: RouteForm
-  -> Setting(v)
-  @control stepper
-  @step 0.5
+  -> Setting(v) @control stepper
+                @step 0.5
 
 setDefaultEdgeMargin
   .\ core.DefaultEdgeMargin . v
   :: RouteForm
-  -> Setting(v)
-  @control stepper
-  @step 0.5
+  -> Setting(v) @control stepper
+                @step 0.5
 
 setCoverageArea
   .\ core.CoverageArea . v
@@ -1215,9 +1198,8 @@ setCoverageArea
 setObstacleBoundary
   .\ core.ObstacleBoundary . v
   :: RouteForm
-  -> Setting(v)
-  @control stepper
-  @step 0.5
+  -> Setting(v) @control stepper
+                @step 0.5
 
 setSingleSideSpraying
   .\ core.SingleSideSpraying . v
@@ -1362,9 +1344,8 @@ removeDevice
   :: Form(DeviceOrigin.Existing(#id))
   // not Armed
   -> DeviceList
-  >> core.removeDevice(id)
-  @control button
-  @requiresConfirmation
+  >> core.removeDevice(id) @control button
+                           @requiresConfirmation
 
 -- Links the row's device, closing the old link first, so a connected
 -- aircraft is dropped. On the linked row it reconnects; on a Failed one it

@@ -105,6 +105,45 @@ __init
       )
 ```
 
+## Annotation lists
+
+Keep a one-line annotation list together when its line fits within 85
+columns, even if the surrounding declaration or event spans several lines.
+A list written on its own line can stay there.
+
+```sumspec
+show
+  :: App
+  -> Visible @view detail @size large
+```
+
+When a list already spans lines or needs to wrap, put the first annotation beside
+the item it describes and line up the remaining `@` signs underneath it.
+This applies to type headers, variants, product members, newtypes, lists
+and event targets, including targets with a dispatch.
+
+```sumspec
+Sheet
+  = Help @view shopping_help
+         @placement bottom
+  | Closed
+
+Title = Text @label title
+             @style bold
+```
+
+If any annotation would extend past column 85, put the entire list on
+separate lines, indented four spaces from the parent row. A comment
+between the parent and the first annotation also forces this layout.
+
+```sumspec
+Sheet
+  = Help
+      @view shopping_help
+      @description "Show instructions for scanning items and completing a purchase."
+  | Closed
+```
+
 ## Events and transitions
 
 Keep a single input inline only when the whole event is on one line.
@@ -182,8 +221,8 @@ advance
 ```
 
 In a wrapped guard, `and` and `or` line up with the first condition after
-`//`. In multiline events, each annotation starts on its own line at the
-same indentation as `->`.
+`//`. A single annotation on a separate line uses the same indentation
+as `->`.
 
 ```sumspec
 close

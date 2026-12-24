@@ -1,0 +1,27 @@
+__atomics {}
+__events {}
+
+Panel @region panel @placement bottom
+  = Title @view heading @style bold
+  * Description
+
+Mode
+  = Visible @view detail @size large
+  | Hidden
+
+Title = Text
+  @label title @style bold
+
+show
+  :: App
+  -> Visible @view detail @size large
+
+hide
+  :: App
+  -> Hidden
+  @control button @style small
+
+send
+  :: App
+  -> App
+  >> core.send @control button @style small

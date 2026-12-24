@@ -70,7 +70,4 @@ baz :: App // n == 1 -> App // otherwise -> App
 short :: App -> App @tag inline
 
 expanded
-  :: App
-  -> App
-  @tag first
-  @tag second
+  :: App -> App @tag first @tag second

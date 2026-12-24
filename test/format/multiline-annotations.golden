@@ -1,0 +1,40 @@
+__atomics {
+}
+
+__events {
+}
+
+AType
+  = Varent1 @a1
+            @a2
+            @a3
+  | B
+
+ANewType = AnyType @b1
+                   @b2
+                   @b3
+
+Panel @region panel
+      @placement bottom
+  = Title @view heading
+          @style bold
+  * Description
+
+Nested
+  = Inner
+      ( A @a
+          @b
+      | B
+      )
+  | Other
+
+go :: X -> Y @first
+             @second
+
+switch
+  :: X
+  -> Y
+  @only
+
+  :: Y -> Z @first
+            @second
