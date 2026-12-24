@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the Cabal version as the latest GitHub Release
+        description: Publish a GitHub Release (0.x versions are beta pre-releases)
         type: boolean
         default: false
 
@@ -150,6 +150,10 @@ jobs:
 
           archives=("sumspec-$tag-linux-x86_64.tar.gz" "sumspec-$tag-macos-aarch64.tar.gz")
           sha256sum -- "${archives[@]}" > SHA256SUMS
+          release_flags=(--latest --title "$tag")
+          if [[ "$version" == 0.* ]]; then
+            release_flags=(--prerelease --title "$tag (Beta)")
+          fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --latest --generate-notes --title "$tag" \
+            --target "$GITHUB_SHA" --generate-notes "${release_flags[@]}" \
             -- "${archives[@]}" SHA256SUMS

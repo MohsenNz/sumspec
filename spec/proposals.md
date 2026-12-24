@@ -6,8 +6,8 @@ impact (see `VERSIONING.md`):
 - **additive**: it can go into the next minor language version
 - **breaking**: it waits for the next major language version
 
-Until the first release, any proposal can go straight into 1.0 (see
-"Before the first release" in `VERSIONING.md`).
+Until the first stable release, any proposal can go straight into 1.0 (see
+"Before the first stable release" in `VERSIONING.md`).
 
 ## Two events with the same transition (Postponed)
 

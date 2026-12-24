@@ -1,6 +1,7 @@
 # SumSpec
 
-This document defines SumSpec **1.0**.
+This document defines SumSpec **1.0** (in development). Syntax and meaning
+may change between beta releases. See the [versioning policy](../VERSIONING.md).
 
 ## Comments
 

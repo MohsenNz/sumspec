@@ -5,8 +5,8 @@ implements. See `VERSIONING.md` for how versions are numbered.
 
 ## Unreleased
 
-Language version 1.0, still in development (see "Before the first
-release" in `VERSIONING.md`).
+Language version 1.0, in development. [Beta releases](VERSIONING.md#before-the-first-stable-release)
+may break existing specs or change their meaning.
 
 ### Language
 
@@ -300,6 +300,8 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- GitHub marks all 0.x tool releases as beta pre-releases.
+
 - Put inputs below the event name in multiline definitions.
 - Align multiple event inputs and bindings in separate rows. When the rows
   exceed 85 columns, use leading commas for inputs and keep the bindings
@@ -484,9 +486,9 @@ release" in `VERSIONING.md`).
   suggests an element path (`Files[id](...)`), and a key for a named
   list that has none.
 
-## 0.1.0.0 (not released yet)
+## 0.1.0.0 (beta, not released yet)
 
-Language version 1.0.
+Language version 1.0, in development.
 
 ### Language
 

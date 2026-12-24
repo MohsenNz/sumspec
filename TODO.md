@@ -80,7 +80,8 @@ The plan is in `docs/lsp.md`. In order:
 - [ ] {Optional, later} A tree-sitter grammar.
 
 ### Versioning
-- [ ] Release 0.1.0.0: date it in `CHANGES.md`, then run **Build SumSpec**
+- [x] Allow breaking changes during beta and publish 0.x as pre-releases.
+- [ ] Release the first beta (0.1.0.0): date it in `CHANGES.md`, then run **Build SumSpec**
       with publishing enabled.
 
 ### Later (`spec/proposals.md`)

@@ -35,10 +35,11 @@ the notes at the end of `grammar.ebnf`; the pattern rules are in
 
 See `VERSIONING.md`. In short:
 
-- Until the first release, the language is 1.0 in development: every
+- Until the first stable release, the language is 1.0 in development: every
   change, breaking or not, goes straight into 1.0, with no version
   checks, "Added in" notes or warnings for old forms. The rules below
-  apply from the first release.
+  apply from the first stable release. All 0.x tool releases are betas.
+  Document breaking changes and migration steps between betas in `CHANGES.md`.
 - The language version is `major.minor` (currently 1.0). A breaking
   change raises the major version and starts a new versioned definition
   as described in `VERSIONING.md`. An additive change raises the minor

@@ -11,19 +11,24 @@ The language version belongs to the language, not to the `sumspec`
 tool: agents and other tools read SumSpec too, and they need to know
 which features a spec may use without looking at this implementation.
 
-## Before the first release
+## Before the first stable release
 
-Until the first tool release, nobody depends on a released version of
-the language, so none of the rules below apply yet. The language is
-**1.0, in development**:
+All 0.x tool releases are betas. The language stays at **1.0, in
+development**. Any beta may break existing specs or change their meaning.
+Pin the tool version if you need reproducible results.
 
 - Every change, additive or breaking, goes straight into 1.0 and
   `spec/sumspec.md`.
 - No version checks in the tool, no "Added in" notes, and no warnings
   kept for older forms. A form that's removed is just an error.
-- `CHANGES.md` describes the language as it is, under **Unreleased**.
+- Record changes under **Unreleased** in `CHANGES.md`. Flag breaking
+  changes and explain how to migrate from the previous beta.
+- For breaking language, library or CLI changes, bump the tool's
+  major version within 0.x (for example, `0.1.0.0` → `0.2.0.0`).
+  Use the usual minor and patch increments for features and fixes.
 
-The first release freezes 1.0; from then on, the rules below apply.
+Tool version `1.0.0.0` is the first stable release. It freezes language
+1.0 and starts the language compatibility guarantees below.
 
 ## Language version
 
@@ -101,7 +106,8 @@ tool.
 
 ## Releasing
 
-1. Use language version 1.0 for the first release. For later releases,
+1. Use language version 1.0 for all betas and the first stable release.
+   For subsequent stable releases,
    keep the language version if there are no language changes, bump the
    minor version for additive changes, or bump the major version for
    breaking changes.
@@ -110,14 +116,15 @@ tool.
 3. Set `version:` in `sumspec.cabal` to the new tool version. If the
    language version changed, also set `latestVersion` in
    `src/SumSpec/Version.hs`.
-4. Add the "Added in" notes for the release's language features, and
-   update the version stated at the top of the current language definition.
+4. For the first stable release, remove the beta notices from the README
+   and language definition. For later minor language releases, add the
+   "Added in" notes. Keep the definition's version current.
 5. Push the release commit to `main`. Run **Build SumSpec** from GitHub
    Actions with the **publish** input enabled.
 6. After the Linux and macOS archives pass their checks, GitHub Actions
    creates the tag for the version in `sumspec.cabal` (for example
-   `v0.1.0.0`), attaches the archives and `SHA256SUMS`, and marks the
-   release as **Latest**. See [Building downloadable binaries](DEVELOPMENT.md#building-downloadable-binaries)
+   `v0.1.0.0`), attaches the archives and `SHA256SUMS`, and marks
+   0.x releases as **Pre-release** and stable releases as **Latest**. See [Building downloadable binaries](DEVELOPMENT.md#building-downloadable-binaries)
    for manual builds you can download before publishing.
 
 Tags are for tool releases only; `CHANGES.md` says which language

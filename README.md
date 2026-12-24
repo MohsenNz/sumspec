@@ -4,6 +4,11 @@
 humans and AI agents edit it and approve each other's
 changes, and agents generate the application from it.**
 
+**Beta compatibility**  SumSpec 0.x releases may break existing specs or
+change their meaning. Pin your tool version and check the
+[changelog](CHANGES.md) before upgrading. Language 1.0 becomes stable
+with tool version 1.0.0.0.
+
 What is spec-driven development? See the [video](https://www.youtube.com/watch?v=mViFYTwWvcM)
 
 ## The idea
@@ -233,7 +238,7 @@ cabal, run the tests, or contribute, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ### Download a release binary
 
-Download the archive for your system from the [latest GitHub Release](https://github.com/MohsenNz/sumspec/releases/latest),
+Download the archive for your system from [GitHub Releases](https://github.com/MohsenNz/sumspec/releases),
 extract it, and run `./sumspec` from the extracted directory. On Ubuntu 24.04
 x86-64, install the runtime libraries with
 `sudo apt-get install libgmp10 libffi8 libelf1t64 libdw1t64 libnuma1`.

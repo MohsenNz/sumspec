@@ -121,8 +121,9 @@ SumSpec → Run workflow**, select the branch, and leave **publish**
 unchecked. After the run passes, download the Linux or macOS archive
 from **Artifacts** on the run summary.
 
-To update GitHub's **Latest** release, run the workflow on `main` with
-**publish** checked. See [the release checklist](VERSIONING.md#releasing).
+To publish, run the workflow on `main` with **publish** checked.
+The workflow marks 0.x versions as beta pre-releases and stable versions
+as **Latest**. See [the release checklist](VERSIONING.md#releasing).
 
 ## Project layout
 
