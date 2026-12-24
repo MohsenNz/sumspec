@@ -20,8 +20,9 @@ __annotations {
   @tag
 }
 
-X = A
+X       = A
 LongOne = B
+
 Y = A
 LongName = B
 
@@ -59,6 +60,7 @@ bar
  z)
 
 baz :: App // n == 1 -> App // otherwise -> App
+
 short :: App -> App @tag inline
 
 expanded

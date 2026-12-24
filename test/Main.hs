@@ -126,9 +126,9 @@ formatLayouts =
   testGroup
     "format layouts"
     [ same
-        "headers, blank lines and alignment"
+        "header spacing and definition alignment"
         "__atomics{A B} __events{go stop} X=A LongOne=B"
-        "__atomics\n{ A\n\n B }\n\n__events {go\n stop}\nX = A\n\nLongOne = B"
+        "__atomics\n{ A\n\n B }\n\n__events {go\n stop}\nX = A\nLongOne = B"
     , preserve "short inline sum" "Completion = Active | Completed"
     , preserve "short expanded sum" "Completion\n  = Active\n  | Completed"
     , preserve
@@ -290,9 +290,15 @@ formatLayouts =
                 ["go", "  :: Root", "  => " <> a, "   * B", "   * " <> a, "  -> " <> a, "   * " <> a]
             )
     , canonical
-        "align across blank lines at six characters"
-        "A=X\n\nBBBBBBB=Y"
+        "align adjacent definitions at six characters"
+        "A=X\nBBBBBBB=Y"
         "A       = X\nBBBBBBB = Y"
+    , canonical
+        "collapse blank lines and align each type group independently"
+        "A=X\nBB=Y\n  \n\nCCC=X\nD=Y"
+        "A  = X\nBB = Y\n\nCCC = X\nD   = Y"
+    , preserve "separate event groups" "go :: A -> B\n\nstop :: B -> A"
+    , preserve "separate pattern groups" "__pattern First = A\n\n__pattern Second = B"
     , canonical
         "skip alignment at seven characters"
         "A       = X\nBBBBBBBB = Y"

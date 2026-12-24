@@ -303,6 +303,9 @@ may break existing specs or change their meaning.
 
 ### Tool
 
+- The formatter preserves one blank line between groups of definitions
+  and aligns each group independently.
+
 - GitHub marks all 0.x tool releases as beta pre-releases.
 
 - Put inputs below the event name in multiline definitions.

@@ -117,9 +117,9 @@ nodes declarations source = let (ns, g, _) = scan source in (ns, g)
 
 -- Preserve the distinction used by hover: lines aligned under an
 -- inline comment continue that comment. A newline within a definition
--- requests expansion, while grouping between definitions is automatic.
+-- requests expansion. A blank line between definitions starts a new group.
 data Gap = Gap
-  { startsLine :: Bool
+  { lineBreaks :: Int
   , suffixComment :: Text
   , sourceEnd :: Int
   , commentPadding :: Int
@@ -128,7 +128,10 @@ data Gap = Gap
   }
 
 emptyGap :: Gap
-emptyGap = Gap False "" 0 0 [] []
+emptyGap = Gap 0 "" 0 0 [] []
+
+startsLine :: Gap -> Bool
+startsLine g = lineBreaks g > 0
 
 endColumn :: Text -> Int
 endColumn = T.length . T.takeWhileEnd (/= '\n')
@@ -153,7 +156,7 @@ readGap col raw = case T.lines raw of
       leading = paragraphs (map T.strip notes)
     in
       Gap
-        (T.any (== '\n') raw)
+        (T.count "\n" raw)
         suffix
         col
         (indent first)
@@ -436,6 +439,7 @@ assemble (prefix : blocks) =
     collect x (y : ys)
       | Just k <- kind x
       , kind y == Just k
+      , lineBreaks (trailing x) < 2
       , not (hasComments (trailing x)) =
           let (more, rest) = collect y ys in (x : more, rest)
     collect x rest = ([x], rest)

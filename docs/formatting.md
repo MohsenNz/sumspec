@@ -23,10 +23,11 @@ LogTag       -- the part of the app that wrote it
 ```
 
 Each atomic type and each event name in `__events` gets its own line.
-Consecutive single-line definitions of the same kind form a group. Comments,
-changes of kind and multiline definitions start new groups. One blank line
-separates groups, with leading comments kept next to the definition they
-describe.
+Adjacent single-line definitions of the same kind form a group. Leave a
+blank line between definitions to start a new group. The formatter
+collapses multiple blank lines to one. Comments, changes of kind and
+multiline definitions also start new groups. Leading comments stay next
+to the definition they describe.
 
 Within a group, the formatter aligns compatible definitions when the
 longest and shortest names differ by at most six characters and the
@@ -35,7 +36,8 @@ aligned lines fit within 85 characters.
 ```sumspec
 Sessions = [Session by TokenId]
 Session  = Live | Expired
-Roles    = [RolePermissions by PanelRoleId]
+
+Roles = [RolePermissions by PanelRoleId]
 ```
 
 ## Types and constructors

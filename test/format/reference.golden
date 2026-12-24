@@ -146,8 +146,9 @@ Batch
   | Pending
   | Applied   Feed
 
-Feed   = Sites | Listings
-Pages  = Count
+Feed  = Sites | Listings
+Pages = Count
+
 Branch = CatalogSource * Selection * Sequence * Latest * Job * Failures
 
 CatalogSource
@@ -179,6 +180,7 @@ Job
 PublicationMode = Import | Sync | Publish
 ReleaseOrigin = New | Reused
 Failures = Count
+
 Evidence = Catalog * PricingStatus * Replies
 
 Catalog
@@ -192,11 +194,12 @@ PricingStatus
   | Staged   Parent
   | Complete Outcome
 
-Parent = ReceiptId * Digest
+Parent  = ReceiptId * Digest
 Outcome = Applied | AppliedWithErrors | Rejected
 Replies = [ReceiptReply by ReceiptId]
-ReceiptReply = Digest * Decision * SignedReply * ReplyDelivery
-Decision = Accepted | Rejected
+
+ReceiptReply  = Digest * Decision * SignedReply * ReplyDelivery
+Decision      = Accepted | Rejected
 ReplyDelivery = Queued | Published
 
 Panel
@@ -212,7 +215,8 @@ Roles    = [RolePermissions by PanelRoleId]
 -- Rule: here is an example in which ,(=) get not aligned
 RolePermissions = [PanelPermission]
 Direct = [PanelPermission]
-Operators = [OperatorCode by StoreId]
+
+Operators   = [OperatorCode by StoreId]
 StaffStores = [StoreId]
 
 -- Rule: valid style for event
