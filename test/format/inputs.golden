@@ -1,0 +1,17 @@
+__inputs {
+  -- A reusable input
+  A    = Id
+  Long = Id * Name  -- fields
+
+  Result
+    = Ok Long
+    | Failed
+}
+
+__events {
+}
+
+__atomics {
+  Id
+  Name
+}

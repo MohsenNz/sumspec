@@ -168,7 +168,7 @@ checkSpecWith imports file source raw
         , case (inits, root) of
             ([_], Just r)
               | [_] <- filter ((== r) . nameText) declarations ->
-                  checkStateTypes env r definedNames
+                  checkStateTypes env r [typeDefName d | DefType d <- specDefinitions spec]
             _ -> []
         , checkConsts env consts
         , checkDefaults env typeDefs
@@ -190,7 +190,7 @@ checkSpecWith imports file source raw
     -- A shared path is part of both sides, so a problem in it is found
     -- twice; it is reported once.
     key e = (position (errorPos e), errorSeverity e == Error, errorMessage e)
-    typeDefs = [d | DefType d <- specDefinitions spec]
+    typeDefs = [d | DefType d <- allDefinitions spec]
     definedNames = map typeDefName typeDefs
     declarations = map atomicName (specAtomics spec) <> definedNames
     consts = [c | DefConst c <- specDefinitions spec]
@@ -448,7 +448,7 @@ termNames = \case
       TermName n -> [n]
       TermList t key -> termNamesIn t <> maybeToList key
 
--- | Defined types must be reachable from the root. Atomics are exempt,
+-- | Top-level types must be reachable from the root. Header types are exempt,
 -- and an event input does not introduce a root.
 checkStateTypes :: Model -> Text -> [Name] -> [CheckError]
 checkStateTypes env root definedNames =
@@ -1234,7 +1234,7 @@ checkAnnotations spec =
 -- | The annotations written in a spec: on types, variants (in inline
 -- payloads too), product factors and transitions.
 annotationUses :: Spec -> [Annotation]
-annotationUses spec = concatMap fromDefinition (specDefinitions spec)
+annotationUses spec = concatMap fromDefinition (allDefinitions spec)
   where
     fromDefinition = \case
       DefType (TypeDef _ _ notes body _) -> notes <> fromExpr body

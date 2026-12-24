@@ -10,6 +10,9 @@ may break existing specs or change their meaning.
 
 ### Language
 
+- Declare reusable event input types in an optional `__inputs` header.
+  These types may be outside the root state.
+
 - Keyed list inserts accept a whole product binding, as in
   `+Todos[id](todo)`, as well as individual factors.
 
@@ -18,9 +21,9 @@ may break existing specs or change their meaning.
   Dispatch them in order with `>> core.rename(id, t)`. Reactions can
   omit the inputs or repeat the full signature.
 
-- Every defined type must be part of the root state. Atomics may be
-  used outside it or left unused. Replace products used only to group
-  event inputs with separate inputs.
+- Every type defined outside the headers must be part of the root state.
+  Move products used only to group event inputs into `__inputs`, or
+  pass their factors as separate inputs.
 
 - A source can bind a whole keyed list and require a key with `L#xs[k]`.
 - Guards can read the length of a bound list as `xs.len`.

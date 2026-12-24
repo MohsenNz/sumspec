@@ -1,0 +1,14 @@
+__atomics { Id }
+__events {}
+__inputs {
+  Payload = Id * Missing
+  Duplicate = Id
+  Wrapper = Outside
+  Invalid = Id @unknown
+}
+
+__init :: App
+
+App = On | Off
+Duplicate = Id
+Outside = Id

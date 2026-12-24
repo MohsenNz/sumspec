@@ -526,6 +526,7 @@ examples :: [FilePath]
 examples =
   [ "example/drone.sumspec"
   , "example/counter.sumspec"
+  , "example/inputs.sumspec"
   , "example/todomvc.sumspec"
   , "example/git.sumspec"
   , "example/todo-core.sumspec"

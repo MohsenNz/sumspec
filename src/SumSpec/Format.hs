@@ -25,8 +25,12 @@ formatSpec file source = do
     chunks = slices 0 offsets source
     headers = length chunks - length (specDefinitions spec)
     kinds = replicate headers Nothing <> map Just (specDefinitions spec)
-    blocks = zipWith block kinds chunks
-    result = T.stripEnd (assemble blocks) <> "\n"
+    formatBlock Nothing chunk
+      | "__inputs" `T.isPrefixOf` chunk =
+          inputLayout <$> parseInputBlock file chunk
+    formatBlock def chunk = pure (block 0 def chunk)
+  blocks <- sequence (zipWith formatBlock kinds chunks)
+  let result = T.stripEnd (assemble 0 blocks) <> "\n"
   checked <- parseSpec file result
   if renderSpec checked == renderSpec spec
     then pure result
@@ -374,8 +378,22 @@ data Block = Block
   , columns :: Maybe [Text]
   }
 
-block :: Maybe Definition -> Text -> Block
-block def source = Block body end category cells
+-- Use the same grouping and type layout inside __inputs as at top level.
+inputLayout :: InputBlock -> Block
+inputLayout (InputBlock opening entries _ closing) =
+  Block body end Nothing Nothing
+  where
+    (start, notes) = case fst (nodes False opening) of
+      [h, b] -> (headerStart h b, closingGap b)
+      _ -> ("__inputs {", emptyGap)
+    prefix = Block "" notes Nothing Nothing
+    types = [block 2 (Just (DefType t)) text | (text, t) <- entries]
+    content = assemble 2 (prefix : types)
+    body = start <> (if T.null content then "" else "\n  " <> content) <> "\n}"
+    end = readGap 1 (T.drop 1 closing)
+
+block :: Int -> Maybe Definition -> Text -> Block
+block indent def source = Block body end category cells
   where
     category
       | T.any (== '\n') body = Nothing
@@ -392,7 +410,7 @@ block def source = Block body end category cells
       Nothing -> case ns of
         [h, b] | key b == "{" -> header h b
         _ -> T.stripStart (line 0 ns <> "\n" <> flow Patterns 0 0 ns)
-      Just (DefType t) -> typeLayout t ns
+      Just (DefType t) -> typeLayout indent t ns
       Just DefInit {}
         | name : rhs <- ns
         , not (fits Patterns 0 ns) ->
@@ -418,23 +436,26 @@ block def source = Block body end category cells
           Just (DefEvent _) -> eventCells ns
           _ -> Nothing
 
-assemble :: [Block] -> Text
-assemble [] = ""
-assemble (prefix : blocks) =
+assemble :: Int -> [Block] -> Text
+assemble _ [] = ""
+assemble indent (prefix : blocks) =
   T.stripStart
     (output prefix <> join (trailing prefix) (output prefix) blocks)
   where
-    join notes prev [] = T.stripEnd (breakLine False 0 (endColumn prev) notes)
+    join notes prev [] = T.stripEnd (breakLine False indent (indent + endColumn prev) notes)
     join notes prev (x : xs) =
       let
         (run, rest) = collect x xs
         -- Different event arities can share a group but only compatible
         -- signatures have the same columns to align.
         compatible a b = fmap length (columns a) == fmap length (columns b)
-        rendered = concatMap align (groupBy compatible run)
+        rendered = concatMap (align indent) (groupBy compatible run)
       in
-        (if T.null prev then boundary 0 notes else breakLine True 0 (endColumn prev) notes)
-          <> T.intercalate "\n" rendered
+        ( if T.null prev
+            then boundary indent notes
+            else breakLine True indent (indent + endColumn prev) notes
+        )
+          <> T.intercalate ("\n" <> spaces indent) rendered
           <> join (trailing (last run)) (last rendered) rest
     collect x (y : ys)
       | Just k <- kind x
@@ -444,11 +465,11 @@ assemble (prefix : blocks) =
           let (more, rest) = collect y ys in (x : more, rest)
     collect x rest = ([x], rest)
 
-align :: [Block] -> [Text]
-align blocks
+align :: Int -> [Block] -> [Text]
+align indent blocks
   | names : _ <- cols
   , withinSix (map T.length names)
-  , all ((<= width) . T.length) padded =
+  , all ((<= width - indent) . T.length) padded =
       padded
   | otherwise = map output blocks
   where
@@ -461,11 +482,14 @@ withinSix :: [Int] -> Bool
 withinSix [] = False
 withinSix xs = maximum xs - minimum xs <= 6
 
+headerStart :: Node -> Node -> Text
+headerStart h b =
+  key h <> (if hasComments (gap b) then boundary 0 (gap b) else " ") <> "{"
+
 header :: Node -> Node -> Text
 header h b = start <> entries True (endColumn start) (inside b)
   where
-    start = key h <> opening <> "{"
-    opening = if hasComments (gap b) then boundary 0 (gap b) else " "
+    start = headerStart h b
     entries _ col [] = T.stripEnd (breakLine False 2 col (closingGap b)) <> "\n}"
     entries first col (x : xs) =
       let
@@ -478,17 +502,20 @@ header h b = start <> entries True (endColumn start) (inside b)
       in
         text <> entries False (endColumn text) rest
 
-typeLayout :: TypeDef -> Row -> Text
-typeLayout t ns
-  | null payloads && fits Types 0 ns = flat Types ns
-  | otherwise = foldl render (flow Types 0 0 lhs) (alignVariants 2 payloads rows)
+typeLayout :: Int -> TypeDef -> Row -> Text
+typeLayout indent t ns
+  | null payloads && fits Types indent ns = flat Types ns
+  | otherwise =
+      foldl render (flow Types indent indent lhs) (alignVariants depth payloads rows)
   where
     (lhs, rhs) = break ((== "=") . key) ns
     rows = splitBefore (\n -> key n `elem` ["|", "*"]) rhs
     payloads = case typeDefBody t of
       TypeSum vs -> [nameText name | Variant name (Just _) _ <- vs]
       _ -> []
-    render acc r = acc <> breakLine False 2 (endColumn acc) (firstGap r) <> flow Types 2 2 r
+    depth = indent + 2
+    render acc r =
+      acc <> breakLine False depth (endColumn acc) (firstGap r) <> flow Types depth depth r
 
 alignVariants :: Int -> [Text] -> [Row] -> [Row]
 alignVariants indent payloads rows

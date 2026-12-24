@@ -149,7 +149,7 @@ prepare bases spec = (Env (M.union usable (M.map (,False) bases)) usablePaths, e
     taken =
       M.fromList $
         [(nameText (atomicName a), "a type") | a <- specAtomics spec]
-          <> [(nameText (typeDefName t), "a type") | DefType t <- specDefinitions spec]
+          <> [(nameText (typeDefName t), "a type") | DefType t <- allDefinitions spec]
           <> [(nameText (constName c), "a constant") | DefConst c <- specDefinitions spec]
     known = M.filterWithKey (\k _ -> M.notMember k taken) (patternDefs spec)
     cyclic = cycles (uses . patternDefBody) known

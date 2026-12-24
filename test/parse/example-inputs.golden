@@ -1,0 +1,20 @@
+__atomics {
+  Title
+  Revision
+}
+
+__events {
+  select
+  refresh
+}
+
+__inputs {
+  Snapshot = Title * Revision
+}
+
+__init :: Selection.Empty
+Selection = Empty | Selected Title
+select .\ Snapshot(Title#title) . _ :: Selection.Empty -> Selection.Selected(title)
+refresh
+  .\ Snapshot(Title#title) . _
+  :: Selection.Selected -> Selection.Selected(title)

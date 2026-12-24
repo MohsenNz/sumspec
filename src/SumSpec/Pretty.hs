@@ -69,7 +69,7 @@ renderInputRows pairs
     bindings = if fitsRow compact then compact else vertical (map snd pairs)
 
 renderSpec :: Spec -> Text
-renderSpec (Spec version imports atomics events annotations defs) =
+renderSpec (Spec version imports atomics events annotations inputs defs) =
   T.unlines $
     maybe [] (\v -> ["__version " <> T.pack (renderVersion v), ""]) version
       <> (if null imports then [] else block "__imports" (map renderImport imports) <> [""])
@@ -81,6 +81,10 @@ renderSpec (Spec version imports atomics events annotations defs) =
         []
         (\ns -> block "__annotations" (map (("@" <>) . nameText) ns) <> [""])
         annotations
+      <> maybe
+        []
+        (\(_, ts) -> block "__inputs" (map (renderDefinition . DefType) ts) <> [""])
+        inputs
       <> map renderDefinition defs
   where
     block keyword names =

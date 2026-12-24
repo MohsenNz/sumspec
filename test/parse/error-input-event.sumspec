@@ -1,0 +1,3 @@
+__atomics {}
+__events { go }
+__inputs { go :: A -> A }

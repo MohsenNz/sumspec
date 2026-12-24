@@ -23,6 +23,9 @@ LogTag       -- the part of the app that wrote it
 ```
 
 Each atomic type and each event name in `__events` gets its own line.
+The formatter indents type definitions in `__inputs` by two spaces and
+uses the same grouping rules as at the top level.
+
 Adjacent single-line definitions of the same kind form a group. Leave a
 blank line between definitions to start a new group. The formatter
 collapses multiple blank lines to one. Comments, changes of kind and

@@ -7,7 +7,7 @@
 
 (* The optional version header comes first. Then come the header blocks,
    before any definition, in any order: __atomics and __events once each,
-   __annotations and __imports at most once. *)
+   __annotations, __imports and __inputs at most once each. *)
 spec          = [ version_header ] , headers , { definition } ;
 
 (* The language version the spec is written for, major.minor. No header
@@ -17,7 +17,7 @@ version_header = "__version" , VERSION ;
 headers       = header_block , { header_block } ;
 
 header_block  = atomics_block | events_block | annotations_block
-              | imports_block ;
+              | imports_block | inputs_block ;
 
 (* The base specs this spec layers over (see "Layered specs" in
    sumspec.md). In each, LOWER is the qualifier for the names it
@@ -37,6 +37,9 @@ atomics_block = "__atomics" , "{" , { atomic } , "}" ;
 atomic        = UPPER , [ "=" , primitive ] ;
 
 primitive     = "__int" | "__float" | "__text" ;
+
+(* Reusable types for event inputs. They share the type namespace. *)
+inputs_block  = "__inputs" , "{" , { type_def } , "}" ;
 
 events_block  = "__events" , "{" , { LOWER } , "}" ;
 
@@ -534,7 +537,7 @@ character     = ? any Unicode character ? ;
    - every defined type is the root or is
      reachable from it through newtypes, product factors, variant
      payloads, list elements and list keys. This rule does not apply
-     to atomics. Event inputs do not count
+     to atomics or definitions in __inputs. Event inputs do not count
      as paths from the root. Each imported spec is checked separately;
    - no type is both atomic and defined, and no type is defined twice;
    - a named constant has a known type, and its literal fits it (an

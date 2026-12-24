@@ -8,7 +8,9 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
       derived values in "How updates change values").
 - [x] Event inputs.
 - [x] Introduce event inputs with `.\` and bind whole values after `.`.
-- [x] Require every defined type to belong to the root state, exempting atomics.
+- [x] Require every defined type to belong to the root state, exempting
+      atomics and types in `__inputs`.
+- [x] Declare reusable event input types in an optional `__inputs` header.
 - [x] Multiple event inputs, positional dispatch arguments and reactions.
 - [x] Event outputs (decided: none; side effects go in annotations on
       transitions).

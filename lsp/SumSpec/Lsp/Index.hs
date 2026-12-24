@@ -79,7 +79,7 @@ occurrencesWith env spec =
          | n <- specEvents spec
          ]
       <> [define KAnnotation n | n <- fromMaybe [] (specAnnotations spec)]
-      <> concatMap (definition env) (specDefinitions spec)
+      <> concatMap (definition env) (allDefinitions spec)
   where
     position p = (sourceLine (namePos p), sourceColumn (namePos p))
 
@@ -313,10 +313,10 @@ symbols source spec =
       Nothing
   | a <- specAtomics spec
   ]
-    <> zipWith outline defs (map Just (drop 1 starts) <> [Nothing])
+    <> maybe [] (\(end, ts) -> outlines (Just end) (map DefType ts)) (specInputs spec)
+    <> outlines Nothing (specDefinitions spec)
   where
-    defs = specDefinitions spec
-    starts = map (namePos . defName) defs
+    outlines end defs = zipWith outline defs (map (Just . namePos . defName) (drop 1 defs) <> [end])
     sourceLines = T.lines source
     outline d next = case d of
       DefType t ->

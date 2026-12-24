@@ -9,6 +9,7 @@
 -- can report errors at the right place.
 module SumSpec.Syntax
   ( Spec (..)
+  , allDefinitions
   , Import (..)
   , Definition (..)
   , TypeDef (..)
@@ -63,7 +64,7 @@ import Data.Text qualified as T
 import SumSpec.Version (LanguageVersion)
 import Text.Megaparsec (SourcePos)
 
--- | A whole spec: the optional version header, the two header blocks, then
+-- | A whole spec: the optional version header, the header blocks, then
 -- the definitions in source order.
 data Spec = Spec
   { specVersion :: Maybe LanguageVersion
@@ -78,9 +79,15 @@ data Spec = Spec
   , specAnnotations :: Maybe [Name]
   -- ^ Names declared in @__annotations { ... }@, without the @\@@;
   -- 'Nothing' without the block.
+  , specInputs :: Maybe (SourcePos, [TypeDef])
+  -- ^ Closing brace and types of the optional @__inputs@ block.
   , specDefinitions :: [Definition]
   }
   deriving stock (Eq, Show)
+
+-- | Type checking and name resolution see a single namespace.
+allDefinitions :: Spec -> [Definition]
+allDefinitions spec = maybe [] (map DefType . snd) (specInputs spec) <> specDefinitions spec
 
 -- | @core "todo-core.sumspec"@ in @__imports@: a base spec this spec layers
 -- over. The names the base declares are written with the qualifier.

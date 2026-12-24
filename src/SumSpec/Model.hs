@@ -247,7 +247,7 @@ ownModel spec =
     , modelBaseEvents = M.empty
     }
   where
-    defs = specDefinitions spec
+    defs = allDefinitions spec
     -- The root is the head of @__init@ with its patterns expanded.
     expandedDefs = specDefinitions (expansionSpec (expandSpec spec))
     atomics = firsts atomicName (specAtomics spec)
@@ -303,6 +303,7 @@ qualifySpec q raw =
   spec
     { specImports = []
     , specAtomics = [a {atomicName = qn (atomicName a)} | a <- specAtomics spec]
+    , specInputs = fmap (map qualifyType) <$> specInputs spec
     , specEvents = map qn (specEvents spec)
     , specDefinitions = [definition d | d <- specDefinitions spec, not (isPath d)]
     }
@@ -316,16 +317,15 @@ qualifySpec q raw =
     qualifyKey = \case
       SiblingKey n -> SiblingKey (qn n)
       BaseStateKey segments -> BaseStateKey (fmap (\(n :| vs) -> qn n :| vs) segments)
+    qualifyType (TypeDef n dflt notes body from) =
+      TypeDef
+        (qn n)
+        (defaultValue <$> dflt)
+        notes
+        (typeExpr body)
+        (fmap qualifyStep <$> from)
     definition = \case
-      DefType (TypeDef n dflt notes body from) ->
-        DefType
-          ( TypeDef
-              (qn n)
-              (defaultValue <$> dflt)
-              notes
-              (typeExpr body)
-              (fmap qualifyStep <$> from)
-          )
+      DefType t -> DefType (qualifyType t)
       DefConst (ConstDef n ty v) -> DefConst (ConstDef (qn n) (qn ty) v)
       DefInit k p -> DefInit k (pat p)
       DefPattern (PatternDef n params body) -> DefPattern (PatternDef (qn n) params (pat body))

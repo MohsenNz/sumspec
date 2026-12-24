@@ -5,6 +5,8 @@
 -- in spec/grammar.ebnf.
 module SumSpec.Parser
   ( parseSpec
+  , InputBlock (..)
+  , parseInputBlock
   , parseSpecLocated
   , parseSpecPartial
   , specBlockSpans
@@ -108,10 +110,10 @@ withBlock parser = do
 spec :: Parser ((Spec, [M.ParseError Text Void]), [LocatedBlock])
 spec = do
   version <- optional versionHeader
-  ((imports, atomics, events, annotations), headerSpans) <- headers
+  ((imports, atomics, events, annotations, inputTypes), headerSpans) <- headers
   ((defs, errors), definitionSpans) <- definitions
   pure
-    ( (Spec version imports atomics events annotations defs, errors)
+    ( (Spec version imports atomics events annotations inputTypes defs, errors)
     , headerSpans <> definitionSpans
     )
 
@@ -187,14 +189,18 @@ versionHeader = do
 
 -- headers = header_block , { header_block } ;
 -- header_block = atomics_block | events_block | annotations_block
---              | imports_block ;
+--              | imports_block | inputs_block ;
 --
 -- The blocks come in any order, each at most once; __atomics and __events
 -- are required.
-headers :: Parser (([Import], [Atomic], [Name], Maybe [Name]), [LocatedBlock])
-headers = go Nothing Nothing Nothing Nothing
+headers
+  :: Parser
+       ( ([Import], [Atomic], [Name], Maybe [Name], Maybe (SourcePos, [TypeDef]))
+       , [LocatedBlock]
+       )
+headers = go Nothing Nothing Nothing Nothing Nothing
   where
-    go imports atomics events annotations = do
+    go imports atomics events annotations inputTypes = do
       offset <- getOffset
       next <-
         optional . withBlock . choice $
@@ -202,25 +208,29 @@ headers = go Nothing Nothing Nothing Nothing
           , HeaderEvents <$> eventsBlock
           , HeaderAnnotations <$> annotationsBlock
           , HeaderImports <$> importsBlock
+          , HeaderInputs . inputDeclarations <$> inputsBlock
           ]
       case next of
         Just (header, block) -> case header of
           HeaderAtomics a ->
             once offset "__atomics" atomics
-              *> record block (go imports (Just a) events annotations)
+              *> record block (go imports (Just a) events annotations inputTypes)
           HeaderEvents e ->
             once offset "__events" events
-              *> record block (go imports atomics (Just e) annotations)
+              *> record block (go imports atomics (Just e) annotations inputTypes)
           HeaderAnnotations n ->
             once offset "__annotations" annotations
-              *> record block (go imports atomics events (Just n))
+              *> record block (go imports atomics events (Just n) inputTypes)
+          HeaderInputs ts ->
+            once offset "__inputs" inputTypes
+              *> record block (go imports atomics events annotations (Just ts))
           HeaderImports i ->
             once offset "__imports" imports
               *> record
                 (B.second (\b -> b {blockIsImports = True}) block)
-                (go (Just i) atomics events annotations)
+                (go (Just i) atomics events annotations inputTypes)
         Nothing -> case (atomics, events) of
-          (Just a, Just e) -> pure ((fromMaybe [] imports, a, e, annotations), [])
+          (Just a, Just e) -> pure ((fromMaybe [] imports, a, e, annotations, inputTypes), [])
           _ -> do
             let missing = [b | (b, False) <- [("__atomics", isJust atomics), ("__events", isJust events)]]
             failAt
@@ -236,6 +246,30 @@ data Header
   | HeaderEvents [Name]
   | HeaderAnnotations [Name]
   | HeaderImports [Import]
+  | HeaderInputs (SourcePos, [TypeDef])
+
+-- inputs_block = "__inputs" , "{" , { type_def } , "}" ;
+-- Keep the source slices for the formatter, including trailing comments.
+data InputBlock = InputBlock
+  { inputOpening :: Text
+  , inputEntries :: [(Text, TypeDef)]
+  , inputEnd :: SourcePos
+  , inputClosing :: Text
+  }
+
+inputDeclarations :: InputBlock -> (SourcePos, [TypeDef])
+inputDeclarations b = (inputEnd b, map snd (inputEntries b))
+
+parseInputBlock :: FilePath -> Text -> Either ParseError InputBlock
+parseInputBlock = parse inputsBlock
+
+inputsBlock :: Parser InputBlock
+inputsBlock = do
+  (opening, _) <- match (keyword "__inputs" *> symbol "{")
+  entries <- many (match typeDef)
+  end <- getSourcePos
+  (closing, _) <- match (symbol "}")
+  pure (InputBlock opening entries end closing)
 
 -- imports_block = "__imports" , "{" , { import } , "}" ;
 importsBlock :: Parser [Import]

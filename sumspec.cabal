@@ -21,6 +21,7 @@ extra-source-files:
   example/approval.sumspec
   example/drone.sumspec
   example/git.sumspec
+  example/inputs.sumspec
   example/todomvc.sumspec
   spec/grammar.ebnf
   test/format/*.sumspec

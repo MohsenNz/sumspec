@@ -422,6 +422,33 @@ An event is defined once, with all its transitions together. A transition
 starts with `::`, so layout doesn't matter, and comments may go between
 transitions; the canonical form puts each `::` under the first.
 
+### Reusable input types (__inputs)
+
+An event can receive a value the app never stores as a whole. Declare
+its type in the optional `__inputs` header. For example, two events
+receive a snapshot, but the state keeps only the title.
+
+```sumspec
+__atomics { Title Revision }
+__inputs { Snapshot = Title * Revision }
+__events { select refresh }
+
+__init :: Selection.Empty
+Selection = Empty | Selected Title
+
+select .\ Snapshot(Title#t) . _ :: Selection.Empty -> Selection.Selected(t)
+refresh .\ Snapshot(Title#t) . _ :: Selection.Selected -> Selection.Selected(t)
+```
+
+Write the block at most once, in any order with the other headers.
+Use ordinary type definitions inside it. They share the spec's type
+namespace and may refer to one another. Their names are available to
+every event and to importing specs under the usual qualifier.
+
+A type in `__inputs` need not occur in the root state. If a helper type
+is used only by input types, declare it in the block too. A type already
+defined in the state can be used directly in an event signature.
+
 ### Event inputs
 
 With no inputs, `::` follows the event name. Otherwise, write `.\`,
@@ -438,8 +465,8 @@ rename
   :: Todos[id] => Title -> t
 ```
 
-Each input is headed by a declared atomic or a defined type in the root
-state. Inputs can have the same type. A variant or argument in an input
+Each input is headed by an atomic, a state type or a type declared in
+`__inputs`. Inputs can have the same type. A variant or argument in an input
 is a precondition, as on the source side.
 
 A dot followed by an uppercase name continues a type path. A dot followed
@@ -971,7 +998,8 @@ how versions are numbered.
 
 ## Initial state (__init)
 
-Atomics may be outside the root state. Every defined type must be the
+Atomics and types in `__inputs` may be outside the root state. Every
+type defined outside the headers must be the
 root or be reachable from it through type definitions. Follow newtypes, product
 factors, all variant payloads (including inline ones), list elements and
 list keys. Even a variant the app never enters contributes its payload
@@ -988,7 +1016,7 @@ create such a path. Each imported spec meets this rule on its own.
 - Nothing in it is named or uses a name (`Text#t`, `x`), and it has no element path (`Todos[id]`). It may give a value with literals, empty lists and constants: `Attempts(0)`, `Count(Start + 1)` (see "Computed values").
 - `__init` isn't listed in `__events`, and no `->` follows the `::`.
 
-`__atomics` and `__events` are written before any type, transition or `__init`.
+All header blocks precede the top-level definitions, including `__init`.
 
 ## Defaults (__default)
 

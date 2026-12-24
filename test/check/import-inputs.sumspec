@@ -1,0 +1,12 @@
+__imports { core "../../example/inputs.sumspec" }
+__events { pick }
+__atomics { Local }
+__init :: App
+
+App = core.Selection * Local
+
+pick
+  .\ core.Snapshot . s
+  :: App => core.Selection.Empty
+  -> Local'
+  >> core.select(s)

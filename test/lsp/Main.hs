@@ -227,7 +227,13 @@ recoveryTests =
 -- | The outline of the drone example.
 outlineTests :: [TestTree]
 outlineTests =
-  [ testCase "a symbol for each atomic and definition" $ do
+  [ testCase "an input type ends before the next header" $ do
+      symbols <- withServer $ do
+        doc <- openDoc "example/inputs.sumspec" "sumspec"
+        getDocumentSymbols doc
+      fmap (map (._range) . filter (\d -> d._name == "Snapshot")) symbols
+        @?= Right [range 7 2 29]
+  , testCase "a symbol for each atomic and definition" $ do
       symbols <- withServer $ do
         doc <- openDoc "example/drone.sumspec" "sumspec"
         getDocumentSymbols doc
@@ -343,6 +349,11 @@ documentHighlightTests =
             (nav <> "pick .\\ Id . i :: Sel.One(i) -> Sel.None\n")
         highlightsAt doc (Position 10 45)
       highlights @?= matches [range 10 13 14, range 10 45 46]
+  , testCase "an input type highlights both event signatures" $ do
+      highlights <- withServer $ do
+        doc <- openDoc "example/inputs.sumspec" "sumspec"
+        highlightsAt doc (Position 7 3)
+      highlights @?= matches [range 7 2 10, range 22 5 13, range 27 5 13]
   , testCase "an imported type highlights uses in the current document" $ do
       highlights <- withServer $ do
         doc <- openDoc "example/todo-ui.sumspec" "sumspec"
@@ -696,7 +707,15 @@ completionTests =
         ==> ["go"]
   , testCase "at the start of a line, keywords and events not yet defined" $
       completeAt "__atomics { }\n__events { go }\nApp = A | B\ng" (Position 3 1)
-        ==> ["__annotations", "__const", "__imports", "__init", "__path", "__pattern", "go"]
+        ==> [ "__annotations"
+            , "__const"
+            , "__imports"
+            , "__init"
+            , "__inputs"
+            , "__path"
+            , "__pattern"
+            , "go"
+            ]
   , testCase "nothing in a comment" $ typing "-- App." ==> []
   ]
   where

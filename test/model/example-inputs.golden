@@ -1,0 +1,14 @@
+types
+  Revision : atomic
+  Selection : sum of Empty, Selected
+  Snapshot : product of Title, Revision
+  Title : atomic
+variants
+  Empty : Selection
+  Selected : Selection
+constants
+events
+  refresh .\ Snapshot(Title#title) . _ :: 1 transition
+  select .\ Snapshot(Title#title) . _ :: 1 transition
+annotations
+root Selection
