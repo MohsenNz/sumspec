@@ -3,14 +3,14 @@
 __atomics { Id }
 __events { stage drop }
 
-__init :: App(Page.Home)
-
 App = Page * Files
 Page = Home | Plan
 Files = [File by Id]
 File = Id * Kind * Flag
 Kind = Text | Binary
 Flag = On | Off
+
+__init :: App(Page.Home)
 
 stage .\ Id . p :: Files[p] => Kind.Text // Flag.On -> Kind.Binary
 

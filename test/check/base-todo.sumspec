@@ -3,18 +3,18 @@
 __atomics { Text = __text  Count = __int  TodoId }
 __events { add toggle rename clear stop }
 
-__consts {
-  MaxLength = Count(80)
-}
-
-__init :: Core(Link.Up)
-
 Core = Todos * Link * Count
 Todos = [Todo by TodoId]
 Todo = Title * Completion
 Title = Text
 Completion = Active | Completed
 Link = Up | Down
+
+__consts {
+  MaxLength = Count(80)
+}
+
+__init :: Core(Link.Up)
 
 add .\ Title . t :: Core => Todos -> Todos'
 

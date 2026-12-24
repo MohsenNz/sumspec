@@ -2,9 +2,9 @@
 __atomics { Int = __int }
 __events { go }
 
-__init :: App
-
 App = Count
 Count = Int
+
+__init :: App
 
 go .\ Int . and :: App => Count // and == 1 -> Count'

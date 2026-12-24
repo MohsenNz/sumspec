@@ -1,0 +1,5 @@
+test/parse/error-header-order.sumspec:4:1:
+  |
+4 | __atomics { X }
+  | ^
+__atomics must come before __events

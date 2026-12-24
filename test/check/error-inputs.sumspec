@@ -5,10 +5,10 @@ __version 1.0
 __atomics { A B }
 __events { f g }
 
-__init :: App
-
 App = S
 S = X | Y
+
+__init :: App
 
 f .\ Missing . _ :: S.X -> S.Y
 

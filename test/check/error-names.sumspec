@@ -4,13 +4,13 @@ __version 1.0
 __atomics { Id Text }
 __events { unknown twice onTarget nameName mismatch primed notFactor }
 
-__init :: App
-
 App = Todo
 Todo = Id * Title * Mode
 Title = Text
 EditText = Text
 Mode = Viewing | Editing EditText
+
+__init :: App
 
 unknown :: Todo -> Todo(Title(t))
 twice .\ Id . x :: Todo(Title#x) -> Todo

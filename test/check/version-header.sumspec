@@ -5,6 +5,6 @@ __version 1.0
 __atomics { A }
 __events {}
 
-__init :: App
-
 App = A
+
+__init :: App

@@ -4,9 +4,10 @@ __imports {
   core "base.sumspec"
 }
 
+__annotations { @view }
+
 __atomics { }
 __events { }
-__annotations { @view }
 
 App = Page * core.Core
 Page = Home Status | Other Rows

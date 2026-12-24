@@ -8,10 +8,10 @@ __events {
   adjust
 }
 
-__init :: App(Counter(15))
 App = Counter * Mode
 Counter = Int
 Mode = Manual | Automatic
+__init :: App(Counter(15))
 clamp :: Counter(#n)
         // n < 10 -> Counter(10)
         // n >= 20 -> Counter(20)

@@ -1,9 +1,13 @@
 __imports { core "base-inputs.sumspec" }
+
 __atomics { }
 __events { duplicate source few many wrong grouped }
-__init :: App(Mode.On)
+
 App = Mode * core.Core
 Mode = On | Off
+
+__init :: App(Mode.On)
+
 duplicate .\ core.Id, core.Id . x, x :: Mode.On -> Mode.Off
 source .\ core.Id, core.Name . a, n :: Mode.On#n -> Mode.Off
 few .\ core.Id . i :: Mode.On -> Mode.Off >> core.rename(i)

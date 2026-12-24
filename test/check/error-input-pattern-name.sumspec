@@ -1,6 +1,10 @@
-__patterns { Payload = App.On }
-__inputs { Payload = Id }
-__events {}
 __atomics { Id }
-__init :: App
+__events {}
+
 App = On | Off
+
+__inputs { Payload = Id }
+
+__patterns { Payload = App.On }
+
+__init :: App

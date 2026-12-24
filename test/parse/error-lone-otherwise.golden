@@ -1,5 +1,5 @@
-test/parse/error-lone-otherwise.sumspec:7:6:
+test/parse/error-lone-otherwise.sumspec:9:6:
   |
-7 |   // otherwise -> Counter(1)
+9 |   // otherwise -> Counter(1)
   |      ^
 otherwise requires a preceding explicit guard in this group

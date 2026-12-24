@@ -24,15 +24,15 @@ __events {
   clearCompleted
 }
 
--- The app starts with no active todo.
-__init :: Core(Todos([]) * ItemsLeft(0))
-
 Core       = Todos * ItemsLeft
 Todos      = [Todo by TodoId]
 Todo       = Title * Completion
 Title      = Text
 Completion = Active | Completed
 ItemsLeft  = Count
+
+-- The app starts with no active todo.
+__init :: Core(Todos([]) * ItemsLeft(0))
 
 -- One more active todo: the count of items left goes up by one.
 addTodo

@@ -1,7 +1,7 @@
-test/check/error-guard-equality.sumspec:6:17:
-  |
-6 |   Round = Shape.Circle
-  |                 ^
+test/check/error-guard-equality.sumspec:13:17:
+   |
+13 |   Round = Shape.Circle
+   |                 ^
 Shape.Circle has a payload, so it can't be written as a value; test it with a pattern
 
 test/check/error-guard-equality.sumspec:18:37:

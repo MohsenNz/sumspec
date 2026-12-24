@@ -1,12 +1,12 @@
-test/check/error-keyed-updates.sumspec:16:1:
+test/check/error-keyed-updates.sumspec:14:1:
    |
-16 | OtherKey = Key
+14 | OtherKey = Key
    | ^
 type OtherKey is not part of the root state App
 
-test/check/error-keyed-updates.sumspec:17:1:
+test/check/error-keyed-updates.sumspec:15:1:
    |
-17 | Ref = OtherKey * Key
+15 | Ref = OtherKey * Key
    | ^
 type Ref is not part of the root state App
 

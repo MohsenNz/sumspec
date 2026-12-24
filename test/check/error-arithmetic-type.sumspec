@@ -2,11 +2,6 @@
 __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
 __events { whole mix wrongconst textual literal opaque list sum named textmul }
 
-__consts {
-  Wait = Delay(2)
-}
-
-__init :: App
 App = Attempts * Height * Delay * Name * Thing * Ids * Mode
 Attempts = Int
 Height = Meters
@@ -15,6 +10,12 @@ Name = Text
 Thing = Opaque
 Ids = [Attempts]
 Mode = Slow | Fast
+
+__consts {
+  Wait = Delay(2)
+}
+
+__init :: App
 
 -- Attempts holds an Int, but a is a whole Attempts.
 whole :: App => Attempts#a -> Attempts(a + 1)

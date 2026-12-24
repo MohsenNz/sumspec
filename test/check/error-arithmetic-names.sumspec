@@ -2,11 +2,13 @@
 -- A computed value is the whole argument of the type it sets.
 __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
 __events { unknown literals product unknownconst typeconst bare whole zero item }
-__init :: App(Attempts(k + 1) * Link.Off)
+
 App = Attempts * Link
 Attempts = Int
 Item = Attempts * Link
 Link = Off | On
+
+__init :: App(Attempts(k + 1) * Link.Off)
 
 unknown :: App => Attempts -> Attempts(x + 1)
 unknownconst :: App => Attempts -> Attempts(Nope + 1)

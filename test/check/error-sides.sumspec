@@ -2,8 +2,6 @@
 __atomics { Text TodoId }
 __events { sameType otherSum productToSum elementToElementType }
 
-__init :: App
-
 App = Screen * Mode * Todos
 
 Screen = Home | Edit
@@ -11,6 +9,8 @@ Mode = Viewing | Editing Text
 
 Todos = [Todo by TodoId]
 Todo = Text * Mode
+
+__init :: App
 
 -- Fine: both sides are states of Screen.
 sameType :: Screen.Home -> Screen.Edit

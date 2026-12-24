@@ -1,6 +1,8 @@
-__atomics {}
-__events { go }
 __annotations { @unless }
 
+__atomics {}
+__events { go }
+
 App = A | B
+
 go :: App.A -> App.B @unless App(A]

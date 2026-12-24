@@ -5,8 +5,6 @@ __imports {
 __atomics { }
 __events { }
 
-__init :: App
-
 App = FolderOnly * FileOnly * Both * core.Core
 FolderOnly = core.FolderId * SelectedFile
 FileOnly = core.FileId * SelectedFile
@@ -17,3 +15,5 @@ SelectedFile __from core.Core / core.Folders[core.FolderId] / core.Files[core.Fi
 
 WrongInnerKey __from core.Core / core.Folders[core.FolderId] / core.Files[core.FolderId]
   = core.FileName * core.Contents
+
+__init :: App

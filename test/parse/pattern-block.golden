@@ -7,6 +7,8 @@ __events {
   logIn
 }
 
+Session = Idle | Active
+
 __inputs {
   Credentials = User * Password
 }
@@ -17,5 +19,4 @@ __patterns {
 }
 
 __init :: Session.Idle
-Session = Idle | Active
 logIn .\ Login(User#u) . _ :: Session.Idle -> SignedIn

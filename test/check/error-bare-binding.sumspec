@@ -2,8 +2,6 @@
 __atomics { Int = __int  Text = __text  TagId  Reason }
 __events { product payload sum inline list atomic bare element target guard twice unknown badpath type use }
 
-__init :: App
-
 App = Attempts * Footer * Link * Gps * Tags * Rows * Reason
 Attempts = Int
 Footer = Attempts * Reason
@@ -12,6 +10,8 @@ Gps = NoFix | Fix3D
 Tags = [Reason by TagId]
 Row = Attempts * Reason
 Rows = [Row by TagId]
+
+__init :: App
 
 product :: App => Footer(#f) -> Footer'
 payload :: Link.Wide(#w) -> Link.Off

@@ -1,14 +1,17 @@
-__paths{ Root=App
-Editor=Root/Page.Editor
+__atomics {}
 
+__events {}
 
--- Details
-Doc=Editor/Document }
 __consts{Low=Level(-1) High=Level(10)
 
 
   Ready = Status.Ready  -- ready
                         -- to start
 }
-__atomics {}
-__events {}
+
+__paths{ Root=App
+Editor=Root/Page.Editor
+
+
+-- Details
+Doc=Editor/Document }

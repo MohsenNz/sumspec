@@ -1,15 +1,10 @@
 -- Defaults: after a type's name, or after a newtype's body, before the
 -- annotations. The value is a literal, a variant (a path into an inline
 -- sum) or a constant.
-__atomics { Int = __int  Ratio = __float  Name = __text }
-__events { open }
 __annotations { @range @control }
 
-__consts {
-  Start = Zoom(4)
-}
-
-__init :: App(About.Closed)
+__atomics { Int = __int  Ratio = __float  Name = __text }
+__events { open }
 
 App = About * Level * Zoom * Gain * Offset * Label * First
 
@@ -26,5 +21,11 @@ Gain __default 1.5 = Ratio
 Offset = Int __default -1
 Label = Name __default "untitled"
 First = Zoom __default Start
+
+__consts {
+  Start = Zoom(4)
+}
+
+__init :: App(About.Closed)
 
 open :: App(About.Closed) -> App(About.Open)

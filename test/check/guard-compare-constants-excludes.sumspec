@@ -3,6 +3,10 @@
 __atomics { Percent = __float  Count = __int  Name = __text }
 __events { drain step pick fix label wrapped short }
 
+App = Percent * Count * Name * Gps * Primary
+Gps = NoFix | Fix2D | Fix3D | DGPS
+Primary = Gps
+
 __consts {
   Low = Percent(15)
   Five = Count(5)
@@ -14,10 +18,6 @@ __consts {
 }
 
 __init :: App
-
-App = Percent * Count * Name * Gps * Primary
-Gps = NoFix | Fix2D | Fix3D | DGPS
-Primary = Gps
 
 drain
   :: App => Percent#c // c < Low -> Percent'

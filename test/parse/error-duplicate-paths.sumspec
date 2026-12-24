@@ -1,4 +1,5 @@
 __atomics {}
-__paths {}
 __events {}
+
+__paths {}
 __paths { Editor = App / Page.Editor }

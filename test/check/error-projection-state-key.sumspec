@@ -2,10 +2,9 @@ __imports {
   core "base-projection-state-key.sumspec"
   other "base-todo.sumspec"
 }
+
 __atomics { }
 __events { write byNegation byPartialNegation bySelectedVariant }
-
-__init :: App(Mode.On)
 
 App = Mode * Panel * PickedRow * core.Root * other.Core
 Mode = On | Off
@@ -22,6 +21,8 @@ WrongList __from core.Root / core.Run[core.Run.Active / core.Id] = Ready | Done
 NoNamedKey __from core.Root / core.Rows[core.Run.Active] = Ready | Done
 WrongBody __from core.Root / core.Rows[core.Run.Active / core.Id] = core.Label
 ForeignPanel __from other.Core = PickedRow * other.Link
+
+__init :: App(Mode.On)
 
 write :: PickedRow.Ready -> PickedRow.Done
 

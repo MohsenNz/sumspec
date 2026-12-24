@@ -1,0 +1,6 @@
+__atomics { Count = __int }
+__events { go }
+App = Ready | Done
+__init :: App.Ready
+go :: App.Ready -> App.Done
+__consts { Limit = Count(5) }

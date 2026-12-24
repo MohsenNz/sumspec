@@ -5,6 +5,6 @@ __events {
   go
 }
 
-__init :: App
 App = On | Off
+__init :: App
 go :: App.On -> App.Off

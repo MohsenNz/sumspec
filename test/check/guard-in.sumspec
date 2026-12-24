@@ -2,13 +2,6 @@
 __atomics { Id  Percent = __float  Name = __text  TodoId  Tag }
 __events { select unselect literal variant constant newtype item key missing input }
 
-__consts {
-  Min = Fix.Fix3D
-  Low = Percent(15)
-}
-
-__init :: App
-
 App = Ids * Names * Fixes * Levels * Todos * Alias * Tags * Labels
 Ids = [Id]
 Names = [Name]
@@ -20,6 +13,13 @@ Todos = [Todo by TodoId]
 Alias = Ids
 Tags = [Tag]
 Labels = [Name by TodoId]
+
+__consts {
+  Min = Fix.Fix3D
+  Low = Percent(15)
+}
+
+__init :: App
 
 select .\ Id . i :: App => Ids#ids // not (i in ids) -> Ids'
 unselect .\ Id . i :: App => Ids#ids // i in ids -> Ids'

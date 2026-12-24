@@ -1,4 +1,5 @@
 __atomics {}
-__inputs {}
 __events {}
+
+__inputs {}
 __inputs { Extra = Value }

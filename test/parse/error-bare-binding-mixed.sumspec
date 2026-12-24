@@ -2,9 +2,9 @@
 __atomics { Int = __int }
 __events { go }
 
-__init :: App
-
 App = Int * Count
 Count = Int
+
+__init :: App
 
 go :: App(#n * Count) -> App(Count')

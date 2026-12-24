@@ -4,18 +4,6 @@
 __atomics { Name = __text  Id }
 __events { rename open close pick reset connect }
 
-__patterns {
-  Start = App(Page.Home * Link.Off)
-  InEditor(x) = App(Page.Editor(x))
-  Edit(d, m) = InEditor(d * m)
-  Picked(i, s) = App(Items[i](s))
-  Online = App(Link.On)
-}
-
-__paths {
-  Ed = App / Page.Editor
-}
-
 App = Page * Items * Link
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Body
@@ -25,6 +13,18 @@ Mode = Viewing | Editing
 Items = [Item by Id]
 Item = Done | Todo
 Link = Off | On
+
+__paths {
+  Ed = App / Page.Editor
+}
+
+__patterns {
+  Start = App(Page.Home * Link.Off)
+  InEditor(x) = App(Page.Editor(x))
+  Edit(d, m) = InEditor(d * m)
+  Picked(i, s) = App(Items[i](s))
+  Online = App(Link.On)
+}
 
 __init :: Start
 

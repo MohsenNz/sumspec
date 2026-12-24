@@ -1,5 +1,13 @@
 __version 1.0
 
+-- Metadata for the generator, which gives each annotation its meaning;
+-- SumSpec only checks that every annotation used is listed here.
+__annotations {
+  @control  -- the widget that edits a value or triggers a transition
+  @status  -- how a variant is shown: loading, error or empty
+  @effect  -- a side effect of the transition
+}
+
 __atomics {
   Meters
   Hectares
@@ -29,21 +37,6 @@ __events {
   batteryChanged  -- An occurrence: the drone reports its charge, so BatteryCharge gets
                   -- a new value.
 }
-
--- Metadata for the generator, which gives each annotation its meaning;
--- SumSpec only checks that every annotation used is listed here.
-__annotations {
-  @control  -- the widget that edits a value or triggers a transition
-  @status  -- how a variant is shown: loading, error or empty
-  @effect  -- a side effect of the transition
-}
-
-__consts {
-  -- A named constant: the lowest charge the drone may take off with.
-  MinTakeoffCharge = BatteryCharge(20)
-}
-
-__init :: App(Page.Home)
 
 App = Page * Settings * BatteryCharge
 
@@ -112,6 +105,13 @@ Path
 
 Points = [Point]
 Spot   = Point
+
+__consts {
+  -- A named constant: the lowest charge the drone may take off with.
+  MinTakeoffCharge = BatteryCharge(20)
+}
+
+__init :: App(Page.Home)
 
 goToPlan :: Page.Home -> Page.Plan(PMode.JustMap * Missions) @control button
 goToDevices :: Page.Home -> Page.Devices @control button

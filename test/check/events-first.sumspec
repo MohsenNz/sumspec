@@ -1,13 +1,14 @@
 -- __events may come before __atomics.
-__events { trans3 }
 __atomics { X Y Z }
 
-__init :: App
+__events { trans3 }
 
 App = T2
 
 T2 = A
    | B (X * Y * Z)
    | C
+
+__init :: App
 
 trans3 :: T2.A -> T2.B(X * Y * Z)

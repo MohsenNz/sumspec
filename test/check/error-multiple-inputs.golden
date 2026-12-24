@@ -1,54 +1,54 @@
-test/check/error-multiple-inputs.sumspec:7:36:
-  |
-7 | duplicate .\ core.Id, core.Id . x, x :: Mode.On -> Mode.Off
-  |                                    ^
+test/check/error-multiple-inputs.sumspec:11:36:
+   |
+11 | duplicate .\ core.Id, core.Id . x, x :: Mode.On -> Mode.Off
+   |                                    ^
 x is named twice in this transition
 
-test/check/error-multiple-inputs.sumspec:8:48:
-  |
-8 | source .\ core.Id, core.Name . a, n :: Mode.On#n -> Mode.Off
-  |                                                ^
+test/check/error-multiple-inputs.sumspec:12:48:
+   |
+12 | source .\ core.Id, core.Name . a, n :: Mode.On#n -> Mode.Off
+   |                                                ^
 n is named twice in this transition
 
-test/check/error-multiple-inputs.sumspec:9:46:
-  |
-9 | few .\ core.Id . i :: Mode.On -> Mode.Off >> core.rename(i)
-  |                                              ^
+test/check/error-multiple-inputs.sumspec:13:46:
+   |
+13 | few .\ core.Id . i :: Mode.On -> Mode.Off >> core.rename(i)
+   |                                              ^
 core.rename takes 2 inputs (core.Id, core.Name); write >> core.rename(...) with one argument per input
 
-test/check/error-multiple-inputs.sumspec:10:61:
+test/check/error-multiple-inputs.sumspec:14:61:
    |
-10 | many .\ core.Id, core.Name . i, n :: Mode.On -> Mode.Off >> core.rename(i, n, n)
+14 | many .\ core.Id, core.Name . i, n :: Mode.On -> Mode.Off >> core.rename(i, n, n)
    |                                                             ^
 core.rename takes 2 inputs (core.Id, core.Name); write >> core.rename(...) with one argument per input
 
-test/check/error-multiple-inputs.sumspec:11:74:
+test/check/error-multiple-inputs.sumspec:15:74:
    |
-11 | wrong .\ core.Name, core.Id . n, i :: Mode.On -> Mode.Off >> core.rename(n, i)
+15 | wrong .\ core.Name, core.Id . n, i :: Mode.On -> Mode.Off >> core.rename(n, i)
    |                                                                          ^
 core.rename takes a core.Id, but this gives a core.Name
 
-test/check/error-multiple-inputs.sumspec:11:77:
+test/check/error-multiple-inputs.sumspec:15:77:
    |
-11 | wrong .\ core.Name, core.Id . n, i :: Mode.On -> Mode.Off >> core.rename(n, i)
+15 | wrong .\ core.Name, core.Id . n, i :: Mode.On -> Mode.Off >> core.rename(n, i)
    |                                                                             ^
 core.rename takes a core.Name, but this gives a core.Id
 
-test/check/error-multiple-inputs.sumspec:12:80:
+test/check/error-multiple-inputs.sumspec:16:80:
    |
-12 | grouped .\ core.Id, core.Name . i, n :: Mode.On -> Mode.Off >> core.rename(i * n, n)
+16 | grouped .\ core.Id, core.Name . i, n :: Mode.On -> Mode.Off >> core.rename(i * n, n)
    |                                                                                ^
 give one value per input; wrap product factors in their type
 
-test/check/error-multiple-inputs.sumspec:13:1:
+test/check/error-multiple-inputs.sumspec:17:1:
    |
-13 | core.rename .\ core.Id . i :: Mode.Off -> Mode.Off
+17 | core.rename .\ core.Id . i :: Mode.Off -> Mode.Off
    | ^
 core.rename takes 2 inputs (core.Id, core.Name); write all inputs or leave them out
 
-test/check/error-multiple-inputs.sumspec:14:23:
+test/check/error-multiple-inputs.sumspec:18:23:
    |
-14 | core.copy .\ core.Id, core.Name . i, n :: Mode.On -> Mode.Off
+18 | core.copy .\ core.Id, core.Name . i, n :: Mode.On -> Mode.Off
    |                       ^
 expected core.Id here for core.copy, but got core.Name
 

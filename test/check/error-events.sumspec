@@ -3,8 +3,9 @@
 __atomics { A }
 __events { u }
 
+App = X | Y
+
 __init :: App
 
-App = X | Y
 t :: App.X -> App.Y
   :: App.Y -> App.X

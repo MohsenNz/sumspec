@@ -94,15 +94,6 @@ __events {
   proofExpired
 }
 
-__patterns {
-  ActiveKiosk(state) = Enrollment.Paired(Broker.Bound * Device.Kiosk(state))
-  KioskReceipts
-    = Evidence
-        ( Catalog.Recorded(Application.Applied)
-        * PricingStatus.Complete(Outcome.Applied)
-        )
-}
-
 -- Rule: Multiple line product type (it will be force when single-line exceed 85 characters)
 Central
   = Account
@@ -110,22 +101,6 @@ Central
   * Import
   * Branch
   * Evidence
-
--- Rule: see how multi-lines and single-lines are.
-__init :: Central(
-    Account.Absent
-  * Enrollment.Unissued
-  * Import(Batch.Idle * Pages(0))
-  * Branch(
-      CatalogSource.Empty
-    * Selection([])
-    * Sequence(0)
-    * Latest.None
-    * Job.Idle
-    * Failures(0)
-    )
-  * Evidence(Catalog.Pending * PricingStatus.Waiting * Replies([]))
-  )
 
 -- Rule: Multiple line
 --       write sumtypes with payload in multiple line
@@ -227,6 +202,59 @@ Direct = [PanelPermission]
 Operators   = [OperatorCode by StoreId]
 StaffStores = [StoreId]
 
+Enrollment
+  = Unissued
+  | Open (DeviceKind * Deadline)
+  | Cancelled
+  | Paired (Deadline * Identity * Proofs * Broker * Device)
+
+DeviceKind = Pos | Kiosk
+Deadline   = Time
+Revision   = Count
+Identity   = Installation * Key
+Proofs     = [Time by Nonce]
+Broker     = Unbound | Bound | Revoked
+
+-- Rule: write sumtypes with payload in multiple line
+Device
+  = Pos Terminal
+  | Kiosk (Assignment * Revision * KioskGrants)
+
+Assignment
+  = Enrolled
+  | Configured Terminal
+  | Active Terminal
+  | Suspended Terminal
+  | Revoked
+
+KioskGrants = [KioskGrant by AttemptId]
+KioskGrant  = RequestHash * Deadline * Envelope
+
+__patterns {
+  ActiveKiosk(state) = Enrollment.Paired(Broker.Bound * Device.Kiosk(state))
+  KioskReceipts
+    = Evidence
+        ( Catalog.Recorded(Application.Applied)
+        * PricingStatus.Complete(Outcome.Applied)
+        )
+}
+
+-- Rule: see how multi-lines and single-lines are.
+__init :: Central(
+    Account.Absent
+  * Enrollment.Unissued
+  * Import(Batch.Idle * Pages(0))
+  * Branch(
+      CatalogSource.Empty
+    * Selection([])
+    * Sequence(0)
+    * Latest.None
+    * Job.Idle
+    * Failures(0)
+    )
+  * Evidence(Catalog.Pending * PricingStatus.Waiting * Replies([]))
+  )
+
 -- Rule: valid style for event
 importOperator .\ StoreId, OperatorCode . s, code
   :: Account.Present => Operators // not Operators[s] -> +Operators[s](code)
@@ -300,34 +328,6 @@ replaceAccess .\ Operators, StaffStores . ops, ids
 -- The authenticated active terminal supplies its own active store.
 authorizeOperator .\ StoreId, OperatorCode . s, code
   :: Operators[s] => OperatorCode#saved // saved == code -> OperatorCode
-
-Enrollment
-  = Unissued
-  | Open (DeviceKind * Deadline)
-  | Cancelled
-  | Paired (Deadline * Identity * Proofs * Broker * Device)
-
-DeviceKind = Pos | Kiosk
-Deadline   = Time
-Revision   = Count
-Identity   = Installation * Key
-Proofs     = [Time by Nonce]
-Broker     = Unbound | Bound | Revoked
-
--- Rule: write sumtypes with payload in multiple line
-Device
-  = Pos Terminal
-  | Kiosk (Assignment * Revision * KioskGrants)
-
-Assignment
-  = Enrolled
-  | Configured Terminal
-  | Active Terminal
-  | Suspended Terminal
-  | Revoked
-
-KioskGrants = [KioskGrant by AttemptId]
-KioskGrant  = RequestHash * Deadline * Envelope
 
 -- Rule: valid
 invitePos .\ Time . now

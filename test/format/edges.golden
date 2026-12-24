@@ -1,18 +1,14 @@
-__events {
-  go  -- event
-  test
+__imports {
+  core "test--name.sumspec"
 }
 
 __atomics {
   N = __int
 }
 
-__imports {
-  core "test--name.sumspec"
-}
-
-__consts {
-  Example = N(-42)
+__events {
+  go  -- event
+  test
 }
 
 Mode
@@ -21,6 +17,24 @@ Mode
       | Second Y
       )
   | Two
+
+-- leading
+T
+  = One  -- inline
+  | Other B  -- end
+
+-- followup
+
+-- first
+A       = X
+BBBBBBB = X
+
+C = X
+DDDDDDDD = Y
+
+__consts {
+  Example = N(-42)
+}
 
 go :: Mode.One // -1 < 0 and -2 <= -1 -> Mode.Two
 
@@ -37,17 +51,3 @@ test
               )
           )
       )
-
--- leading
-T
-  = One  -- inline
-  | Other B  -- end
-
--- followup
-
--- first
-A       = X
-BBBBBBB = X
-
-C = X
-DDDDDDDD = Y

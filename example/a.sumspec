@@ -46,17 +46,6 @@ __events {
   restartCommerce
 }
 
-__init
-  :: Commerce
-      ( Lookup.Unread
-      * Basket.Empty
-      * Attempts([])
-      * Sales([])
-      * Journal([])
-      * Writeoffs([])
-      * UsedCheckouts([])
-      )
-
 Commerce = Lookup * Basket * Attempts * Sales * Journal * Writeoffs * UsedCheckouts
 
 -- Keep the source even after cancellation, parking or late evidence.
@@ -130,6 +119,17 @@ AttemptStatus
 PaidAmount = Integer
 Sales      = [Sale by SaleId]
 Sale       = CheckoutId * LineSnapshot * ReceiptId * BasketTotalPrice
+
+__init
+  :: Commerce
+      ( Lookup.Unread
+      * Basket.Empty
+      * Attempts([])
+      * Sales([])
+      * Journal([])
+      * Writeoffs([])
+      * UsedCheckouts([])
+      )
 
 beginLookup :: Lookup -> Lookup.Unread
 

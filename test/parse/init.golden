@@ -5,6 +5,6 @@ __atomics {
 __events {
 }
 
-__init :: App(Mode.On * A)
 App = Mode * A
 Mode = On | Off
+__init :: App(Mode.On * A)

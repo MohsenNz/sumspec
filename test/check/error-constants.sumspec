@@ -8,6 +8,21 @@ __atomics {
 }
 __events { go compare input arg dotted }
 
+App = Percent * Count * Name * Gps * Box
+Box = Percent * Count
+Shape = Circle Percent | Square
+Gps = NoFix | Fix3D
+
+Alias = Cycle
+
+Wrapped = Fine
+Factor = Percent * Fine
+Payload = Wrap Fine | Other
+Boxed = Percent * Cycle
+
+Listed = [Fine]
+Keyed = [Count by Fine]
+
 __consts {
   Decimal = Count(1.5)
   Text = Percent("a")
@@ -30,23 +45,8 @@ __consts {
 
 __init :: App
 
-App = Percent * Count * Name * Gps * Box
-Box = Percent * Count
-Shape = Circle Percent | Square
-Gps = NoFix | Fix3D
-
-Alias = Cycle
-
-Wrapped = Fine
-Factor = Percent * Fine
-Payload = Wrap Fine | Other
-Boxed = Percent * Cycle
-
 go :: Fine -> Fine
 compare :: App => Count#k // k > Cycle and Cycle == Fine -> Count'
-
-Listed = [Fine]
-Keyed = [Count by Fine]
 
 input .\ Fine . _ :: Count -> Count'
 arg :: App(Fine) -> App(Count')

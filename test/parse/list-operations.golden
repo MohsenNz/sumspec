@@ -10,13 +10,13 @@ __events {
   complete
 }
 
-__init :: App(Log([]) * Rows([]))
 App = Log * Rows
 Log = [Text]
 Rows = [Row by Key]
 Row = Title * Status
 Title = Text
 Status = Active | Completed
+__init :: App(Log([]) * Rows([]))
 clear :: Log -> -Log[each]
 clearRows :: Rows -> -Rows[each](Status.Completed)
 insert .\ Key . limit :: Rows // not Rows[limit] -> +Rows[limit](Status.Active)

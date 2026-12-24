@@ -2,6 +2,13 @@
 __atomics { Percent = __float  Seconds = __float  Count = __int  Name = __text  Tag }
 __events { units kind text ordtext ordtag lone broken cascade }
 
+App = Percent * Seconds * Count * Name * Tag * Gps
+Gps = NoFix | Fix3D
+Other = Off | On
+
+-- A constant that isn't valid is reported once, at its definition.
+Shape = Circle Percent | Square
+
 __consts {
   Low = Percent(15)
   Delay = Seconds(15)
@@ -16,10 +23,6 @@ __consts {
 
 __init :: App
 
-App = Percent * Seconds * Count * Name * Tag * Gps
-Gps = NoFix | Fix3D
-Other = Off | On
-
 units :: App => Percent#p // p < Delay -> Percent'
 kind :: App => Count#k // k == Low -> Count'
 text :: App => Name#n // n == Low -> Name'
@@ -27,8 +30,5 @@ ordtext :: App => Name#n // n < Main -> Name'
 ordtag :: App => Tag#t // t == Gps.Fix3D -> Tag'
 lone :: App => Gps#g // Fix -> Gps'
 broken :: App => Percent#p // p < Bad and Off2 == Fix -> Percent'
-
--- A constant that isn't valid is reported once, at its definition.
-Shape = Circle Percent | Square
 
 cascade :: App => Percent#p // BadVariant == BadVariant or BadProduct == BadProduct -> Percent'

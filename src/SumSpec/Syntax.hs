@@ -10,6 +10,7 @@
 module SumSpec.Syntax
   ( Spec (..)
   , declarationGroups
+  , splitDefinitions
   , allDefinitions
   , Import (..)
   , Definition (..)
@@ -65,8 +66,8 @@ import Data.Text qualified as T
 import SumSpec.Version (LanguageVersion)
 import Text.Megaparsec (SourcePos)
 
--- | A whole spec: the optional version header, the header blocks, then
--- the definitions in source order.
+-- | A whole spec. 'allDefinitions' includes the declarations in blocks
+-- between the state types and the initial state.
 data Spec = Spec
   { specVersion :: Maybe LanguageVersion
   -- ^ The version in @__version 1.0@; 'Nothing' without a header, which
@@ -80,20 +81,20 @@ data Spec = Spec
   , specAnnotations :: Maybe [Name]
   -- ^ Names declared in @__annotations { ... }@, without the @\@@;
   -- 'Nothing' without the block.
-  , specInputs :: Maybe (SourcePos, [TypeDef])
-  -- ^ Closing brace and types of the optional @__inputs@ block.
-  , specPatterns :: Maybe (SourcePos, [PatternDef])
-  -- ^ Closing brace and definitions of the optional @__patterns@ block.
-  , specPathDefs :: Maybe (SourcePos, [PathDef])
-  -- ^ Closing brace and local shared paths of @__paths@.
-  , specConsts :: Maybe (SourcePos, [ConstDef])
-  -- ^ Closing brace and constants of @__consts@.
+  , specInputs :: Maybe ((SourcePos, SourcePos), [TypeDef])
+  -- ^ Block bounds and types of the optional @__inputs@ block.
+  , specPatterns :: Maybe ((SourcePos, SourcePos), [PatternDef])
+  -- ^ Block bounds and definitions of the optional @__patterns@ block.
+  , specPathDefs :: Maybe ((SourcePos, SourcePos), [PathDef])
+  -- ^ Block bounds and local shared paths of @__paths@.
+  , specConsts :: Maybe ((SourcePos, SourcePos), [ConstDef])
+  -- ^ Block bounds and constants of @__consts@.
   , specDefinitions :: [Definition]
   }
   deriving stock (Eq, Show)
 
--- | Declaration headers in canonical order, including empty blocks.
-declarationGroups :: Spec -> [(Text, SourcePos, [Definition])]
+-- | Declaration blocks in canonical order, including empty blocks.
+declarationGroups :: Spec -> [(Text, (SourcePos, SourcePos), [Definition])]
 declarationGroups spec =
   catMaybes
     [ group "__inputs" DefType <$> specInputs spec
@@ -102,12 +103,20 @@ declarationGroups spec =
     , group "__patterns" DefPattern <$> specPatterns spec
     ]
   where
-    group word wrap (end, entries) = (word, end, map wrap entries)
+    group word wrap (bounds, entries) = (word, bounds, map wrap entries)
+
+-- | The definitions on either side of the optional declaration blocks.
+splitDefinitions :: Spec -> ([Definition], [Definition])
+splitDefinitions = span isTypeDef . specDefinitions
+  where
+    isTypeDef DefType {} = True
+    isTypeDef _ = False
 
 -- | Type checking and name resolution see a single namespace.
 allDefinitions :: Spec -> [Definition]
 allDefinitions spec =
-  concat [defs | (_, _, defs) <- declarationGroups spec] <> specDefinitions spec
+  let (types, rest) = splitDefinitions spec
+  in  types <> concat [defs | (_, _, defs) <- declarationGroups spec] <> rest
 
 -- | @core "todo-core.sumspec"@ in @__imports@: a base spec this spec layers
 -- over. The names the base declares are written with the qualifier.

@@ -7,10 +7,10 @@ __imports {
 __atomics { }
 __events { missing extra wrong primed named unknown pair }
 
-__init :: App(Mode.On)
-
 App = Mode * core.Core
 Mode = On | Off
+
+__init :: App(Mode.On)
 
 missing :: Mode.On -> Mode.Off  >> core.toggle
 extra .\ core.TodoId . id :: App => Mode.On * core.Core(core.Link.Up) -> Mode.Off  >> core.stop(id)

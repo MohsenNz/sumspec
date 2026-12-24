@@ -6,6 +6,7 @@
 Decide on each gap, one at a time, then move it to `proposals.md`:
 - [ ] Where a local transition applies (decided in part; waits for
       derived values in "How updates change values").
+- [x] Enforce declaration order while preserving forward references.
 - [x] Event inputs.
 - [x] Introduce event inputs with `.\` and bind whole values after `.`.
 - [x] Require every defined type to belong to the root state, exempting

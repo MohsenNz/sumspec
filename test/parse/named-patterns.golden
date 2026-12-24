@@ -10,6 +10,15 @@ __events {
   pick
 }
 
+App = Page * Items
+Page = Home | Editor (Doc * Mode)
+Doc = Title * Body
+Title = Name
+Body = Name
+Mode = Viewing | Editing
+Items = [Item by Id]
+Item = Done | Todo
+
 __paths {
   Ed = App / Page.Editor
 }
@@ -20,14 +29,6 @@ __patterns {
   Picked(i, s) = App(Items[i](s))
 }
 
-App = Page * Items
-Page = Home | Editor (Doc * Mode)
-Doc = Title * Body
-Title = Name
-Body = Name
-Mode = Viewing | Editing
-Items = [Item by Id]
-Item = Done | Todo
 __init :: App(Page.Home)
 rename
   .\ Name . n

@@ -4,9 +4,9 @@
 __atomics { }
 __events { a b c d go }
 
-__patterns {
-  P = App(Page.Home)
-}
+App = Page * Link
+Page = Home | Other
+Link = Off | On
 
 __paths {
   Link = App / Link
@@ -17,9 +17,9 @@ __paths {
   Bad = App / Page.Elsewhere
 }
 
-App = Page * Link
-Page = Home | Other
-Link = Off | On
+__patterns {
+  P = App(Page.Home)
+}
 
 __init :: App(Page.Home * Link.Off)
 

@@ -1,5 +1,6 @@
 __atomics { Root Unused }
 __events {}
 
-__init :: Root
 Spare = Up | Down
+
+__init :: Root

@@ -1,4 +1,4 @@
-__events {}
 __atomics {}
+__events {}
 __path Root = App
 __const Zero = Count(0)

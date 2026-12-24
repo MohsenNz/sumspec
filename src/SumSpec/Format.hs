@@ -23,10 +23,16 @@ formatSpec file source = do
   (spec, offsets) <- parseSpecLocated file source
   let
     chunks = slices 0 offsets source
-    headers = length chunks - length (specDefinitions spec)
-    kinds = replicate headers Nothing <> map Just (specDefinitions spec)
+    (types, rest) = splitDefinitions spec
+    groups = declarationGroups spec
+    headers = length chunks - length (specDefinitions spec) - length groups
+    kinds =
+      replicate headers Nothing
+        <> map Just types
+        <> replicate (length groups) Nothing
+        <> map Just rest
     formatBlock Nothing chunk
-      | any (\(word, _, _) -> word `T.isPrefixOf` chunk) (declarationGroups spec) =
+      | any (\(word, _, _) -> word `T.isPrefixOf` chunk) groups =
           declarationLayout <$> parseDeclarationBlock file chunk
     formatBlock def chunk = pure (block 0 def chunk)
   blocks <- sequence (zipWith formatBlock kinds chunks)

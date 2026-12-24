@@ -1,4 +1,5 @@
 __atomics {}
-__patterns {}
 __events {}
+
+__patterns {}
 __patterns { Other = App }

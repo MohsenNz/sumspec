@@ -2,8 +2,8 @@
 __atomics { }
 __events { go }
 
-__init :: Core
-
 Core = A | B
+
+__init :: Core
 
 go :: Core.A -> Missing

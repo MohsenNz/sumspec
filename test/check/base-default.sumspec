@@ -3,10 +3,10 @@
 __atomics { }
 __events { flip }
 
-__init :: Core
-
 Core = Link * Power
 Link __default Down = Up | Down
 Power = On | Off
+
+__init :: Core
 
 flip :: Core => Link.Down -> Link.Up

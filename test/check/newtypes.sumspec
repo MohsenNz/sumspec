@@ -3,13 +3,13 @@
 __atomics { Timestamp Point }
 __events { t }
 
-__init :: App
-
 App = Event * Boundary
 Event = At * Timestamp
 At = Timestamp
 Boundary = Ring
 Ring = Partial Points | Enclosed Points
 Points = [Point]
+
+__init :: App
 
 t :: App(Event * Boundary(Ring.Partial)) -> App(Event * Boundary(Ring.Enclosed))

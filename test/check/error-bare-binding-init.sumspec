@@ -2,8 +2,8 @@
 __atomics { Int = __int }
 __events { go }
 
-__init :: Attempts(#n)
-
 Attempts = Int
+
+__init :: Attempts(#n)
 
 go :: Attempts -> Attempts'

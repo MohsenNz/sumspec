@@ -4,8 +4,6 @@ __version 1.0
 __atomics { Id Text }
 __events { rename pick select }
 
-__init :: App
-
 App = Items * Selection * Ids * Ref
 Items = [Item]
 Item = Id * Name * State
@@ -14,6 +12,8 @@ State = Off | On
 Selection = None | Some Id
 Ids = [Id]
 Ref = Id * Name
+
+__init :: App
 
 rename .\ Name . _ :: Item(Name) -> Item(Name')
 pick .\ Ids . _ :: Selection.None -> Selection.Some(Id)

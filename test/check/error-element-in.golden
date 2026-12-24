@@ -1,30 +1,30 @@
-test/check/error-element-in.sumspec:18:1:
+test/check/error-element-in.sumspec:16:1:
    |
-18 | Paths = [Path]
+16 | Paths = [Path]
    | ^
 type Paths is not part of the root state App
 
-test/check/error-element-in.sumspec:19:1:
+test/check/error-element-in.sumspec:17:1:
    |
-19 | Names = [BranchName]
+17 | Names = [BranchName]
    | ^
 type Names is not part of the root state App
 
-test/check/error-element-in.sumspec:20:1:
+test/check/error-element-in.sumspec:18:1:
    |
-20 | Nest = [Paths]
+18 | Nest = [Paths]
    | ^
 type Nest is not part of the root state App
 
-test/check/error-element-in.sumspec:21:1:
+test/check/error-element-in.sumspec:19:1:
    |
-21 | Both = Paths * Names
+19 | Both = Paths * Names
    | ^
 type Both is not part of the root state App
 
-test/check/error-element-in.sumspec:22:1:
+test/check/error-element-in.sumspec:20:1:
    |
-22 | OneAndAll = Path * Paths
+20 | OneAndAll = Path * Paths
    | ^
 type OneAndAll is not part of the root state App
 

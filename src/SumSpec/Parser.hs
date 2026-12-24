@@ -19,7 +19,7 @@ module SumSpec.Parser
 import Control.Monad (unless, void, when)
 import Data.Bifunctor qualified as B
 import Data.Functor (($>))
-import Data.List (intercalate)
+import Data.List (elemIndex, intercalate)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
 import Data.Maybe (fromMaybe, isJust)
@@ -104,37 +104,61 @@ withBlock parser = do
       start + length (dropWhile (trailing . T.stripStart) (reverse (T.lines source))) - 1
   pure (result, (offset, BlockSpan start end False))
 
--- spec = [ version_header ] , headers , { definition } ;
---
--- The definitions are read up to the end of the input, with the errors of
--- those that don't parse.
+-- Blocks and definitions share one ordered stream. Keep the last section
+-- while recovering from malformed definitions, so the editor can still
+-- use later definitions and their original locations.
 spec :: Parser ((Spec, [M.ParseError Text Void]), [LocatedBlock])
 spec = do
   version <- optional versionHeader
-  (headerSpec, headerSpans) <- headers version
-  ((defs, errors), definitionSpans) <- definitions
-  pure
-    ( (headerSpec {specDefinitions = defs}, errors)
-    , headerSpans <> definitionSpans
-    )
-
--- | Every definition up to the end of the input. A definition that doesn't
--- parse gives its error, and the parser goes on at the next one.
-definitions :: Parser (([Definition], [M.ParseError Text Void]), [LocatedBlock])
-definitions = go Nothing
+  go [] (initial version) Nothing
   where
-    go previous = do
+    initial version =
+      Spec
+        { specVersion = version
+        , specImports = []
+        , specAtomics = []
+        , specEvents = []
+        , specAnnotations = Nothing
+        , specInputs = Nothing
+        , specPatterns = Nothing
+        , specPathDefs = Nothing
+        , specConsts = Nothing
+        , specDefinitions = []
+        }
+    go seen current previous = do
       saved <- getParserState
-      next <-
-        withRecovery
-          (\err -> Left <$> recover previous (stateOffset saved) err)
-          (Right <$> ((Nothing <$ eof) <|> (Just <$> withBlock definition)))
-      case next of
-        Right Nothing -> pure (([], []), [])
-        Right (Just (d, block)) -> do
-          ((defs, errors), spans) <- go (Just saved)
-          pure ((d : defs, errors), block : spans)
-        Left err -> B.first (B.second (err :)) <$> go Nothing
+      let offset = stateOffset saved
+      nextBlock <- optional (withBlock (headerBlock current))
+      case nextBlock of
+        Just ((section, updated), (start, info)) -> do
+          when (section `elem` seen) $ failAt offset (section <> " is written twice")
+          checkOrder offset seen section
+          let block = (start, info {blockIsImports = section == "__imports"})
+          B.second (block :) <$> go (section : seen) updated Nothing
+        Nothing -> do
+          case filter (`notElem` seen) ["__atomics", "__events"] of
+            [] -> pure ()
+            missing ->
+              failAt
+                offset
+                ("missing " <> intercalate " and " missing <> ": the header blocks come first")
+          next <-
+            withRecovery
+              (\err -> Left <$> recover previous offset err)
+              (Right <$> ((Nothing <$ eof) <|> (Just <$> withBlock definition)))
+          case next of
+            Right Nothing -> pure ((current {specDefinitions = reverse (specDefinitions current)}, []), [])
+            Right (Just (d, block)) -> do
+              let section = case d of
+                    DefInit {} -> "__init"
+                    DefEvent {} -> "event definitions"
+                    _ -> "type definitions"
+              checkOrder offset seen section
+              let
+                updated = current {specDefinitions = d : specDefinitions current}
+                seen' = if section `elem` seen then seen else section : seen
+              B.second (block :) <$> go seen' updated (Just saved)
+            Left err -> B.first (B.second (err :)) <$> go seen current Nothing
     -- An error at the very start of a definition has lost the hints of
     -- the one before it ('withRecovery' catches it before they are
     -- added), so it would not say what could have continued that
@@ -188,60 +212,56 @@ versionHeader = do
       | defaultVersion == latestVersion = renderVersion latestVersion
       | otherwise = renderVersion defaultVersion <> " to " <> renderVersion latestVersion
 
--- Header blocks come in any order, each at most once. Track presence
--- separately so an empty required block still counts.
-headers :: Maybe LanguageVersion -> Parser (Spec, [LocatedBlock])
-headers version = go [] initial
+-- Check adjacent sections, including when optional sections were skipped.
+checkOrder :: Int -> [String] -> String -> Parser ()
+checkOrder offset (previous : _) current
+  | elemIndex current order < elemIndex previous order =
+      failAt offset (current <> " must come before " <> previous)
   where
-    initial =
-      Spec
-        { specVersion = version
-        , specImports = []
-        , specAtomics = []
-        , specEvents = []
-        , specAnnotations = Nothing
-        , specInputs = Nothing
-        , specPatterns = Nothing
-        , specPathDefs = Nothing
-        , specConsts = Nothing
-        , specDefinitions = []
-        }
-    go seen current = do
-      offset <- getOffset
-      let
-        header name parser set = (name,) . set <$> parser
-        group name entry = header name (declarations (T.pack name) entry)
-      next <-
-        optional . withBlock . choice $
-          [ header "__atomics" atomicsBlock (\a -> current {specAtomics = a})
-          , header "__events" eventsBlock (\e -> current {specEvents = e})
-          , header "__annotations" annotationsBlock (\a -> current {specAnnotations = Just a})
-          , header "__imports" importsBlock (\i -> current {specImports = i})
-          , group "__inputs" typeDef (\ts -> current {specInputs = Just ts})
-          , group "__patterns" patternDef (\ps -> current {specPatterns = Just ps})
-          , group "__paths" pathDef (\ps -> current {specPathDefs = Just ps})
-          , group "__consts" constDef (\cs -> current {specConsts = Just cs})
-          ]
-      case next of
-        Just ((name, updated), (start, spanInfo)) -> do
-          when (name `elem` seen) $ failAt offset (name <> " is written twice")
-          let block = (start, spanInfo {blockIsImports = name == "__imports"})
-          B.second (block :) <$> go (name : seen) updated
-        Nothing -> case filter (`notElem` seen) ["__atomics", "__events"] of
-          [] -> pure (current, [])
-          missing ->
-            failAt
-              offset
-              ("missing " <> intercalate " and " missing <> ": the header blocks come first")
+    order =
+      [ "__imports"
+      , "__annotations"
+      , "__atomics"
+      , "__events"
+      , "type definitions"
+      , "__inputs"
+      , "__consts"
+      , "__paths"
+      , "__patterns"
+      , "__init"
+      , "event definitions"
+      ]
+checkOrder _ _ _ = pure ()
 
--- The closing brace bounds the last declaration in the editor outline.
-declarations :: Text -> Parser a -> Parser (SourcePos, [a])
+headerBlock :: Spec -> Parser (String, Spec)
+headerBlock current =
+  choice
+    [ header "__imports" importsBlock (\i -> current {specImports = i})
+    , header "__annotations" annotationsBlock (\a -> current {specAnnotations = Just a})
+    , header "__atomics" atomicsBlock (\a -> current {specAtomics = a})
+    , header "__events" eventsBlock (\e -> current {specEvents = e})
+    , group "__inputs" typeDef (\ts -> current {specInputs = Just ts})
+    , group "__consts" constDef (\cs -> current {specConsts = Just cs})
+    , group "__paths" pathDef (\ps -> current {specPathDefs = Just ps})
+    , group "__patterns" patternDef (\ps -> current {specPatterns = Just ps})
+    , hidden $ do
+        start <- getOffset
+        keyword "__version"
+        failAt start "__version must be the first declaration"
+    ]
+  where
+    header name parser set = (name,) . set <$> parser
+    group name entry = header name (declarations (T.pack name) entry)
+
+-- The block bounds delimit both the preceding type and its last entry in the outline.
+declarations :: Text -> Parser a -> Parser ((SourcePos, SourcePos), [a])
 declarations word entry = do
+  start <- getSourcePos
   keyword word
   braces $ do
     entries <- many entry
     end <- getSourcePos
-    pure (end, entries)
+    pure ((start, end), entries)
 
 -- Keep the source slices for the formatter, including trailing comments.
 data DeclarationBlock = DeclarationBlock Text [(Text, Definition)] Text

@@ -66,6 +66,7 @@ main = do
           ]
       , formatCLI
       , formatLayouts
+      , sectionOrderTests
       , testGroup "format width" [formatWidth n | n <- [84 .. 86]]
       , testGroup "parse" [golden parseOnce c | c <- parseCases]
       , testGroup "round trip" [golden parseTwice c | c <- parseCases]
@@ -119,6 +120,36 @@ formatStable file = testCase file $ do
       assertEqual "idempotent" (Right formatted) (formatSpec file formatted)
     (_, Left err) -> assertFailure (renderParseError err)
     _ -> assertFailure "formatted a parse error"
+
+-- Reverse each pair of neighbouring sections in an otherwise valid file.
+sectionOrderTests :: TestTree
+sectionOrderTests =
+  testGroup "section order" $
+    testCase "all sections" (checkOrder True sections)
+      : [ testCase (T.unpack (fst a <> " before " <> fst b)) $
+            checkOrder False (take i sections <> [b, a] <> drop (i + 2) sections)
+        | (i, (a, b)) <- zip [0 ..] (zip sections (drop 1 sections))
+        ]
+  where
+    sections =
+      [ ("__version", "1.0")
+      , ("__imports", "{}")
+      , ("__annotations", "{ @note }")
+      , ("__atomics", "{ Id }")
+      , ("__events", "{ go }")
+      , ("App", "= Page * Id Page = Home | Detail")
+      , ("__inputs", "{ Input = Id }")
+      , ("__consts", "{ Home = Page.Home }")
+      , ("__paths", "{ Root = App }")
+      , ("__patterns", "{ Start = App(Page.Home) }")
+      , ("__init", ":: Start")
+      , ("go", ":: Root => Page.Home -> Page.Detail")
+      ]
+    checkOrder valid parts =
+      let source = T.unwords [a <> " " <> b | (a, b) <- parts]
+      in  case parseSpec "order" source of
+            Left err -> assertBool (renderParseError err) (not valid)
+            Right _ -> assertBool "accepted out-of-order declarations" valid
 
 -- Keep intentional line breaks while normalizing spacing and wrapping.
 formatLayouts :: TestTree
@@ -419,12 +450,12 @@ diagrams =
             T.unlines
               [ "__atomics {}"
               , "__events { apply }"
-              , "__init :: App(Left(Mode.Open) * Right(Mode.Closed) * Gate.Allowed)"
               , "App = Left * Right * Gate"
               , "Left = Mode"
               , "Right = Mode"
               , "Mode = Open | Closed"
               , "Gate = Allowed | Denied"
+              , "__init :: App(Left(Mode.Open) * Right(Mode.Closed) * Gate.Allowed)"
               , "apply :: App => Left(Mode.Open) * Right(Mode.Closed) * Gate.Allowed -> Left(Mode.Closed) * Right(Mode.Open)"
               ]
         left <- getWorkflow "App/Left/Mode" flows
@@ -447,11 +478,11 @@ diagrams =
             T.unlines
               [ "__atomics { Id }"
               , "__events { add remove }"
-              , "__init :: App(Items([]))"
               , "App = Items"
               , "Items = [Item by Id]"
               , "Item = Status"
               , "Status __default Active = Active | Completed"
+              , "__init :: App(Items([]))"
               , "add .\\ Id . id :: Items // not Items[id] -> +Items[id]"
               , "remove .\\ Id . id :: Items[id] -> -Items[id]"
               ]
@@ -467,10 +498,10 @@ diagrams =
             T.unlines
               [ "__atomics {}"
               , "__events { open close }"
-              , "__init :: Page.Home"
               , "Page = Home | Detail Wrapper"
               , "Wrapper = Tab __default Settings"
               , "Tab __default Overview = Overview | Settings"
+              , "__init :: Page.Home"
               , "open :: Page.Home -> Page.Detail"
               , "close :: Page.Detail -> Page.Home"
               ]
@@ -485,10 +516,10 @@ diagrams =
             T.unlines
               [ "__atomics {}"
               , "__events { open switch }"
-              , "__init :: Page.Home"
               , "Page = Home | Detail Mode"
               , "Mode __default First = First Status | Second Status"
               , "Status __default Idle = Idle | Busy"
+              , "__init :: Page.Home"
               , "open :: Page.Home -> Page.Detail"
               , "switch :: Page.Detail(Mode.First) -> Page.Detail(Mode.Second)"
               ]

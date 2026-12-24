@@ -11,10 +11,10 @@ __events {
   set
 }
 
-__init :: App
 App = Port * Ratio * Name * Items
 Count = Port
 Item = Id * Name
 Items = [Item by Id]
+__init :: App
 open :: App -> App
 set .\ Port . _ :: App -> App

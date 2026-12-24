@@ -3,6 +3,32 @@
 This document defines SumSpec **1.0** (in development). Syntax and meaning
 may change between beta releases. See the [versioning policy](../VERSIONING.md).
 
+## Declaration order
+
+Write sections in the order below. Skip optional sections you don't need.
+Each block may appear once. The parser checks the order even when several
+declarations share a line.
+
+| Section | Contents | Required |
+| --- | --- | --- |
+| `__version` | Language version | No |
+| `__imports` | Base specs | No |
+| `__annotations` | Annotation names | No |
+| `__atomics` | Atomic types | Yes, may be empty |
+| `__events` | Event names | Yes, may be empty |
+| Type definitions | State types | As needed |
+| `__inputs` | Reusable input types | No |
+| `__consts` | Named constants | No |
+| `__paths` | Named shared paths | No |
+| `__patterns` | Named state patterns | No |
+| `__init` | Initial state | Exactly one |
+| Event definitions | Transitions and reactions | As needed |
+
+Within each section, choose the order that makes related declarations
+easy to find. Names can refer to later declarations, including those in
+later sections. For example, `Level = Int __default Start` can use
+`Start = Level(1)` from the following `__consts` block.
+
 ## Comments
 
 A comment starts with `--` and runs to the end of the line. It can go anywhere whitespace can, on its own line or after code:
@@ -111,14 +137,14 @@ __events {
   trans2
 }
 
--- The app starts with Y at V1; C may have any value.
-__init :: Z(Y.V1)
-
 Z = Y * C
 
 Y = V1
   | V2
   | V3 A
+
+-- The app starts with Y at V1. C may have any value.
+__init :: Z(Y.V1)
 
 trans1 :: Y.V1 -> Y.V3(A)
 
@@ -374,9 +400,9 @@ startMission :: App
 
 #### Named constants
 
-Declare fixed values in the optional `__consts` header. Write it at most
-once, in any order with the other headers. Each entry gives a name and a
-typed literal or a sum variant. The type can be defined later in the file.
+Declare fixed values in the optional `__consts` block after the type and
+input definitions. Each entry gives a name and a typed literal or a sum
+variant.
 
 ```
 __consts {
@@ -429,22 +455,24 @@ transitions; the canonical form puts each `::` under the first.
 ### Reusable input types (__inputs)
 
 An event can receive a value the app never stores as a whole. Declare
-its type in the optional `__inputs` header. For example, two events
+its type in the optional `__inputs` block. For example, two events
 receive a snapshot, but the state keeps only the title.
 
 ```sumspec
 __atomics { Title Revision }
-__inputs { Snapshot = Title * Revision }
 __events { select refresh }
 
-__init :: Selection.Empty
 Selection = Empty | Selected Title
+
+__inputs { Snapshot = Title * Revision }
+
+__init :: Selection.Empty
 
 select .\ Snapshot(Title#t) . _ :: Selection.Empty -> Selection.Selected(t)
 refresh .\ Snapshot(Title#t) . _ :: Selection.Selected -> Selection.Selected(t)
 ```
 
-Write the block at most once, in any order with the other headers.
+Write the block after the state types and before any constants.
 Use ordinary type definitions inside it. They share the spec's type
 namespace and may refer to one another. Their names are available to
 every event and to importing specs under the usual qualifier.
@@ -580,8 +608,8 @@ adjust :: App
 
 #### Named paths (__paths)
 
-Name reusable shared paths in the optional `__paths` header. Write it at
-most once, in any order with the other headers. Join segments with `/`.
+Name reusable shared paths in the optional `__paths` block after any
+constants and before named patterns. Join segments with `/`.
 
 ```
 __paths {
@@ -609,10 +637,9 @@ An error found in a path's segments is reported at the use, with the place in th
 
 ### Named patterns (__patterns)
 
-Give a state pattern a name in the optional `__patterns` header. Use
-parameters for the parts that change. Write the block at most once,
-in any order with the other headers, before the top-level definitions.
-A pattern can refer to types and patterns declared later in the file.
+Give a state pattern a name in the optional `__patterns` block before
+`__init`. Use parameters for the parts that change. A pattern can refer
+to other patterns declared later in the block.
 
 ```
 __patterns {
@@ -1012,15 +1039,15 @@ how versions are numbered.
 ## Initial state (__init)
 
 Atomics and types in `__inputs` may be outside the root state. Every
-type defined outside the headers must be the
-root or be reachable from it through type definitions. Follow newtypes, product
+state type must be the root or be reachable from it through type
+definitions. Follow newtypes, product
 factors, all variant payloads (including inline ones), list elements and
 list keys. Even a variant the app never enters contributes its payload
 types. A group of types that refer only to each other still needs a path
 from the root. Uses in events, constants, guards and transitions do not
 create such a path. Each imported spec meets this rule on its own.
 
-`__init :: P` gives the state the app starts in. `P` is a state pattern, like a target. Every spec has exactly one `__init`, written among the definitions (after `__atomics` and `__events`).
+`__init :: P` gives the state the app starts in. `P` is a state pattern, like a target. Every spec has exactly one `__init`, after all type and reusable declarations and before event definitions.
 
 `P` is a whole new state: nothing has a value before it, and no event brings an input. So:
 
@@ -1029,7 +1056,7 @@ create such a path. Each imported spec meets this rule on its own.
 - Nothing in it is named or uses a name (`Text#t`, `x`), and it has no element path (`Todos[id]`). It may give a value with literals, empty lists and constants: `Attempts(0)`, `Count(Start + 1)` (see "Computed values").
 - `__init` isn't listed in `__events`, and no `->` follows the `::`.
 
-All header blocks precede the top-level definitions, including `__init`.
+See [Declaration order](#declaration-order) for the full sequence.
 
 ## Defaults (__default)
 
@@ -1082,7 +1109,7 @@ arguments: what the checker must understand is written in the language,
 not as an annotation.
 
 The annotations a spec uses are listed once in an `__annotations` block,
-next to `__atomics` and `__events` (the header blocks come in any order).
+after any `__imports` and before `__atomics`.
 A comment next to each name documents it:
 
 ```
@@ -1158,12 +1185,12 @@ so several layers (a UI and a CLI) can share one base.
 __atomics { Text = __text  TodoId }
 __events  { toggleTodo  clearCompleted }
 
-__init :: Core(ItemsLeft(0))
-
 Core       = Todos * ItemsLeft
 Todos      = [Todo by TodoId]
 Todo       = Title * Completion
 ...
+
+__init :: Core(ItemsLeft(0))
 
 -- todo-ui.sumspec: a layer over it
 __imports {
@@ -1173,18 +1200,18 @@ __imports {
 __atomics { }
 __events  { toggleClicked  clearClicked }
 
-__init :: App(Filter.All)
-
 App    = Filter * core.Core
 Filter = All | Active | Completed
+
+__init :: App(Filter.All)
 
 toggleClicked .\ core.TodoId . id :: App -> App  >> core.toggleTodo(id)
 ```
 
 ### Import
 
-A spec lists the base specs it imports in an `__imports` block, a header
-block written at most once, with `__atomics` and `__events`. Each entry
+A spec lists its base specs in an optional `__imports` block at the start
+of the file, after the version if present. Each entry
 is `name "file"`, and a comment next to it documents it:
 
 ```

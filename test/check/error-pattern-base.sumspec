@@ -10,10 +10,10 @@ __imports {
 __atomics { }
 __events { halted stopClicked busy linked wrongArg inCore }
 
-__init :: App(View.Idle)
-
 App = View * core.Core
 View = Idle | Busy
+
+__init :: App(View.Idle)
 
 -- stop needs the link up.
 halted :: App => core.Core(core.Link.Down) * View.Busy -> View.Idle  >> core.stop

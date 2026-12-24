@@ -1,8 +1,9 @@
 -- A default needs a value.
 __atomics { }
 __events { go }
-__init :: A.B
 
 A __default = B | C
+
+__init :: A.B
 
 go :: A.B -> A.C

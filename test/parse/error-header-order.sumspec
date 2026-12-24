@@ -1,0 +1,4 @@
+-- __atomics must precede __events.
+__annotations { @note }
+__events { go }
+__atomics { X }

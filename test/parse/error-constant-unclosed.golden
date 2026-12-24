@@ -1,6 +1,6 @@
-test/parse/error-constant-unclosed.sumspec:7:1:
+test/parse/error-constant-unclosed.sumspec:9:1:
   |
-7 | }
+9 | }
   | ^
 unexpected '}'
 expecting ')'

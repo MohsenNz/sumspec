@@ -1,84 +1,84 @@
-test/check/error-constants-compare.sumspec:11:16:
+test/check/error-constants-compare.sumspec:7:1:
+  |
+7 | Other = Off | On
+  | ^
+type Other is not part of the root state App
+
+test/check/error-constants-compare.sumspec:10:1:
    |
-11 |   Marker = Tag(1)
+10 | Shape = Circle Percent | Square
+   | ^
+type Shape is not part of the root state App
+
+test/check/error-constants-compare.sumspec:18:16:
+   |
+18 |   Marker = Tag(1)
    |                ^
 Tag is an atomic with no base, so 1 doesn't fit it
 
-test/check/error-constants-compare.sumspec:12:9:
+test/check/error-constants-compare.sumspec:19:9:
    |
-12 |   Bad = Missing(1)
+19 |   Bad = Missing(1)
    |         ^
 unknown type Missing; declare it in __atomics or define it
 
-test/check/error-constants-compare.sumspec:13:22:
+test/check/error-constants-compare.sumspec:20:22:
    |
-13 |   BadVariant = Shape.Circle
+20 |   BadVariant = Shape.Circle
    |                      ^
 Shape.Circle has a payload, so it can't be written as a value; test it with a pattern
 
-test/check/error-constants-compare.sumspec:14:20:
+test/check/error-constants-compare.sumspec:21:20:
    |
-14 |   BadProduct = App(1)
+21 |   BadProduct = App(1)
    |                    ^
 App is neither a number, text nor an enumeration, so 1 doesn't fit it
 
-test/check/error-constants-compare.sumspec:21:1:
+test/check/error-constants-compare.sumspec:26:34:
    |
-21 | Other = Off | On
-   | ^
-type Other is not part of the root state App
-
-test/check/error-constants-compare.sumspec:23:34:
-   |
-23 | units :: App => Percent#p // p < Delay -> Percent'
+26 | units :: App => Percent#p // p < Delay -> Percent'
    |                                  ^
 cannot compare p (a Percent) with Delay (a Seconds); they are different types
 
-test/check/error-constants-compare.sumspec:24:32:
+test/check/error-constants-compare.sumspec:27:32:
    |
-24 | kind :: App => Count#k // k == Low -> Count'
+27 | kind :: App => Count#k // k == Low -> Count'
    |                                ^
 cannot compare k (a Count) with Low (a Percent); they are different types
 
-test/check/error-constants-compare.sumspec:25:31:
+test/check/error-constants-compare.sumspec:28:31:
    |
-25 | text :: App => Name#n // n == Low -> Name'
+28 | text :: App => Name#n // n == Low -> Name'
    |                               ^
 cannot compare n (a Name) with Low (a Percent); they are different types
 
-test/check/error-constants-compare.sumspec:26:29:
+test/check/error-constants-compare.sumspec:29:29:
    |
-26 | ordtext :: App => Name#n // n < Main -> Name'
+29 | ordtext :: App => Name#n // n < Main -> Name'
    |                             ^
 ordering needs a number or an enumeration, but n is a Name (a __text)
 
-test/check/error-constants-compare.sumspec:26:33:
+test/check/error-constants-compare.sumspec:29:33:
    |
-26 | ordtext :: App => Name#n // n < Main -> Name'
+29 | ordtext :: App => Name#n // n < Main -> Name'
    |                                 ^
 ordering needs a number or an enumeration, but Main is a Name (a __text)
 
-test/check/error-constants-compare.sumspec:27:32:
+test/check/error-constants-compare.sumspec:30:32:
    |
-27 | ordtag :: App => Tag#t // t == Gps.Fix3D -> Tag'
+30 | ordtag :: App => Tag#t // t == Gps.Fix3D -> Tag'
    |                                ^
 cannot compare t (a Tag) with Gps.Fix3D (a Gps); they are different types
 
-test/check/error-constants-compare.sumspec:28:25:
+test/check/error-constants-compare.sumspec:31:25:
    |
-28 | lone :: App => Gps#g // Fix -> Gps'
+31 | lone :: App => Gps#g // Fix -> Gps'
    |                         ^
 Fix is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
-test/check/error-constants-compare.sumspec:29:51:
+test/check/error-constants-compare.sumspec:32:51:
    |
-29 | broken :: App => Percent#p // p < Bad and Off2 == Fix -> Percent'
+32 | broken :: App => Percent#p // p < Bad and Off2 == Fix -> Percent'
    |                                                   ^
 cannot compare Off2 (a Other) with Fix (a Gps); they are different types
-
-test/check/error-constants-compare.sumspec:32:1:
-   |
-32 | Shape = Circle Percent | Square
-   | ^
-type Shape is not part of the root state App
 

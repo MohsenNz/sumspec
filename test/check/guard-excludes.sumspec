@@ -2,11 +2,11 @@
 __atomics { A }
 __events { go leave }
 
-__init :: App(Page.Home)
-
 App = Page * Link * A
 Page = Home | Plan | Devices
 Link = Off | On
+
+__init :: App(Page.Home)
 
 go
   :: App => Page.Home // Link.On -> Page.Plan

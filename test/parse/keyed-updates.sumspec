@@ -1,8 +1,6 @@
 __atomics { Key Num = __int }
 __events { add copy remove nested }
 
-__init :: App(Tasks([]) * Meter(0))
-
 App = Tasks * Boxes * Meter
 Boxes = [Box by Key]
 Box = Tasks * Meter
@@ -12,6 +10,8 @@ Meter = Num
 Status __default On = On | Off
 BoxKey = Key
 Ref = BoxKey * Key
+
+__init :: App(Tasks([]) * Meter(0))
 
 add .\ Key . k
   :: App

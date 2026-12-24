@@ -11,13 +11,13 @@ __events {
   wrongsum payloadsum badvariant unknowntype
 }
 
-__init :: App
-
 App = Meters * Seconds * Count * Name * Tag * Box * Gps * Mode
 Box = Meters * Count
 Shape = Circle Meters | Square
 Gps = NoFix | Fix3D
 Mode = Off | On
+
+__init :: App
 
 unbound :: App => Meters // z > 1 -> Meters'
 units :: App => Meters#m * Seconds#s // m < s -> Meters'

@@ -1,5 +1,5 @@
-test/parse/error-duplicate-inputs.sumspec:4:1:
+test/parse/error-duplicate-inputs.sumspec:5:1:
   |
-4 | __inputs { Extra = Value }
+5 | __inputs { Extra = Value }
   | ^
 __inputs is written twice

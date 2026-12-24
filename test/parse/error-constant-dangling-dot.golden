@@ -1,6 +1,6 @@
-test/parse/error-constant-dangling-dot.sumspec:7:1:
-  |
-7 | }
-  | ^
+test/parse/error-constant-dangling-dot.sumspec:10:1:
+   |
+10 | }
+   | ^
 unexpected '}'
 expecting type or variant name

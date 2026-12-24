@@ -3,13 +3,13 @@
 __atomics { Id }
 __events { noPayload unknown badKey otherType }
 
-__init :: App
-
 App = Page
 Page = Home | Plan (Mode * Items)
 Mode = View | Edit
 Items = [Item by Id]
 Item = Done | Todo
+
+__init :: App
 
 -- Page.Home has no payload, so it takes no argument.
 noPayload :: Page.Home => Mode.View -> Mode.Edit

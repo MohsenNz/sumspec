@@ -1,6 +1,6 @@
-test/check/error-layer-ownership.sumspec:10:25:
+test/check/error-layer-ownership.sumspec:13:25:
    |
-10 | __init :: App(Mode.On * core.Core(core.Link.Down))
+13 | __init :: App(Mode.On * core.Core(core.Link.Down))
    |                         ^
 core.Core is core's state, which starts at core's __init; leave it out of __init
 

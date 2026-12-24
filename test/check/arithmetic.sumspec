@@ -4,13 +4,6 @@
 __atomics { Int = __int  Meters = __float  Text = __text  Id }
 __events { dial retry fail connect lift halve bump title reset score retries }
 
-__consts {
-  Start = Int(1)
-  MaxTries = Attempts(5)
-}
-
-__init :: App(Link.Off * Attempts(0) * Height(1.5) * Count(Start + 1) * Name("x"))
-
 App = Link * Attempts * Height * Count * Name * Scores * Tries
 Link = Off | Connecting | Up | Failed Attempts
 Attempts = Int
@@ -19,6 +12,13 @@ Count = Int
 Name = Text
 Scores = [Int by Id]
 Tries = Off | Counting Int
+
+__consts {
+  Start = Int(1)
+  MaxTries = Attempts(5)
+}
+
+__init :: App(Link.Off * Attempts(0) * Height(1.5) * Count(Start + 1) * Name("x"))
 
 dial :: App => Link.Off -> Link.Connecting
 

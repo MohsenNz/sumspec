@@ -3,11 +3,11 @@
 __atomics { }
 __events { press reset step }
 
-__init :: App(Mode.Off * Level.Low)
-
 App = Mode * Level
 Mode = On | Off
 Level = Low | High
+
+__init :: App(Mode.Off * Level.Low)
 
 -- Overlap: one source leaves Level out, so it may be Low.
 press :: App(Mode.Off * Level.Low) -> App(Mode.On)

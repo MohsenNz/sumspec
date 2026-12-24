@@ -91,40 +91,6 @@ __events {
   logged
 }
 
-__patterns {
-  -- The aircraft a run can start, resume or re-arm with.
-  ReadyToFly
-    = AircraftLink.Connected
-        ( Feed.Live
-        * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix})
-        * BatteryReserve.Enough
-        )
-
-  -- The run, with the aircraft out on the mission in this phase.
-  InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
-
-  -- The run of the mission at, while it sprays.
-  SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying))
-
-  -- The connected aircraft is armed.
-  Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
-}
-
-__consts {
-  BatteryLowThreshold = Percent(15)  -- where BatteryReserve turns Low; a
-                                     -- product fact, not a setting
-}
-
--- A first launch: no run, no link. The missions, devices and log are
--- remembered across launches; on a first launch they are empty.
-__init
-  :: Core
-      ( Run.Idle
-      * AircraftLink.Disconnected
-      * LinkSession.Closed
-      * LastDevice.None
-      )
-
 Core = Missions * Run * AircraftLink * Devices * LinkSession * LastDevice * Logs
 
 ------------------------------------------------------------------------------------
@@ -482,6 +448,40 @@ LogTag  -- the part of the app that wrote it
   | Storage  -- saved missions and devices
   | Basemap  -- the basemap's tiles
   | Crash  -- the app stopped; written before it went
+
+__consts {
+  BatteryLowThreshold = Percent(15)  -- where BatteryReserve turns Low; a
+                                     -- product fact, not a setting
+}
+
+__patterns {
+  -- The aircraft a run can start, resume or re-arm with.
+  ReadyToFly
+    = AircraftLink.Connected
+        ( Feed.Live
+        * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix})
+        * BatteryReserve.Enough
+        )
+
+  -- The run, with the aircraft out on the mission in this phase.
+  InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
+
+  -- The run of the mission at, while it sprays.
+  SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying))
+
+  -- The connected aircraft is armed.
+  Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
+}
+
+-- A first launch: no run, no link. The missions, devices and log are
+-- remembered across launches; on a first launch they are empty.
+__init
+  :: Core
+      ( Run.Idle
+      * AircraftLink.Disconnected
+      * LinkSession.Closed
+      * LastDevice.None
+      )
 
 ------------------------------------------------------------------------------------
 -- Transitions: missions

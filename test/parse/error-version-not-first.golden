@@ -2,4 +2,4 @@ test/parse/error-version-not-first.sumspec:2:1:
   |
 2 | __version 1.0
   | ^
-missing __events: the header blocks come first
+__version must be the first declaration

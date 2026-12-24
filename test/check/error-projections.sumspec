@@ -8,8 +8,6 @@ __imports {
 __atomics { }
 __events { set reset }
 
-__init :: App(Page.Home(Status.Up))
-
 App = Page * Extra * core.Core
 
 Page
@@ -32,6 +30,8 @@ Missing __from core.Core / core.Title = core.Title
 Extra2 __from core.Core / core.Link = Up | Down | Left
 Keyed __from core.Core / core.Todos = [Row by core.Title]
 Element __from core.Core / core.Todos = [core.Title by core.TodoId]
+
+__init :: App(Page.Home(Status.Up))
 
 set :: App(Page.Other) -> App(Page.Home(Status.Up))
 reset :: Page.Home => Rows -> Rows'

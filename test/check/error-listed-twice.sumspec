@@ -1,7 +1,8 @@
 __atomics { A B A }
 __events { t t }
 
+App = A
+
 __init :: App
 
-App = A
 t :: App -> App

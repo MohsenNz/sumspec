@@ -9,11 +9,11 @@ __imports {
 __atomics { }
 __events { show hide }
 
-__init :: App(View.Hidden)
-
 App = View * core.Core
 
 View __default Hidden = Hidden | Shown
+
+__init :: App(View.Hidden)
 
 show :: App => View.Hidden * core.Core(core.Link.Up) -> View.Shown
 hide :: App => View.Shown -> View.Hidden

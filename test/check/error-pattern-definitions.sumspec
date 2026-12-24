@@ -4,6 +4,17 @@
 __atomics { Name = __text }
 __events { e }
 
+App = Page * Link
+Page = Home | Editor (Doc * Mode)
+Doc = Title * Mode
+Title = Name
+Mode = Viewing | Editing
+Link = Off | On
+
+__consts {
+  Max = Title("x")
+}
+
 __patterns {
   Link = App(Link.On)
   Max = App(Link.On)
@@ -17,17 +28,6 @@ __patterns {
   T = U(S)
   U(x) = App(x)
 }
-
-__consts {
-  Max = Title("x")
-}
-
-App = Page * Link
-Page = Home | Editor (Doc * Mode)
-Doc = Title * Mode
-Title = Name
-Mode = Viewing | Editing
-Link = Off | On
 
 __init :: App(Page.Home * Link.Off)
 

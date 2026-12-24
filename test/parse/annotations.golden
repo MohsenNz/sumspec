@@ -1,14 +1,3 @@
-__atomics {
-  Port = __int
-  Text
-}
-
-__events {
-  open
-  tick
-  share
-}
-
 __annotations {
   @default
   @range
@@ -20,7 +9,17 @@ __annotations {
   @effect
 }
 
-__init :: App(Screen.Home)
+__atomics {
+  Port = __int
+  Text
+}
+
+__events {
+  open
+  tick
+  share
+}
+
 App = Screen * Settings @control form
 Screen @default Home = Home @control tab "Home | start" | Busy (Loading @status loading | Failed Text @status error) | Detail Info @from Settings
 Settings = PortSetting @control stepper * Info
@@ -28,6 +27,7 @@ PortSetting = Port @default 14550 @range 1..65535
 Info = Text @control text_field
 Mode = On | Off
 Level @default Low = Low | High
+__init :: App(Screen.Home)
 open :: Screen.Home -> Screen.Busy @control button @effect log "opened"
      :: Screen.Busy -> Screen.Home @unless ( Screen.Home * Settings ) @announce
 tick :: App

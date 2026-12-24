@@ -1,7 +1,7 @@
-test/check/error-bad-path.sumspec:10:1:
-   |
-10 | Alias = Page
-   | ^
+test/check/error-bad-path.sumspec:8:1:
+  |
+8 | Alias = Page
+  | ^
 type Alias is not part of the root state App
 
 test/check/error-bad-path.sumspec:12:20:

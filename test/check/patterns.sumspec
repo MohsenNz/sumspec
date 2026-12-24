@@ -2,8 +2,6 @@
 __atomics { Point Text }
 __events { anyApp bareSum bareVariant deepPath factorsAnyOrder newtypeArg listArg singlePayload }
 
-__init :: App
-
 App = Screen * Shape * Label
 
 Screen
@@ -26,6 +24,8 @@ Points = [Point]
 Ring = Open Points | Closed Points
 
 Label = Text
+
+__init :: App
 
 -- No arguments: any value.
 anyApp :: App -> App

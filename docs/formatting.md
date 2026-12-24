@@ -4,6 +4,10 @@ Use `sumspec fmt FILE` to preview formatted source or `sumspec fmt --write FILE`
 to update the file in place. Your editor's **Format Document** command uses
 the same rules through the SumSpec language server.
 
+The parser enforces [declaration order](../spec/sumspec.md#declaration-order).
+Move misplaced declarations before formatting. The formatter keeps the
+order you choose within each section.
+
 ## Spacing and grouping
 
 The formatter uses two spaces per indentation level and wraps long lines

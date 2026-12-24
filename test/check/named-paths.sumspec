@@ -3,18 +3,18 @@
 __atomics { Name = __text }
 __events { open close edit view lock connect }
 
-__paths {
-  Root = App
-  Ed = Root / Page.Editor
-  InDoc = Ed / Doc
-}
-
 App = Page * Link
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Mode
 Title = Name
 Mode = Viewing | Editing
 Link = Off | On
+
+__paths {
+  Root = App
+  Ed = Root / Page.Editor
+  InDoc = Ed / Doc
+}
 
 __init :: App(Page.Home * Link.Off)
 

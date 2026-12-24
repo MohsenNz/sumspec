@@ -1,0 +1,5 @@
+test/parse/error-type-after-initial.sumspec:4:1:
+  |
+4 | App = Ready | Done
+  | ^
+type definitions must come before __init

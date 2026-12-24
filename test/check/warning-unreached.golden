@@ -1,13 +1,13 @@
-test/check/warning-unreached.sumspec:9:24:
+test/check/warning-unreached.sumspec:7:24:
   |
-9 | Door = Open | Closed | Locked (Bolt | Chain)
+7 | Door = Open | Closed | Locked (Bolt | Chain)
   |                        ^
 warning: Door.Locked is never reached: neither __init nor any transition that can happen puts the app there
 
-test/check/warning-unreached.sumspec:10:15:
-   |
-10 | Alarm = Off | Ringing
-   |               ^
+test/check/warning-unreached.sumspec:8:15:
+  |
+8 | Alarm = Off | Ringing
+  |               ^
 warning: Alarm.Ringing is never reached: neither __init nor any transition that can happen puts the app there
 
 test/check/warning-unreached.sumspec:21:8:

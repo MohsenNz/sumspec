@@ -3,8 +3,6 @@
 __atomics { Text = __text  Count = __int }
 __events { twoLevels notAFactor twice wrongName }
 
-__init :: App(Outer(Inner(Mid(A.On))))
-
 App = Outer * Other
 
 -- Two levels: Outer holds Inner, a newtype, not a product.
@@ -15,6 +13,8 @@ Mid = A * B
 A = On | Off
 B = Text
 Other = X | Y
+
+__init :: App(Outer(Inner(Mid(A.On))))
 
 twoLevels :: Outer(A.On) -> Outer(A.Off)
 

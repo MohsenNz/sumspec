@@ -313,9 +313,16 @@ symbols source spec =
       Nothing
   | a <- specAtomics spec
   ]
-    <> concat [outlines (Just end) ds | (_, end, ds) <- declarationGroups spec]
-    <> outlines Nothing (specDefinitions spec)
+    <> outlines typeEnd types
+    <> concat [outlines (Just end) ds | (_, (_, end), ds) <- declarationGroups spec]
+    <> outlines Nothing rest
   where
+    (types, rest) = splitDefinitions spec
+    typeEnd = case declarationGroups spec of
+      (_, (start, _), _) : _ -> Just start
+      [] -> case rest of
+        d : _ -> Just (namePos (defName d))
+        [] -> Nothing
     outlines end defs = zipWith outline defs (map (Just . namePos . defName) (drop 1 defs) <> [end])
     sourceLines = T.lines source
     outline d next = case d of

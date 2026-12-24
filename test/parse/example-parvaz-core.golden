@@ -1,5 +1,14 @@
 __version 1.0
 
+__annotations {
+  @range
+  @after
+  @stream
+  @status
+  @view
+  @region
+}
+
 __atomics {
   Int = __int
   Meters = __float
@@ -55,27 +64,6 @@ __events {
   logged
 }
 
-__annotations {
-  @range
-  @after
-  @stream
-  @status
-  @view
-  @region
-}
-
-__consts {
-  BatteryLowThreshold = Percent(15)
-}
-
-__patterns {
-  ReadyToFly = AircraftLink.Connected(Feed.Live * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix}) * BatteryReserve.Enough)
-  InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
-  SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying))
-  Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
-}
-
-__init :: Core(Run.Idle * AircraftLink.Disconnected * LinkSession.Closed * LastDevice.None)
 Core = Missions * Run * AircraftLink * Devices * LinkSession * LastDevice * Logs
 Point = Latitude * Longitude
 Points = [Point]
@@ -157,6 +145,19 @@ Logs = [LogEntry]
 LogEntry = Timestamp * LogLevel * LogTag * Text
 LogLevel = Info | Warning | Error
 LogTag = Link | Mavlink | Vehicle | Storage | Basemap | Crash
+
+__consts {
+  BatteryLowThreshold = Percent(15)
+}
+
+__patterns {
+  ReadyToFly = AircraftLink.Connected(Feed.Live * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix}) * BatteryReserve.Enough)
+  InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
+  SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying))
+  Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
+}
+
+__init :: Core(Run.Idle * AircraftLink.Disconnected * LinkSession.Closed * LastDevice.None)
 addMission
   .\ At, MissionName, Plot
    . at, n          , p

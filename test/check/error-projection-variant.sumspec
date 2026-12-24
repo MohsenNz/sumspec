@@ -1,8 +1,7 @@
 __imports { base "base-projection-variant.sumspec" }
+
 __atomics { }
 __events { testNegation writeProjection }
-
-__init :: App(Summary)
 
 App = Summary * base.Root
 Summary __from base.Root / base.Session.Open = base.Title * NestedCount
@@ -15,6 +14,8 @@ WrongField __from base.Root / base.Session.Open / base.Count = base.Count
 WrongBody __from base.Root / base.Session.Open = base.Flag
 Whole __from base.Root / base.Session = Open | Wrapped
 Incomplete __from base.Root / base.Session.Wrapped = Brief | Extra
+
+__init :: App(Summary)
 
 testNegation :: App // not App(Summary(NestedCount)) -> App >> base.start
 writeProjection :: App -> App(Summary)

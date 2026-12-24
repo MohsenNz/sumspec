@@ -73,20 +73,23 @@ renderSpec spec =
   T.unlines $
     maybe [] (\v -> ["__version " <> T.pack (renderVersion v), ""]) version
       <> (if null imports then [] else block "__imports" (map renderImport imports) <> [""])
-      <> block "__atomics" (map renderAtomic atomics)
-      <> [""]
-      <> block "__events" (map nameText events)
-      <> [""]
       <> maybe
         []
         (\ns -> block "__annotations" (map (("@" <>) . nameText) ns) <> [""])
         annotations
+      <> block "__atomics" (map renderAtomic atomics)
+      <> [""]
+      <> block "__events" (map nameText events)
+      <> [""]
+      <> map renderDefinition types
+      <> ["" | not (null types) && not (null (declarationGroups spec))]
       <> concat
         [ block word (map renderDefinition ds) <> [""]
         | (word, _, ds) <- declarationGroups spec
         ]
-      <> map renderDefinition (specDefinitions spec)
+      <> map renderDefinition rest
   where
+    (types, rest) = splitDefinitions spec
     version = specVersion spec
     imports = specImports spec
     atomics = specAtomics spec

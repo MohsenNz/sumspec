@@ -6,8 +6,6 @@ __version 1.0
 __atomics { ProjectId TodoId Path Text }
 __events { toggle rename remove keep stage }
 
-__init :: App
-
 App = Projects * Selected * Files
 Projects = [Project by ProjectId]
 Project = Name * Todos
@@ -19,6 +17,8 @@ Done = No | Yes
 Selected = None | One ProjectId
 Files = [FileState by Path]
 FileState = Modified | Staged
+
+__init :: App
 
 -- Nested: the project p, and the todo t inside it.
 toggle .\ ProjectId, TodoId . p, t

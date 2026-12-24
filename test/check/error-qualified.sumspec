@@ -7,11 +7,11 @@ __imports {
 __atomics { }
 __events { go }
 
-__init :: App(Mode.On)
-
 App = Mode * core.Core * other.Thing
 Mode = On | Off core.Missing
 Note = core.Nothing
+
+__init :: App(Mode.On)
 
 go :: App => Mode.On -> Mode.Off  >> core.vanish
 

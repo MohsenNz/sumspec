@@ -37,9 +37,6 @@ __events {
   showCompleted
 }
 
--- The app starts with no todos, an empty text box, and all todos shown.
-__init :: App(Screen.NoTodos * NewTodo.Blank * Filter.All)
-
 App = Screen * NewTodo * Filter
 
 NewTodo
@@ -65,6 +62,9 @@ Footer = ItemsLeft * ClearCompleted
 ItemsLeft = Count
 ClearCompleted = Hidden | Shown
 Filter = All | Active | Completed
+
+-- The app starts with no todos, an empty text box, and all todos shown.
+__init :: App(Screen.NoTodos * NewTodo.Blank * Filter.All)
 
 startTyping .\ Text . t :: NewTodo.Blank -> NewTodo.Typing(t)
 

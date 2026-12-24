@@ -1,12 +1,12 @@
-test/check/error-defined-twice.sumspec:7:1:
+test/check/error-defined-twice.sumspec:5:1:
   |
-7 | App = B * B
+5 | App = B * B
   | ^
-App is defined twice (first on line 6)
+App is defined twice (first on line 4)
 
-test/check/error-defined-twice.sumspec:7:11:
+test/check/error-defined-twice.sumspec:5:11:
   |
-7 | App = B * B
+5 | App = B * B
   |           ^
 factor B appears twice in this product
 

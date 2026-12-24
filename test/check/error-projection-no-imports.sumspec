@@ -3,9 +3,10 @@
 __atomics { }
 __events { flip }
 
-__init :: App(Mode.On)
-
 App = Mode * View
 Mode = On | Off
 View __from App / Mode = On | Off
+
+__init :: App(Mode.On)
+
 flip :: Mode.On -> Mode.Off

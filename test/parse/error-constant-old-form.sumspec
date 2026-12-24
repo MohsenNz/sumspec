@@ -3,10 +3,10 @@
 __atomics { Count = __int }
 __events { go }
 
-__init :: App
-
 App = Count
 
 Low = Count(15)
+
+__init :: App
 
 go :: App => Count -> Count'

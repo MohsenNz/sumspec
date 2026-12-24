@@ -26,7 +26,6 @@ __events {
   rebaseAbort
 }
 
-__init :: Repository.Uninitialized
 Repository = Uninitialized | Initialized (Head * Branches * Files * Operation)
 Head = Unborn BranchName | OnBranch BranchName | Detached Hash
 Branches = [Tip by BranchName]
@@ -38,6 +37,7 @@ MergeHead = Hash
 Onto = Hash
 Remaining = [Hash]
 Paths = [Path]
+__init :: Repository.Uninitialized
 init :: Repository.Uninitialized -> Repository.Initialized(Head.Unborn * Operation.Idle)
 edit
   .\ Path . p

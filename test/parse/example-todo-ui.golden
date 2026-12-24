@@ -22,12 +22,12 @@ __events {
   showCompleted
 }
 
-__init :: App(NewTodo.Blank * Filter.All * Editing.None)
 App = NewTodo * Filter * Editing * core.Core
 NewTodo = Blank | Typing core.Title
 Filter = All | Active | Completed
 Editing = None | Row (core.TodoId * EditText)
 EditText = core.Title
+__init :: App(NewTodo.Blank * Filter.All * Editing.None)
 startTyping .\ core.Title . t :: NewTodo.Blank -> NewTodo.Typing(t)
 submitTodo
   .\ core.TodoId . id

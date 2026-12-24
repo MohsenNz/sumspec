@@ -1,9 +1,7 @@
-__paths {
-  Root = App
-  Editor = Root / Page.Editor
+__atomics {
+}
 
-  -- Details
-  Doc = Editor / Document
+__events {
 }
 
 __consts {
@@ -14,8 +12,10 @@ __consts {
                         -- to start
 }
 
-__atomics {
-}
+__paths {
+  Root = App
+  Editor = Root / Page.Editor
 
-__events {
+  -- Details
+  Doc = Editor / Document
 }

@@ -2,13 +2,13 @@
 __atomics { A }
 __events { go back stop }
 
-__init :: App(Page.Home)
-
 App = Page * Link
 Page = Home | Plan Mode | Devices
 Mode = Map | Plot
 Link = Off | On Quality
 Quality = Good | Bad
+
+__init :: App(Page.Home)
 
 go
   :: App => Page.Home // not Link.Off -> Page.Plan

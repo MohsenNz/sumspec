@@ -4,6 +4,27 @@ __imports {
   core "parvaz-core.sumspec"
 }
 
+__annotations {
+  @range
+  @step
+  @after
+  @requiresConfirmation
+  @when
+  @announce
+  @view
+  @control
+  @region
+  @placement
+  @status
+  @size
+  @overflow
+  @aspectRatio
+  @platform
+  @targets
+  @orientation
+  @theme
+}
+
 __atomics {
 }
 
@@ -98,46 +119,6 @@ __events {
   setLogTags
 }
 
-__annotations {
-  @range
-  @step
-  @after
-  @requiresConfirmation
-  @when
-  @announce
-  @view
-  @control
-  @region
-  @placement
-  @status
-  @size
-  @overflow
-  @aspectRatio
-  @platform
-  @targets
-  @orientation
-  @theme
-}
-
-__paths {
-  Editor = App / Page.Plan / PlanPage.Plot
-  DeviceEditor = App / Page.Devices / DevicesPage.Editing
-  AcCan = AircraftCanvas
-}
-
-__patterns {
-  InPlan(m) = App(Page.Plan(m))
-  RouteForm = PlanPage.Plot(PlotController.Route * core.Plot.Drawn)
-  Setting(v) = PlanPage.Plot(core.Plot.Drawn(core.RouteSettings(v)))
-  Connected(x) = App(core.Core(core.AircraftLink.Connected(x)))
-  Armed = App(core.Core(core.Armed))
-  Running(x) = App(Page.Plan(PlanPage.MissionRun) * core.Core(core.Run.Active(x)))
-  Selected(at) = App(Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(at))))
-  Form(x) = App(Page.Devices(DevicesPage.Editing(x)))
-  DeviceList = App(Page.Devices(DevicesPage.Listing))
-}
-
-__init :: App(Page.Home)
 App @platform Android @targets mobile @orientation landscape @theme light @aspectRatio 20:9 = Page * Map * core.Core
 Page __default Home @view hierarchical_navigation = Home HomePage | Plan PlanPage | Devices DevicesPage | Logs LogsPage
 HomePage = About * LinkStatus * HomeAircraft
@@ -193,6 +174,26 @@ BatteryFigure __default Voltage = Voltage | Charge
 AircraftCanvas = FCamera * MapFollow
 MapFollow __default Following = Following | Free
 FCamera __default Minimized @region canvas = Maximized | Minimized @view popup | Hidden
+
+__paths {
+  Editor = App / Page.Plan / PlanPage.Plot
+  DeviceEditor = App / Page.Devices / DevicesPage.Editing
+  AcCan = AircraftCanvas
+}
+
+__patterns {
+  InPlan(m) = App(Page.Plan(m))
+  RouteForm = PlanPage.Plot(PlotController.Route * core.Plot.Drawn)
+  Setting(v) = PlanPage.Plot(core.Plot.Drawn(core.RouteSettings(v)))
+  Connected(x) = App(core.Core(core.AircraftLink.Connected(x)))
+  Armed = App(core.Core(core.Armed))
+  Running(x) = App(Page.Plan(PlanPage.MissionRun) * core.Core(core.Run.Active(x)))
+  Selected(at) = App(Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(at))))
+  Form(x) = App(Page.Devices(DevicesPage.Editing(x)))
+  DeviceList = App(Page.Devices(DevicesPage.Listing))
+}
+
+__init :: App(Page.Home)
 goToPlan :: Page.Home -> Page.Plan @control nav_entry
 goToDevices :: Page.Home -> Page.Devices @control nav_entry
 goToAircraft :: App(Page.Home) // Connected(core.AircraftStatus) -> App(Page.Plan(PlanPage.ManualAircraft)) @control nav_entry

@@ -1,0 +1,21 @@
+__annotations { @note }
+__atomics { Int = __int }
+__events { adjust }
+
+App = Level * Mode
+Level = Int __default Start
+Mode = On | Off
+
+__inputs { Change = Level * Mode }
+__consts { Start = Level(1) }
+__paths { Root = App }
+__patterns { Initial = App(Mode.On) }
+
+__init :: Initial
+
+adjust
+  .\ Change(Level #value * Mode #mode) . _
+  :: Root
+  => Level * Mode
+  -> value * mode
+  @note

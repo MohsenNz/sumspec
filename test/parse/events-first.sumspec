@@ -1,6 +1,7 @@
 -- __events may come before __atomics.
-__events { trans3 }
 __atomics { X Y Z }
+
+__events { trans3 }
 
 App = T2
 

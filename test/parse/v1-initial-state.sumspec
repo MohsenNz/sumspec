@@ -10,13 +10,13 @@ __events {
   trans2
 }
 
-__init :: Z(Y.V1)
-
 Z = Y * C
 
 Y = V1
   | V2
   | V3 A
+
+__init :: Z(Y.V1)
 
 trans1 :: Y.V1 -> Y.V3(A)
 

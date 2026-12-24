@@ -4,12 +4,12 @@
 __atomics { Level = __int  Ids  Mode  Id }
 __events { variant args member compare }
 
-__init :: App
-
 App = Level * Ids * Mode
 Level = Low | High
 Ids = [Id]
 Mode = Off | On
+
+__init :: App
 
 variant :: App => Mode.Off -> Mode.On
 args .\ Id . i :: App => Ids -> Ids(i)

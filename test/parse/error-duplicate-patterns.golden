@@ -1,5 +1,5 @@
-test/parse/error-duplicate-patterns.sumspec:4:1:
+test/parse/error-duplicate-patterns.sumspec:5:1:
   |
-4 | __patterns { Other = App }
+5 | __patterns { Other = App }
   | ^
 __patterns is written twice

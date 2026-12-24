@@ -1,12 +1,14 @@
 -- An annotation must be declared, and declared once.
-__atomics { Text }
-__events { go }
 __annotations { @control @status @control }
 
-__init :: App(Screen.Home)
+__atomics { Text }
+__events { go }
 
 App = Screen * Text @label name
 Screen @default Home
   = Home
   | Failed Text @status error @tone red
+
+__init :: App(Screen.Home)
+
 go :: Screen.Home -> Screen.Failed @control button @effect log

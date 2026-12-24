@@ -2,8 +2,6 @@
 __atomics { Id  Other  Percent = __float  Name = __text  Key }
 __events { notlist unknownlist unknownleft wrongelement wrongitem literal variant literalproduct text }
 
-__init :: App
-
 App = Ids * Names * Boxes * Todos * Nest * Count * Labels
 Ids = [Id]
 Names = [Name]
@@ -14,6 +12,8 @@ Todos = [Todo by Key]
 Labels = [Name by Key]
 Nest = [Ids]
 Count = Percent
+
+__init :: App
 
 notlist .\ Id . i :: App => Count#c // i in c -> Count'
 unknownlist .\ Id . i :: App => Ids // i in nope -> Ids'

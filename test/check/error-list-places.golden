@@ -1,24 +1,24 @@
-test/check/error-list-places.sumspec:17:9:
+test/check/error-list-places.sumspec:15:9:
    |
-17 | Pair = [Id] * Cell
+15 | Pair = [Id] * Cell
    |         ^
 a list goes only as a whole type definition; give it a type name, such as L = [T], and write the name here
 
-test/check/error-list-places.sumspec:18:23:
+test/check/error-list-places.sumspec:16:23:
    |
-18 | Choice = None | Some [Id]
+16 | Choice = None | Some [Id]
    |                       ^
 a list goes only as a whole type definition; give it a type name, such as L = [T], and write the name here
 
-test/check/error-list-places.sumspec:19:1:
+test/check/error-list-places.sumspec:17:1:
    |
-19 | Nested = [[Cell]]
+17 | Nested = [[Cell]]
    | ^
 type Nested is not part of the root state App
 
-test/check/error-list-places.sumspec:19:12:
+test/check/error-list-places.sumspec:17:12:
    |
-19 | Nested = [[Cell]]
+17 | Nested = [[Cell]]
    |            ^
 the element of a list is a type name; give the inner list a type name, such as L = [T]
 

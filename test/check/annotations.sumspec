@@ -1,8 +1,6 @@
 -- Annotations: on a type, a variant, a member and a transition. Their
 -- arguments are opaque text, up to the end of the line, a comment, or one
 -- of @ = | * :: outside brackets.
-__atomics { Port = __int  Text }
-__events { open tick share }
 __annotations {
   @default  -- the value a new state starts with
   @range
@@ -14,7 +12,8 @@ __annotations {
   @effect
 }
 
-__init :: App(Screen.Home)
+__atomics { Port = __int  Text }
+__events { open tick share }
 
 App = Mode * Level * Screen * Settings @control form
 
@@ -35,6 +34,8 @@ Info = Text @control text_field
 Mode = On | Off
 Level @default Low
   = Low | High
+
+__init :: App(Screen.Home)
 
 open :: Screen.Home -> Screen.Busy @control button @effect log "opened"
      :: Screen.Busy -> Screen.Home

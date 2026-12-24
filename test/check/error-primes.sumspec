@@ -2,10 +2,10 @@
 __atomics { A B }
 __events { onSource twice onPath onArgs }
 
-__init :: App
-
 App = Page * A
 Page = Home | Plan (A * B)
+
+__init :: App
 
 onSource :: App(A') -> App(A)
 twice :: App -> App(A'')

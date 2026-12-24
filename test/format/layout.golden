@@ -1,4 +1,8 @@
 -- keep this
+__annotations {
+  @tag
+}
+
 __atomics {
   A
   B
@@ -16,22 +20,6 @@ __events {
   baz
 }
 
-__annotations {
-  @tag
-}
-
-__patterns {
-  Pair(x, y) = Both(x * y)
-}
-
-__consts {
-  Limit = N(-10)
-}
-
-__paths {
-  Shared = Page.Home / Items
-}
-
 X       = A
 LongOne = B
 
@@ -45,6 +33,18 @@ Choice
   | None
 
 List = [A by B]
+
+__consts {
+  Limit = N(-10)
+}
+
+__paths {
+  Shared = Page.Home / Items
+}
+
+__patterns {
+  Pair(x, y) = Both(x * y)
+}
 
 __init :: App(Both([] * N(0)))
 

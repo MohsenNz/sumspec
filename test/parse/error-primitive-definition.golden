@@ -1,6 +1,6 @@
-test/parse/error-primitive-definition.sumspec:8:8:
+test/parse/error-primitive-definition.sumspec:6:8:
   |
-8 | Port = __int
+6 | Port = __int
   |        ^
 unexpected '_'
 expecting '[' or type or variant name

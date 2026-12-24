@@ -1,5 +1,10 @@
 __atomics { Id }
 __events {}
+
+App = On | Off
+Duplicate = Id
+Outside = Id
+
 __inputs {
   Payload = Id * Missing
   Duplicate = Id
@@ -8,7 +13,3 @@ __inputs {
 }
 
 __init :: App
-
-App = On | Off
-Duplicate = Id
-Outside = Id

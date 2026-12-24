@@ -1,4 +1,5 @@
-__atomics {}
 __annotations { @a }
-__events {}
 __annotations { @b }
+
+__atomics {}
+__events {}

@@ -6,8 +6,6 @@ __events {
   unkeyed unnamedUnknown unnamedTarget unnamedGuard unnamedUse
 }
 
-__init :: App
-
 App = Files * Branches * Plain * Mode
 Files = [FileState by Path]
 FileState = Unmodified | Conflicted
@@ -20,6 +18,8 @@ Names = [BranchName]
 Nest = [Paths]
 Both = Paths * Names
 OneAndAll = Path * Paths
+
+__init :: App
 
 -- The list isn't a name of the transition.
 unknown :: Files[each #p in nope] => FileState.Unmodified -> FileState.Conflicted

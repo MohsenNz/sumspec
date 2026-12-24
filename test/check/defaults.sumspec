@@ -4,13 +4,6 @@
 __atomics { Int = __int  Ratio = __float  Name = __text }
 __events { open close raise lower credits }
 
-__consts {
-  Start = First(4)
-  Quiet = Volume.Low
-}
-
-__init :: App(About.Closed)
-
 App = About * Level * Zoom * Gain * Label * First * Volume * Sound
 
 About __default Closed
@@ -32,6 +25,13 @@ First = Zoom __default Start     -- a constant of the type
 
 Volume __default Quiet = Low | Loud
 Sound = Volume                   -- takes Volume's default
+
+__consts {
+  Start = First(4)
+  Quiet = Volume.Low
+}
+
+__init :: App(About.Closed)
 
 -- About.Open is a new state: its Panel's Tab takes Info.
 open  :: App => About.Closed -> About.Open

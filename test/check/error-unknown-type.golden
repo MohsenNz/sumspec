@@ -1,48 +1,48 @@
-test/check/error-unknown-type.sumspec:7:7:
+test/check/error-unknown-type.sumspec:5:7:
   |
-7 | App = Missing
+5 | App = Missing
   |       ^
 unknown type Missing; declare it in __atomics or define it
 
-test/check/error-unknown-type.sumspec:8:1:
+test/check/error-unknown-type.sumspec:6:1:
   |
-8 | P = A * Gone
+6 | P = A * Gone
   | ^
 type P is not part of the root state App
 
-test/check/error-unknown-type.sumspec:8:9:
+test/check/error-unknown-type.sumspec:6:9:
   |
-8 | P = A * Gone
+6 | P = A * Gone
   |         ^
 unknown type Gone; declare it in __atomics or define it
 
-test/check/error-unknown-type.sumspec:9:1:
+test/check/error-unknown-type.sumspec:7:1:
   |
-9 | S = X Nope | Y Losts
+7 | S = X Nope | Y Losts
   | ^
 type S is not part of the root state App
 
-test/check/error-unknown-type.sumspec:9:7:
+test/check/error-unknown-type.sumspec:7:7:
   |
-9 | S = X Nope | Y Losts
+7 | S = X Nope | Y Losts
   |       ^
 unknown type Nope; declare it in __atomics or define it
 
-test/check/error-unknown-type.sumspec:10:1:
-   |
-10 | Losts = [Lost]
-   | ^
+test/check/error-unknown-type.sumspec:8:1:
+  |
+8 | Losts = [Lost]
+  | ^
 type Losts is not part of the root state App
 
-test/check/error-unknown-type.sumspec:10:10:
-   |
-10 | Losts = [Lost]
-   |          ^
+test/check/error-unknown-type.sumspec:8:10:
+  |
+8 | Losts = [Lost]
+  |          ^
 unknown type Lost; declare it in __atomics or define it
 
-test/check/error-unknown-type.sumspec:11:6:
+test/check/error-unknown-type.sumspec:12:6:
    |
-11 | t :: Nowhere -> App
+12 | t :: Nowhere -> App
    |      ^
 unknown type Nowhere; declare it in __atomics or define it
 

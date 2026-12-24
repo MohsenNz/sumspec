@@ -15,13 +15,13 @@ __events {
   clearCompleted
 }
 
-__init :: Core(Todos([]) * ItemsLeft(0))
 Core = Todos * ItemsLeft
 Todos = [Todo by TodoId]
 Todo = Title * Completion
 Title = Text
 Completion = Active | Completed
 ItemsLeft = Count
+__init :: Core(Todos([]) * ItemsLeft(0))
 addTodo
   .\ TodoId, Title
    . id    , t

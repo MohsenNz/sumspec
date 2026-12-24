@@ -1,20 +1,16 @@
 -- The model of a small spec: inline payloads, a newtype chain, a
 -- constant, a name defined twice, a variant name in two sums, and an
 -- event missing from __events.
+__annotations {
+  @control
+}
+
 __atomics {
   Charge = __int
   Point
 }
 
 __events { go }
-
-__annotations {
-  @control
-}
-
-__consts {
-  Low = Charge(15)
-}
 
 App = Mode * Charge
 
@@ -29,6 +25,10 @@ Light = On | Off
 Switch = On | Off
 
 Mode = Duplicate
+
+__consts {
+  Low = Charge(15)
+}
 
 __init :: App(Mode.Idle * Charge(100))
 

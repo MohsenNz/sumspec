@@ -1,10 +1,13 @@
 __imports { core "base-inputs.sumspec" }
+
 __atomics { }
 __events { submit duplicate change }
-__init :: App(Mode.On)
+
 App = Mode * Pair * core.Core
 Mode = On | Off | Waiting
 Pair = core.Id * core.Name
+
+__init :: App(Mode.On)
 
 submit .\ core.Id, core.Name . i, n
   :: Mode.On // n != "" -> Mode.Off >> core.rename(i, n)

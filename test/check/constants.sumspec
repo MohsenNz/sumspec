@@ -7,6 +7,9 @@ __atomics {
 }
 __events { drain open label fix mixed }
 
+App = Percent * Port * Name * Tag * Gps
+Gps = NoFix | Fix2D | Fix3D | DGPS | RTKFix
+
 __consts {
   LowCharge = Percent(15)
   Half = Percent(0.5)
@@ -18,9 +21,6 @@ __consts {
 }
 
 __init :: App
-
-App = Percent * Port * Name * Tag * Gps
-Gps = NoFix | Fix2D | Fix3D | DGPS | RTKFix
 
 drain :: App => Percent#c // c <= LowCharge and Half < c -> Percent'
 

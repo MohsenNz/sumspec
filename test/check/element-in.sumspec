@@ -4,8 +4,6 @@
 __atomics { Path BranchName Hash }
 __events { conflict resolve retag keep fromSource unnamed }
 
-__init :: App
-
 App = Files * Branches * Mode * Paths * Names * Picked
 Files = [FileState by Path]
 FileState = Unmodified | Conflicted | Staged
@@ -16,6 +14,8 @@ Paths = [Path]
 Names = [BranchName]
 -- A newtype of a list works as the list.
 Picked = Paths
+
+__init :: App
 
 -- In a shared path, for both sides.
 conflict .\ Paths . ps

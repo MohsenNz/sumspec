@@ -2,8 +2,8 @@
 __atomics { Int = __int }
 __events { go }
 
-__init :: Count
-
 Count = Int
+
+__init :: Count
 
 go :: Count(# n) -> Count'

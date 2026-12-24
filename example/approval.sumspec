@@ -10,13 +10,13 @@ __events {
   revise
 }
 
-__init :: Request.Draft
-
 Request
   = Draft
   | InReview Amount
   | ChangesRequested
   | Approved Amount
+
+__init :: Request.Draft
 
 submit
   .\ Amount . amount

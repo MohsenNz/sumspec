@@ -73,9 +73,9 @@ parse error is printed to stderr with exit code 1.
 ```
 $ sumspec parse test/parse/v1-initial-state.sumspec
 ...
-__init :: Z(Y.V1)
 Z = Y * C
 Y = V1 | V2 | V3 A
+__init :: Z(Y.V1)
 trans1 :: Y.V1 -> Y.V3(A)
 trans2 :: Z(Y.V1 * C) -> Z(Y.V2 * C)
 ```

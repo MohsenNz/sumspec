@@ -8,8 +8,6 @@ __imports {
 __atomics { }
 __events { select back }
 
-__init :: App(Page.List)
-
 App = Page * Side * core.Core
 
 Page
@@ -28,6 +26,8 @@ State __from core.Completion
   | Completed
 
 TodoTitle __from core.Core / core.Todos[core.TodoId] = core.Title
+
+__init :: App(Page.List)
 
 select .\ core.TodoId . id :: App(Page.List) -> App(Page.Selected(id))
 back :: App(Page.Selected(SelectedTodo(State.Completed))) -> App(Page.List)

@@ -5,20 +5,17 @@
 
 (* ---------- Spec ---------- *)
 
-(* The optional version header comes first. Then come the header blocks,
-   before any definition, in any order: __atomics and __events once each,
-   all other blocks at most once each. *)
-spec          = [ version_header ] , headers , { definition } ;
+(* Sections occur in this order. The parser accepts fragments without
+   an initial state. The checker requires exactly one init_state. *)
+spec          = [ version_header ] , [ imports_block ] ,
+                [ annotations_block ] , atomics_block , events_block ,
+                { type_def } , [ inputs_block ] , [ consts_block ] ,
+                [ paths_block ] , [ patterns_block ] ,
+                { init_state } , { event_def } ;
 
 (* The language version the spec is written for, major.minor. No header
    means 1.0. *)
 version_header = "__version" , VERSION ;
-
-headers       = header_block , { header_block } ;
-
-header_block  = atomics_block | events_block | annotations_block
-              | imports_block | inputs_block | patterns_block
-              | paths_block | consts_block ;
 
 (* The base specs this spec layers over (see "Layered specs" in
    sumspec.md). In each, LOWER is the qualifier for the names it
@@ -47,10 +44,6 @@ events_block  = "__events" , "{" , { LOWER } , "}" ;
 (* The annotations a spec may use (see "Annotations" in sumspec.md):
      __annotations { @control  @range  @effect }                        *)
 annotations_block = "__annotations" , "{" , { ANNOTATION } , "}" ;
-
-definition    = init_state
-              | type_def
-              | event_def ;
 
 (* The initial state: a state pattern for the root, the type of every
    state. It isn't a transition: no source, no "->", no event.
@@ -452,8 +445,8 @@ character     = ? any Unicode character ? ;
    and is never a payload or a variant. A parser checks this with one extra token of
    lookahead (LL(2) at this point), reading past the annotations.
 
-   Header blocks: a parser reports a header block written twice, and a
-   missing __atomics or __events, as syntax errors.
+   A parser reports sections out of order, a block written twice, or
+   a missing __atomics or __events as syntax errors.
 
    Arithmetic: after a value, "-" is an operator, so "n-1" is n, "-", 1;
    a negative literal is read only where a value starts ("n - -1"). A "-"
