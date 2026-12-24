@@ -3,6 +3,12 @@
 __atomics { Name = __text  Id }
 __events { rename open close pick }
 
+__patterns {
+  InEditor(x) = App(Page.Editor(x))
+  Edit(d, m) = App(Page.Editor(d * m))
+  Picked(i, s) = App(Items[i](s))
+}
+
 App = Page * Items
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Body
@@ -13,9 +19,6 @@ Items = [Item by Id]
 Item = Done | Todo
 
 __path Ed = App / Page.Editor
-__pattern InEditor(x) = App(Page.Editor(x))
-__pattern Edit(d, m) = App(Page.Editor(d * m))
-__pattern Picked(i, s) = App(Items[i](s))
 
 __init :: App(Page.Home)
 

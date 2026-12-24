@@ -91,6 +91,25 @@ __events {
   logged
 }
 
+__patterns {
+  -- The aircraft a run can start, resume or re-arm with.
+  ReadyToFly
+    = AircraftLink.Connected
+        ( Feed.Live
+        * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix})
+        * BatteryReserve.Enough
+        )
+
+  -- The run, with the aircraft out on the mission in this phase.
+  InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
+
+  -- The run of the mission at, while it sprays.
+  SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying))
+
+  -- The connected aircraft is armed.
+  Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
+}
+
 -- A first launch: no run, no link. The missions, devices and log are
 -- remembered across launches; on a first launch they are empty.
 __init
@@ -511,20 +530,6 @@ deleteMission .\ At . at :: Core => Run.Idle * Missions[at] -> -Missions[at]
 -- the mission until armedEvent, so an arming that fails or is cancelled
 -- keeps its BreakPoint.
 
--- The aircraft a run can start, resume or re-arm with.
-__pattern ReadyToFly
-  = AircraftLink.Connected
-      ( Feed.Live
-      * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix})
-      * BatteryReserve.Enough
-      )
-
--- The run, with the aircraft out on the mission in this phase.
-__pattern InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
-
--- The run of the mission at, while it sprays.
-__pattern SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying))
-
 -- Flies the route from its start. On a Stopped mission it is "start over":
 -- the BreakPoint is dropped at armedEvent.
 startMission
@@ -731,9 +736,6 @@ flownAwayToEvent
 --
 -- While the aircraft is armed, the link isn't touched: no device is saved
 -- over the linked one, removed, selected, or closed.
-
--- The connected aircraft is armed.
-__pattern Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
 
 -- A new device is appended, unlinked: selecting it links it. An existing
 -- one is rewritten in place; if it is the linked device, the link reopens

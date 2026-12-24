@@ -208,6 +208,33 @@ __events {
   setLogTags
 }
 
+__patterns {
+  -- The plan page in a mode.
+  InPlan(m) = App(Page.Plan(m))
+
+  -- The Route form, and a field of the draft's RouteSettings.
+  RouteForm = PlanPage.Plot(PlotController.Route * core.Plot.Drawn)
+  Setting(v) = PlanPage.Plot(core.Plot.Drawn(core.RouteSettings(v)))
+
+  -- The connected aircraft, and the aircraft armed, as the core says it
+  -- (core.Armed). The aircraft a run can start or resume with is the
+  -- core's own condition, core.ReadyToFly.
+  Connected(x) = App(core.Core(core.AircraftLink.Connected(x)))
+  Armed = App(core.Core(core.Armed))
+
+  -- The run view, with the core's run in this state.
+  Running(x)
+    = App(Page.Plan(PlanPage.MissionRun) * core.Core(core.Run.Active(x)))
+
+  -- The mission panel on the mission at at.
+  Selected(at)
+    = App(Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(at))))
+
+  -- The device form and the device list.
+  Form(x) = App(Page.Devices(DevicesPage.Editing(x)))
+  DeviceList = App(Page.Devices(DevicesPage.Listing))
+}
+
 -- A first launch opens on Home, the map on its defaults. core.Core starts
 -- at the core's __init.
 __init :: App(Page.Home)
@@ -530,38 +557,12 @@ FCamera __default Minimized @region canvas
   | Hidden
 
 ------------------------------------------------------------------------------------
--- Named patterns
-
--- The plan page in a mode.
-__pattern InPlan(m) = App(Page.Plan(m))
+-- Shared paths
 
 -- The plot editor: the plot transitions' shared path.
 __path Editor = App / Page.Plan / PlanPage.Plot
 
--- The Route form, and a field of the draft's RouteSettings.
-__pattern RouteForm = PlanPage.Plot(PlotController.Route * core.Plot.Drawn)
-__pattern Setting(v) = PlanPage.Plot(core.Plot.Drawn(core.RouteSettings(v)))
-
--- The connected aircraft, and the aircraft armed, as the core says it
--- (core.Armed). The aircraft a run can start or resume with is the
--- core's own condition, core.ReadyToFly.
-__pattern Connected(x) = App(core.Core(core.AircraftLink.Connected(x)))
-__pattern Armed = App(core.Core(core.Armed))
-
--- The run view, with the core's run in this state.
-__pattern Running(x)
-  = App(Page.Plan(PlanPage.MissionRun) * core.Core(core.Run.Active(x)))
-
--- The mission panel on the mission at at.
-__pattern Selected(at)
-  = App(Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(at))))
-
--- The device form, with these factors, and as a shared path; the list.
-__pattern Form(x) = App(Page.Devices(DevicesPage.Editing(x)))
-
 __path DeviceEditor = App / Page.Devices / DevicesPage.Editing
-
-__pattern DeviceList = App(Page.Devices(DevicesPage.Listing))
 
 ------------------------------------------------------------------------------------
 -- Transitions

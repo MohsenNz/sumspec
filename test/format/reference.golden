@@ -95,6 +95,16 @@ __events {
   proofExpired
 }
 
+__patterns {
+  ActiveKiosk(state) = Enrollment.Paired(Broker.Bound * Device.Kiosk(state))
+
+  KioskReceipts
+    = Evidence
+        ( Catalog.Recorded(Application.Applied)
+        * PricingStatus.Complete(Outcome.Applied)
+        )
+}
+
 -- Rule: Multiple line product type (it will be force when single-line exceed 85 characters)
 Central
   = Account
@@ -440,14 +450,6 @@ replace
   => Device.Kiosk(Revision(#r))
   // r == expected and not Broker.Revoked
   -> Device.Kiosk(Revision(r + 1) * Assignment.Revoked) * Broker.Revoked
-
-__pattern ActiveKiosk(state) = Enrollment.Paired(Broker.Bound * Device.Kiosk(state))
-
-__pattern KioskReceipts
-  = Evidence
-      ( Catalog.Recorded(Application.Applied)
-      * PricingStatus.Complete(Outcome.Applied)
-      )
 
 -- Rule: in multi-lines type like ActiveKiosk the sub items get indentation more than ActiveKiosk itself
 provisionKiosk

@@ -497,7 +497,7 @@ hoverTests =
         Just (Hover (InL (MarkupContent _ text)) _) ->
           mapM_
             (\e -> assertBool (T.unpack (e <> " in: " <> text)) (e `T.isInfixOf` text))
-            ["__pattern Chosen(x) = App(Mode.On * Sel.One(x))", "App(Mode.On * Sel.One(i))"]
+            ["Chosen(x) = App(Mode.On * Sel.One(x))", "App(Mode.On * Sel.One(i))"]
         _ -> assertBool "a hover" False
   ]
   where
@@ -611,24 +611,24 @@ layerTests =
       defs <- withServer $ do
         doc <- openDoc "test/check/pattern-base.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        getDefinitions doc (Position 21 31)
+        getDefinitions doc (Position 23 31)
       case defs of
         InL (Definition (InL (Location uri r))) -> do
           assertBool
             "in base-patterns.sumspec"
             ("base-patterns.sumspec" `T.isSuffixOf` getUri uri)
-          r @?= range 12 10 15
+          r @?= range 7 2 7
         _ -> assertBool "one location" False
   , testCase "a base's pattern, qualified, with its expansion" $ do
       result <- withServer $ do
         doc <- openDoc "test/check/pattern-base.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        getHover doc (Position 21 31)
+        getHover doc (Position 23 31)
       case result of
         Just (Hover (InL (MarkupContent _ text)) _) ->
           mapM_
             (\e -> assertBool (T.unpack (e <> " in: " <> text)) (e `T.isInfixOf` text))
-            [ "__pattern core.Ready = core.Core(core.Link.Up * core.Mode.On)"
+            [ "core.Ready = core.Core(core.Link.Up * core.Mode.On)"
             , "Expands to"
             ]
         _ -> assertBool "a hover" False
@@ -713,7 +713,7 @@ completionTests =
             , "__init"
             , "__inputs"
             , "__path"
-            , "__pattern"
+            , "__patterns"
             , "go"
             ]
   , testCase "nothing in a comment" $ typing "-- App." ==> []
@@ -756,8 +756,8 @@ described =
 patterns :: Text
 patterns =
   "__atomics { Id }\n__events { pick }\n\
+  \__patterns { Chosen(x) = App(Mode.On * Sel.One(x)) }\n\
   \App = Mode * Sel\nMode = On | Off\nSel = None | One(Id)\n\
-  \__pattern Chosen(x) = App(Mode.On * Sel.One(x))\n\
   \__init :: App(Mode.Off * Sel.None)\n\
   \pick .\\ Id . i :: Chosen(i) -> App(Mode.Off)\n"
 

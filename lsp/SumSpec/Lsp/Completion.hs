@@ -74,7 +74,7 @@ completions source sourceAt spec m (Position line character) =
       | k <-
           [ "__init"
           , "__const"
-          , "__pattern"
+          , "__patterns"
           , "__path"
           , "__inputs"
           , "__annotations"

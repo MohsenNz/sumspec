@@ -5,8 +5,8 @@
 -- in spec/grammar.ebnf.
 module SumSpec.Parser
   ( parseSpec
-  , InputBlock (..)
-  , parseInputBlock
+  , DeclarationBlock (..)
+  , parseDeclarationBlock
   , parseSpecLocated
   , parseSpecPartial
   , specBlockSpans
@@ -18,6 +18,7 @@ module SumSpec.Parser
 
 import Control.Monad (unless, void, when)
 import Data.Bifunctor qualified as B
+import Data.Functor (($>))
 import Data.List (intercalate)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
@@ -110,10 +111,10 @@ withBlock parser = do
 spec :: Parser ((Spec, [M.ParseError Text Void]), [LocatedBlock])
 spec = do
   version <- optional versionHeader
-  ((imports, atomics, events, annotations, inputTypes), headerSpans) <- headers
+  (headerSpec, headerSpans) <- headers version
   ((defs, errors), definitionSpans) <- definitions
   pure
-    ( (Spec version imports atomics events annotations inputTypes defs, errors)
+    ( (headerSpec {specDefinitions = defs}, errors)
     , headerSpans <> definitionSpans
     )
 
@@ -187,89 +188,62 @@ versionHeader = do
       | defaultVersion == latestVersion = renderVersion latestVersion
       | otherwise = renderVersion defaultVersion <> " to " <> renderVersion latestVersion
 
--- headers = header_block , { header_block } ;
--- header_block = atomics_block | events_block | annotations_block
---              | imports_block | inputs_block ;
---
--- The blocks come in any order, each at most once; __atomics and __events
--- are required.
-headers
-  :: Parser
-       ( ([Import], [Atomic], [Name], Maybe [Name], Maybe (SourcePos, [TypeDef]))
-       , [LocatedBlock]
-       )
-headers = go Nothing Nothing Nothing Nothing Nothing
+-- Header blocks come in any order, each at most once. Track presence
+-- separately so an empty required block still counts.
+headers :: Maybe LanguageVersion -> Parser (Spec, [LocatedBlock])
+headers version = go [] (Spec version [] [] [] Nothing Nothing Nothing [])
   where
-    go imports atomics events annotations inputTypes = do
+    go seen current = do
       offset <- getOffset
+      let header name parser set = (name,) . set <$> parser
       next <-
         optional . withBlock . choice $
-          [ HeaderAtomics <$> atomicsBlock
-          , HeaderEvents <$> eventsBlock
-          , HeaderAnnotations <$> annotationsBlock
-          , HeaderImports <$> importsBlock
-          , HeaderInputs . inputDeclarations <$> inputsBlock
+          [ header "__atomics" atomicsBlock (\a -> current {specAtomics = a})
+          , header "__events" eventsBlock (\e -> current {specEvents = e})
+          , header "__annotations" annotationsBlock (\a -> current {specAnnotations = Just a})
+          , header "__imports" importsBlock (\i -> current {specImports = i})
+          , header
+              "__inputs"
+              (declarations "__inputs" typeDef)
+              (\ts -> current {specInputs = Just ts})
+          , header
+              "__patterns"
+              (declarations "__patterns" patternDef)
+              (\ps -> current {specPatterns = Just ps})
           ]
       case next of
-        Just (header, block) -> case header of
-          HeaderAtomics a ->
-            once offset "__atomics" atomics
-              *> record block (go imports (Just a) events annotations inputTypes)
-          HeaderEvents e ->
-            once offset "__events" events
-              *> record block (go imports atomics (Just e) annotations inputTypes)
-          HeaderAnnotations n ->
-            once offset "__annotations" annotations
-              *> record block (go imports atomics events (Just n) inputTypes)
-          HeaderInputs ts ->
-            once offset "__inputs" inputTypes
-              *> record block (go imports atomics events annotations (Just ts))
-          HeaderImports i ->
-            once offset "__imports" imports
-              *> record
-                (B.second (\b -> b {blockIsImports = True}) block)
-                (go (Just i) atomics events annotations inputTypes)
-        Nothing -> case (atomics, events) of
-          (Just a, Just e) -> pure ((fromMaybe [] imports, a, e, annotations, inputTypes), [])
-          _ -> do
-            let missing = [b | (b, False) <- [("__atomics", isJust atomics), ("__events", isJust events)]]
+        Just ((name, updated), (start, spanInfo)) -> do
+          when (name `elem` seen) $ failAt offset (name <> " is written twice")
+          let block = (start, spanInfo {blockIsImports = name == "__imports"})
+          B.second (block :) <$> go (name : seen) updated
+        Nothing -> case filter (`notElem` seen) ["__atomics", "__events"] of
+          [] -> pure (current, [])
+          missing ->
             failAt
               offset
               ("missing " <> intercalate " and " missing <> ": the header blocks come first")
-    record block = fmap (B.second (block :))
-    once offset block seen = case seen of
-      Nothing -> pure ()
-      Just _ -> failAt offset (block <> " is written twice")
 
-data Header
-  = HeaderAtomics [Atomic]
-  | HeaderEvents [Name]
-  | HeaderAnnotations [Name]
-  | HeaderImports [Import]
-  | HeaderInputs (SourcePos, [TypeDef])
+-- The closing brace bounds the last declaration in the editor outline.
+declarations :: Text -> Parser a -> Parser (SourcePos, [a])
+declarations word entry = do
+  keyword word
+  braces $ do
+    entries <- many entry
+    end <- getSourcePos
+    pure (end, entries)
 
--- inputs_block = "__inputs" , "{" , { type_def } , "}" ;
 -- Keep the source slices for the formatter, including trailing comments.
-data InputBlock = InputBlock
-  { inputOpening :: Text
-  , inputEntries :: [(Text, TypeDef)]
-  , inputEnd :: SourcePos
-  , inputClosing :: Text
-  }
+data DeclarationBlock = DeclarationBlock Text [(Text, Definition)] Text
 
-inputDeclarations :: InputBlock -> (SourcePos, [TypeDef])
-inputDeclarations b = (inputEnd b, map snd (inputEntries b))
-
-parseInputBlock :: FilePath -> Text -> Either ParseError InputBlock
-parseInputBlock = parse inputsBlock
-
-inputsBlock :: Parser InputBlock
-inputsBlock = do
-  (opening, _) <- match (keyword "__inputs" *> symbol "{")
-  entries <- many (match typeDef)
-  end <- getSourcePos
+parseDeclarationBlock :: FilePath -> Text -> Either ParseError DeclarationBlock
+parseDeclarationBlock = parse $ do
+  (opening, entry) <-
+    match $
+      (keyword "__inputs" *> symbol "{" $> (DefType <$> typeDef))
+        <|> (keyword "__patterns" *> symbol "{" $> (DefPattern <$> patternDef))
+  entries <- many (match entry)
   (closing, _) <- match (symbol "}")
-  pure (InputBlock opening entries end closing)
+  pure (DeclarationBlock opening entries closing)
 
 -- imports_block = "__imports" , "{" , { import } , "}" ;
 importsBlock :: Parser [Import]
@@ -306,17 +280,22 @@ eventsBlock = symbol "__events" *> braces (many lowerName)
 annotationsBlock :: Parser [Name]
 annotationsBlock = symbol "__annotations" *> braces (many annotationDecl)
 
--- definition = init_state | pattern_def | path_def | type_def
+-- definition = init_state | path_def | type_def
 --            | const_def | event_def ;
 definition :: Parser Definition
 definition =
   choice
     [ uncurry DefInit <$> initState
-    , DefPattern <$> patternDef
     , DefPath <$> pathDef
     , DefEvent <$> eventDef
     , DefConst <$> constDef
     , DefType <$> typeDef
+    , hidden $ do
+        start <- getOffset
+        keyword "__pattern"
+        failAt
+          start
+          "move this declaration into the __patterns { ... } header and remove __pattern"
     ]
 
 -- init_state = "__init" , "::" , pattern ;
@@ -327,12 +306,11 @@ initState = do
   _ <- symbol "::"
   (,) (Name pos "__init") <$> pattern
 
--- pattern_def = "__pattern" , UPPER ,
+-- pattern_def = UPPER ,
 --               [ "(" , LOWER , { "," , LOWER } , ")" ] , "=" ,
 --               type_pattern ;
 patternDef :: Parser PatternDef
 patternDef = do
-  keyword "__pattern"
   name <- upperName
   params <- option [] (parens (sepBy1 (valueName <?> "parameter name") (symbol ",")))
   equals

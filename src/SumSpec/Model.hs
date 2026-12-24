@@ -81,7 +81,7 @@ data Model = Model
   , modelPaths :: Map Text PathDef
   -- ^ The named shared paths (@__path@) of this spec.
   , modelPatterns :: Map Text PatternDef
-  -- ^ The named patterns (@__pattern@) of this spec; a base's aren't
+  -- ^ The named patterns (@__patterns@) of this spec; a base's aren't
   -- visible.
   , modelEvents :: Map Text EventInfo
   -- ^ The events defined, whether listed in @__events@ or not.
@@ -304,6 +304,7 @@ qualifySpec q raw =
     { specImports = []
     , specAtomics = [a {atomicName = qn (atomicName a)} | a <- specAtomics spec]
     , specInputs = fmap (map qualifyType) <$> specInputs spec
+    , specPatterns = fmap (map qualifyPattern) <$> specPatterns spec
     , specEvents = map qn (specEvents spec)
     , specDefinitions = [definition d | d <- specDefinitions spec, not (isPath d)]
     }
@@ -324,11 +325,12 @@ qualifySpec q raw =
         notes
         (typeExpr body)
         (fmap qualifyStep <$> from)
+    qualifyPattern (PatternDef n params body) = PatternDef (qn n) params (pat body)
     definition = \case
       DefType t -> DefType (qualifyType t)
       DefConst (ConstDef n ty v) -> DefConst (ConstDef (qn n) (qn ty) v)
       DefInit k p -> DefInit k (pat p)
-      DefPattern (PatternDef n params body) -> DefPattern (PatternDef (qn n) params (pat body))
+      DefPattern d -> DefPattern (qualifyPattern d)
       DefPath d -> DefPath d
       DefEvent (Event n input ts) -> DefEvent (Event (qn n) (pat <$> input) (fmap transition ts))
     -- A constant in a default is the base's, a variant its type's own.

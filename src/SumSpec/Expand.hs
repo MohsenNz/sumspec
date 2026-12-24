@@ -1,7 +1,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Named patterns (@__pattern P(a, b) = body@) and named shared paths
+-- | Named patterns (@__patterns { P(a, b) = body }@) and named shared paths
 -- (@__path P = A / B.C@): their rules, and their expansion. Every use of a
 -- pattern is replaced by its body, each parameter by its argument, and
 -- every use of a path, in a transition's shared paths, by its segments,
@@ -71,7 +71,7 @@ patternDefs :: Spec -> Map Text PatternDef
 patternDefs spec =
   M.fromListWith
     (\_ old -> old)
-    [(nameText (patternDefName d), d) | DefPattern d <- specDefinitions spec]
+    [(nameText (patternDefName d), d) | DefPattern d <- allDefinitions spec]
 
 -- | The paths a spec defines, the first of each name.
 pathDefs :: Spec -> Map Text PathDef
@@ -145,7 +145,7 @@ expandPatternIn bases spec p = fst (runState (pat env p) (St 0 M.empty []))
 prepare :: Map Text PatternDef -> Spec -> (Env, [(SourcePos, Text)])
 prepare bases spec = (Env (M.union usable (M.map (,False) bases)) usablePaths, errors <> pathErrors)
   where
-    defs = [d | DefPattern d <- specDefinitions spec]
+    defs = [d | DefPattern d <- allDefinitions spec]
     taken =
       M.fromList $
         [(nameText (atomicName a), "a type") | a <- specAtomics spec]

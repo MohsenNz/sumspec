@@ -81,13 +81,18 @@ data Spec = Spec
   -- 'Nothing' without the block.
   , specInputs :: Maybe (SourcePos, [TypeDef])
   -- ^ Closing brace and types of the optional @__inputs@ block.
+  , specPatterns :: Maybe (SourcePos, [PatternDef])
+  -- ^ Closing brace and definitions of the optional @__patterns@ block.
   , specDefinitions :: [Definition]
   }
   deriving stock (Eq, Show)
 
 -- | Type checking and name resolution see a single namespace.
 allDefinitions :: Spec -> [Definition]
-allDefinitions spec = maybe [] (map DefType . snd) (specInputs spec) <> specDefinitions spec
+allDefinitions spec =
+  maybe [] (map DefType . snd) (specInputs spec)
+    <> maybe [] (map DefPattern . snd) (specPatterns spec)
+    <> specDefinitions spec
 
 -- | @core "todo-core.sumspec"@ in @__imports@: a base spec this spec layers
 -- over. The names the base declares are written with the qualifier.
@@ -110,7 +115,7 @@ data Definition
     DefInit Name Pattern
   | -- | @T = A(15)@ or @T = A.B@: a named constant.
     DefConst ConstDef
-  | -- | @__pattern P(a, b) = body@: a named state pattern.
+  | -- | @P(a, b) = body@ in @__patterns@: a named state pattern.
     DefPattern PatternDef
   | -- | @__path P = A / B.C@: a named shared path.
     DefPath PathDef
@@ -173,7 +178,7 @@ data ConstDef = ConstDef
   }
   deriving stock (Eq, Show)
 
--- | @__pattern P(a, b) = body@: a named state pattern with parameters. A
+-- | @P(a, b) = body@ in @__patterns@: a named state pattern with parameters. A
 -- use, @P(x, y)@, stands for the body with each parameter replaced by its
 -- argument; it is expanded before checking (see "SumSpec.Expand").
 data PatternDef = PatternDef

@@ -4,6 +4,20 @@
 __atomics { Name = __text }
 __events { e }
 
+__patterns {
+  Link = App(Link.On)
+  Max = App(Link.On)
+  P(x, x) = App(x)
+  Q(x, y) = App(x)
+  R(x) = App(Page.Editor(Doc#d * z))
+  R = App
+  V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
+  W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
+  S = T
+  T = U(S)
+  U(x) = App(x)
+}
+
 App = Page * Link
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Mode
@@ -11,18 +25,6 @@ Title = Name
 Mode = Viewing | Editing
 Link = Off | On
 __const Max = Title("x")
-
-__pattern Link = App(Link.On)
-__pattern Max = App(Link.On)
-__pattern P(x, x) = App(x)
-__pattern Q(x, y) = App(x)
-__pattern R(x) = App(Page.Editor(Doc#d * z))
-__pattern R = App
-__pattern V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
-__pattern W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
-__pattern S = T
-__pattern T = U(S)
-__pattern U(x) = App(x)
 
 __init :: App(Page.Home * Link.Off)
 

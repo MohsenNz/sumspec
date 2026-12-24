@@ -4,14 +4,17 @@
 __atomics { }
 __events { stop start drop }
 
+__patterns {
+  Ready = Core(Link.Up * Mode.On)
+  Linked(m) = Core(Link.Up * m)
+}
+
 __init :: Core(Link.Up * Mode.On)
 
 Core = Link * Mode
 Link = Up | Down
 Mode = On | Off
 
-__pattern Ready = Core(Link.Up * Mode.On)
-__pattern Linked(m) = Core(Link.Up * m)
 __path InCore = Core
 
 stop :: Ready -> Core(Mode.Off)

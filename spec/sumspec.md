@@ -600,14 +600,20 @@ A path's name stands, among a transition's shared paths, for its segments, in pl
 An error found in a path's segments is reported at the use, with the place in the path: `Elsewhere is not a variant of Page (in path Bad, at 17:25)`.
 
 
-### Named patterns (__pattern)
+### Named patterns (__patterns)
 
-A spec often writes the same long path again and again. `__pattern` gives a state pattern a name, with parameters for the parts that change:
+Give a state pattern a name in the optional `__patterns` header. Use
+parameters for the parts that change. Write the block at most once,
+in any order with the other headers, before the top-level definitions.
+A pattern can refer to types and patterns declared later in the file.
 
 ```
-__pattern Setting(v)      = App(Plan(PlotEditor(core.Plot.Drawn(core.RouteSettings(v)))))
-__pattern RouteForm       = App(Plan(PlotEditor(PlotController.Route * core.Plot.Drawn)))
-__pattern Selected(at, x) = core.Core(core.Missions[at](x))
+__patterns {
+  Setting(v) = App(Plan(PlotEditor(core.Plot.Drawn(core.RouteSettings(v)))))
+  RouteForm = App(Plan(PlotEditor(PlotController.Route * core.Plot.Drawn)))
+
+  Selected(at, x) = core.Core(core.Missions[at](x))
+}
 
 setRouteSpacing .\ core.RouteSpacing . v :: RouteForm -> Setting(v)  @control stepper
 setSprayHeight .\ core.SprayHeight . v  :: RouteForm -> Setting(v)  @control stepper
@@ -635,7 +641,7 @@ Rules:
 - The body is a type pattern. It names nothing (no `#x`, `Head(#x)` or `[each #x]`): a value is named at the use, in an argument (`Setting(core.RouteSpacing#v)`). Every lowercase name in it is a parameter, standing for a whole argument (spliced into the arguments where it is), or for the key of an element path (`Missions[at]`), whose argument is then one name. A parameter is never a path segment, a primed or named pattern, or a value inside a computed one.
 - A use gives exactly one argument per parameter. Separate a pattern's arguments with commas. A type's arguments are joined by `*`. Nothing follows a pattern after a dot (`P.X`), and it takes no element key (`P[x]`).
 - A pattern may use another, but not in a cycle.
-- A layer uses its bases' patterns under qualified names, as it uses their types: `core.ReadyToFly`, `core.Linked(m)`. The body is the base's, its names qualified too, so `__pattern Ready = Core(Link.Up)` in the base stands for `core.Core(core.Link.Up)`. It goes where the layer's own patterns go, and a layer's pattern may use it. The base's events are read with its patterns expanded.
+- A layer uses its bases' patterns under qualified names, as it uses their types: `core.ReadyToFly`, `core.Linked(m)`. The body is the base's, its names qualified too, so `__patterns { Ready = Core(Link.Up) }` in the base stands for `core.Core(core.Link.Up)`. It goes where the layer's own patterns go, and a layer's pattern may use it. The base's events are read with its patterns expanded.
 
 An error found in an expansion is reported at the use, with the place in the body it comes from: `Of is not a variant of Link (in pattern Bad, at 20:26)`. A pattern that is never used is checked only against the rules above. The canonical form keeps patterns and their uses as written.
 
@@ -1422,7 +1428,7 @@ The checker reports:
 -> state transition
 => a path both sides of a transition share
 /  joins shared paths, the segments of a __path, and the types of a __from path
-,  separates the arguments of a named pattern (__pattern)
+,  separates the arguments of a named pattern (__patterns)
 @  an annotation: metadata for the target
 >> fires an event of a base spec (see "Layered specs")
 ```

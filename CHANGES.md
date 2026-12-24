@@ -10,6 +10,11 @@ may break existing specs or change their meaning.
 
 ### Language
 
+- **Breaking change** Move all `__pattern` declarations into a single
+  `__patterns { ... }` header before the top-level definitions. Drop the
+  prefix on each entry, as in `__patterns { Ready = App(Link.Up) }`.
+  Pattern uses stay the same.
+
 - Declare reusable event input types in an optional `__inputs` header.
   These types may be outside the root state.
 
@@ -110,7 +115,7 @@ may break existing specs or change their meaning.
   go on it. The checker reports a path that isn't a chain of the base's
   types or starts in the wrong place, a body that doesn't fit, a write,
   `__from` in a spec without imports, and `__from` after the annotations.
-- Named patterns: `__pattern Setting(v) = App(PlotEditor(core.Plot.Drawn(core.RouteSettings(v))))`
+- In `__patterns`, `Setting(v) = App(PlotEditor(core.Plot.Drawn(core.RouteSettings(v))))`
   names a state pattern with parameters, and `Setting(v)` uses it, the
   arguments separated by commas (`Selected(at, MissionState.Stopped)`).
   A use stands for the body with each parameter replaced by its
@@ -374,7 +379,7 @@ may break existing specs or change their meaning.
   `patternOrigin`), and the model the patterns (`modelPatterns`). The
   language server indexes a pattern and its uses (definition,
   references, outline, semantic tokens as a macro), completes pattern
-  names and `__pattern`, and shows a use's expansion on hover.
+  names and `__patterns`, and shows a use's expansion on hover.
 - `sumspec check` reads the base specs a spec imports, relative to it,
   and checks each on its own first. The library has `SumSpec.Load`
   (`loadSpec`, `loadImports`) and `checkSpecWith`, and the model the

@@ -164,7 +164,7 @@ describe source spec m kind occName' target = case kind of
 -- | The use of a named pattern whose head is this name, as written: with
 -- its arguments, or alone as a shared path.
 patternUse :: Spec -> Name -> Maybe Pattern
-patternUse spec n = find ((== Just n) . useHead) (concatMap definition (specDefinitions spec))
+patternUse spec n = find ((== Just n) . useHead) (concatMap definition (allDefinitions spec))
   where
     useHead = \case
       PatternPath (h :| []) _ -> Just h

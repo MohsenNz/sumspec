@@ -143,13 +143,12 @@ update before any code:
       `C = T(15)` form is gone.
 - [ ] With literal patterns, a constant may also stand where a pattern
       goes (`Settings(DefaultPort)`; see `spec/literal-patterns.md`).
-- [x] `__pattern`: a named state pattern with parameters, expanded
-      before checking: `__pattern Setting(v) = App(PlotEditor(core.Plot.Drawn(core.RouteSettings(v))))`,
-      used as `Setting(v)`, the arguments separated by commas (see "Named
-      patterns" in `spec/sumspec.md`). The Parvaz core uses it.
+- [x] Group named state patterns in one optional `__patterns` header.
+      Expand uses such as `Setting(v)` before checking. See "Named patterns"
+      in `spec/sumspec.md` and the Parvaz examples.
 - [x] A layer uses a base's patterns (`core.ReadyToFly`), their bodies
       qualified as the base's events are. Its paths stay local.
-- [ ] Warn about a `__pattern` that is never used; its body is checked
+- [ ] Warn about an unused named pattern. Its body is checked
       only through its uses.
 - [ ] Dependent types and generic types.
 - [x] Arguments through a named product: a variant or a newtype that holds

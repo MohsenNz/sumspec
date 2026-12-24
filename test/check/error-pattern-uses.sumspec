@@ -5,6 +5,14 @@
 __atomics { Name = __text  Id }
 __events { a b c d e f g h i j k }
 
+__patterns {
+  W(x) = App(Page.Editor(x))
+  Two = App(Page.Home * Link.Off)
+  Picked(i) = App(Items[i](Item.Done))
+  Bad = App(Link.Of)
+  Loop = App(Loop)
+}
+
 App = Page * Items * Link
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Mode
@@ -13,12 +21,6 @@ Mode = Viewing | Editing
 Items = [Item by Id]
 Item = Done | Todo
 Link = Off | On
-
-__pattern W(x) = App(Page.Editor(x))
-__pattern Two = App(Page.Home * Link.Off)
-__pattern Picked(i) = App(Items[i](Item.Done))
-__pattern Bad = App(Link.Of)
-__pattern Loop = App(Loop)
 
 __init :: App(Page.Home * Link.Off)
 

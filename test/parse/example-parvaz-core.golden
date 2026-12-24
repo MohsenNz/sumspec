@@ -64,6 +64,13 @@ __annotations {
   @region
 }
 
+__patterns {
+  ReadyToFly = AircraftLink.Connected(Feed.Live * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix}) * BatteryReserve.Enough)
+  InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
+  SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying))
+  Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
+}
+
 __init :: Core(Run.Idle * AircraftLink.Disconnected * LinkSession.Closed * LastDevice.None)
 Core = Missions * Run * AircraftLink * Devices * LinkSession * LastDevice * Logs
 Point = Latitude * Longitude
@@ -160,9 +167,6 @@ copyMission
    . from, at, n
   :: Missions[from](Plot#p) // not Missions[at] -> +Missions[at](n * p * GroundMeasurements(Distance(0) * Area(0) * RouteProgress(0)))
 deleteMission .\ At . at :: Core => Run.Idle * Missions[at] -> -Missions[at]
-__pattern ReadyToFly = AircraftLink.Connected(Feed.Live * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix}) * BatteryReserve.Enough)
-__pattern InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
-__pattern SprayingRun(at) = Run.Active(at * MissionFlight.Flying(FPhase.Spraying))
 startMission
   .\ At . at
   :: Core => Run.Idle * Missions[at](MissionState.{NotStarted | Stopped}) * ReadyToFly -> Run.Active(at * MissionFlight.Arming(RouteEntry.FromStart))
@@ -212,7 +216,6 @@ flownAwayToEvent
   .\ At, Point
    . at, _
   :: Missions[at] => MissionState.{NotStarted | Stopped} -> MissionState'
-__pattern Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
 saveDevice
   .\ DeviceId, DeviceName, LinkSettings
    . id      , n         , s

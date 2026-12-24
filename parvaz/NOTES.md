@@ -98,7 +98,7 @@ follows its occurrences with reactions.
 | `pointDelete` ×3 | one transition writing `core.Plot'` and `ShapeSelection'`; the three outcomes in its comment, since the spec can't tell a shape's last point |
 | `(1/4)*screen` in `@size` | `(1/4*screen)`: an annotation's arguments end at a `*` outside brackets |
 
-Patterns (`__pattern`) in the UI: `InPlan(m)`, `RouteForm`, `Setting(v)`,
+Patterns (`__patterns`) in the UI: `InPlan(m)`, `RouteForm`, `Setting(v)`,
 `Connected(x)`, `Armed` (from the core's `core.Armed`), `Running(x)`,
 `Selected(at)`, `Form(x)`, `DeviceList`; it uses the core's
 `core.ReadyToFly` as it is. Shared paths (`__path`): `Editor` (the plot

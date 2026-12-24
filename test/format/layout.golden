@@ -20,6 +20,10 @@ __annotations {
   @tag
 }
 
+__patterns {
+  Pair(x, y) = Both(x * y)
+}
+
 X       = A
 LongOne = B
 
@@ -35,8 +39,6 @@ Choice
 List = [A by B]
 
 __const Limit = N(-10)
-
-__pattern Pair(x, y) = Both(x * y)
 
 __path Shared = Page.Home / Items
 

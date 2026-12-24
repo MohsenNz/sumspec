@@ -2,6 +2,9 @@
 __atomics { }
 __events { }
 
+__patterns {
+  P(x) =
+}
+
 App = A | B
-__pattern P(x) =
 __init :: App(App.A)

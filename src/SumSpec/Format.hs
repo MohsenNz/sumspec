@@ -26,8 +26,8 @@ formatSpec file source = do
     headers = length chunks - length (specDefinitions spec)
     kinds = replicate headers Nothing <> map Just (specDefinitions spec)
     formatBlock Nothing chunk
-      | "__inputs" `T.isPrefixOf` chunk =
-          inputLayout <$> parseInputBlock file chunk
+      | any (`T.isPrefixOf` chunk) ["__inputs", "__patterns"] =
+          declarationLayout <$> parseDeclarationBlock file chunk
     formatBlock def chunk = pure (block 0 def chunk)
   blocks <- sequence (zipWith formatBlock kinds chunks)
   let result = T.stripEnd (assemble 0 blocks) <> "\n"
@@ -378,17 +378,17 @@ data Block = Block
   , columns :: Maybe [Text]
   }
 
--- Use the same grouping and type layout inside __inputs as at top level.
-inputLayout :: InputBlock -> Block
-inputLayout (InputBlock opening entries _ closing) =
+-- Use the same grouping and type layout inside declaration blocks as at top level.
+declarationLayout :: DeclarationBlock -> Block
+declarationLayout (DeclarationBlock opening entries closing) =
   Block body end Nothing Nothing
   where
     (start, notes) = case fst (nodes False opening) of
       [h, b] -> (headerStart h b, closingGap b)
-      _ -> ("__inputs {", emptyGap)
+      _ -> (T.stripEnd opening, emptyGap)
     prefix = Block "" notes Nothing Nothing
-    types = [block 2 (Just (DefType t)) text | (text, t) <- entries]
-    content = assemble 2 (prefix : types)
+    defs = [block 2 (Just d) text | (text, d) <- entries]
+    content = assemble 2 (prefix : defs)
     body = start <> (if T.null content then "" else "\n  " <> content) <> "\n}"
     end = readGap 1 (T.drop 1 closing)
 
@@ -418,15 +418,17 @@ block indent def source = Block body end category cells
         | otherwise -> flat Patterns ns
       Just (DefEvent _) -> eventLayout ns
       Just d
-        | not (fits Patterns 0 ns) ->
+        | not (fits Patterns indent ns) ->
             let
               (lhs, rhs) = break ((== "=") . key) ns
               rows = case d of
                 DefPath {} -> splitBefore ((== "/") . key) rhs
                 _ -> [rhs]
             in
-              flow Patterns 0 0 lhs <> foldMap (\r -> line 2 r <> flow Patterns 2 2 r) rows
-      _ -> flow Patterns 0 0 ns
+              flow Patterns indent indent lhs
+                <> foldMap (\r -> line depth r <> flow Patterns depth depth r) rows
+      _ -> flow Patterns indent indent ns
+    depth = indent + 2
     cells
       | T.any (== '\n') body = Nothing
       | otherwise = case def of

@@ -1,0 +1,5 @@
+test/parse/error-old-pattern.sumspec:3:1:
+  |
+3 | __pattern Ready = App.On
+  | ^
+move this declaration into the __patterns { ... } header and remove __pattern

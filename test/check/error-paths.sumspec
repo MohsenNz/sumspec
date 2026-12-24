@@ -4,11 +4,14 @@
 __atomics { }
 __events { a b c d go }
 
+__patterns {
+  P = App(Page.Home)
+}
+
 App = Page * Link
 Page = Home | Other
 Link = Off | On
 
-__pattern P = App(Page.Home)
 __path Link = App / Link
 __path P = App
 __path Q = App

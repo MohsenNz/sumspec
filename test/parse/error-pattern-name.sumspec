@@ -2,5 +2,8 @@
 __atomics { }
 __events { }
 
+__patterns {
+  app = App(App.A)
+}
+
 App = A | B
-__pattern app = App(App.A)

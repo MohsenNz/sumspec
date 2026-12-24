@@ -1,90 +1,90 @@
-test/check/error-pattern-definitions.sumspec:8:15:
+test/check/error-pattern-definitions.sumspec:8:3:
   |
-8 | Page = Home | Editor (Doc * Mode)
-  |               ^
-warning: Page.Editor is never reached: neither __init nor any transition that can happen puts the app there
-
-test/check/error-pattern-definitions.sumspec:15:11:
-   |
-15 | __pattern Link = App(Link.On)
-   |           ^
+8 |   Link = App(Link.On)
+  |   ^
 pattern Link has the name of a type; a pattern's name is new to the spec
 
-test/check/error-pattern-definitions.sumspec:16:11:
-   |
-16 | __pattern Max = App(Link.On)
-   |           ^
+test/check/error-pattern-definitions.sumspec:9:3:
+  |
+9 |   Max = App(Link.On)
+  |   ^
 pattern Max has the name of a constant; a pattern's name is new to the spec
 
-test/check/error-pattern-definitions.sumspec:17:16:
+test/check/error-pattern-definitions.sumspec:10:8:
    |
-17 | __pattern P(x, x) = App(x)
-   |                ^
+10 |   P(x, x) = App(x)
+   |        ^
 parameter x is written twice
 
-test/check/error-pattern-definitions.sumspec:18:16:
+test/check/error-pattern-definitions.sumspec:11:8:
    |
-18 | __pattern Q(x, y) = App(x)
-   |                ^
+11 |   Q(x, y) = App(x)
+   |        ^
 parameter y is not used in the body of Q
 
-test/check/error-pattern-definitions.sumspec:19:13:
+test/check/error-pattern-definitions.sumspec:12:5:
    |
-19 | __pattern R(x) = App(Page.Editor(Doc#d * z))
-   |             ^
+12 |   R(x) = App(Page.Editor(Doc#d * z))
+   |     ^
 parameter x is not used in the body of R
 
-test/check/error-pattern-definitions.sumspec:19:38:
+test/check/error-pattern-definitions.sumspec:12:30:
    |
-19 | __pattern R(x) = App(Page.Editor(Doc#d * z))
-   |                                      ^
+12 |   R(x) = App(Page.Editor(Doc#d * z))
+   |                              ^
 a pattern's body names no value; name it at the use, as an argument
 
-test/check/error-pattern-definitions.sumspec:19:42:
+test/check/error-pattern-definitions.sumspec:12:34:
    |
-19 | __pattern R(x) = App(Page.Editor(Doc#d * z))
-   |                                          ^
+12 |   R(x) = App(Page.Editor(Doc#d * z))
+   |                                  ^
 z is not a parameter of R; a pattern's body uses only its parameters
 
-test/check/error-pattern-definitions.sumspec:20:11:
+test/check/error-pattern-definitions.sumspec:13:3:
    |
-20 | __pattern R = App
-   |           ^
-pattern R is defined twice (first on line 19)
+13 |   R = App
+   |   ^
+pattern R is defined twice (first on line 12)
 
-test/check/error-pattern-definitions.sumspec:21:44:
+test/check/error-pattern-definitions.sumspec:14:36:
    |
-21 | __pattern V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
-   |                                            ^
+14 |   V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
+   |                                    ^
 parameter x stands for a whole argument, not a value inside a computed one
 
-test/check/error-pattern-definitions.sumspec:21:54:
+test/check/error-pattern-definitions.sumspec:14:46:
    |
-21 | __pattern V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
-   |                                                      ^
+14 |   V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
+   |                                              ^
 parameter x stands for a whole argument; write the prime or the name at the use
 
-test/check/error-pattern-definitions.sumspec:22:13:
+test/check/error-pattern-definitions.sumspec:15:5:
    |
-22 | __pattern W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
-   |             ^
+15 |   W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
+   |     ^
 parameter x is not used in the body of W
 
-test/check/error-pattern-definitions.sumspec:22:45:
+test/check/error-pattern-definitions.sumspec:15:37:
    |
-22 | __pattern W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
-   |                                             ^
+15 |   W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
+   |                                     ^
 a pattern's body names no value; name it at the use, as an argument
 
-test/check/error-pattern-definitions.sumspec:23:11:
+test/check/error-pattern-definitions.sumspec:16:3:
    |
-23 | __pattern S = T
-   |           ^
+16 |   S = T
+   |   ^
 pattern S uses itself, through T; a pattern may use another, but not in a cycle
 
-test/check/error-pattern-definitions.sumspec:24:11:
+test/check/error-pattern-definitions.sumspec:17:3:
    |
-24 | __pattern T = U(S)
-   |           ^
+17 |   T = U(S)
+   |   ^
 pattern T uses itself, through S; a pattern may use another, but not in a cycle
+
+test/check/error-pattern-definitions.sumspec:22:15:
+   |
+22 | Page = Home | Editor (Doc * Mode)
+   |               ^
+warning: Page.Editor is never reached: neither __init nor any transition that can happen puts the app there
 

@@ -262,7 +262,9 @@ formatLayouts =
     , preserve
         "keep comments with their branches"
         "e\n  :: A\n  => B -> C  -- first\n\n  -- second\n  => D\n  // n > 0\n  -> E"
-    , preserve "named pattern" "__pattern Pair\n  = Both\n      ( A\n      * B\n      )"
+    , preserve
+        "named pattern"
+        "__patterns {\n  Pair\n    = Both\n        ( A\n        * B\n        )\n}"
     , preserve "named path" "__path Shared\n  = Page.Home\n  / Items"
     , canonical
         "normalize a multiline sum"
@@ -298,7 +300,10 @@ formatLayouts =
         "A=X\nBB=Y\n  \n\nCCC=X\nD=Y"
         "A  = X\nBB = Y\n\nCCC = X\nD   = Y"
     , preserve "separate event groups" "go :: A -> B\n\nstop :: B -> A"
-    , preserve "separate pattern groups" "__pattern First = A\n\n__pattern Second = B"
+    , canonical
+        "separate pattern groups"
+        "__patterns{First=A\n\n\nSecond=B}"
+        "__patterns {\n  First = A\n\n  Second = B\n}"
     , canonical
         "skip alignment at seven characters"
         "A       = X\nBBBBBBBB = Y"

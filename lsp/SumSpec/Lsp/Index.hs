@@ -47,7 +47,7 @@ data Kind
     KValue
   | -- | A qualifier in @__imports@, and in the names it qualifies.
     KQualifier
-  | -- | A named pattern (@__pattern@).
+  | -- | A named pattern (@__patterns@).
     KPattern
   | -- | A named shared path (@__path@).
     KPath
@@ -314,6 +314,7 @@ symbols source spec =
   | a <- specAtomics spec
   ]
     <> maybe [] (\(end, ts) -> outlines (Just end) (map DefType ts)) (specInputs spec)
+    <> maybe [] (\(end, ps) -> outlines (Just end) (map DefPattern ps)) (specPatterns spec)
     <> outlines Nothing (specDefinitions spec)
   where
     outlines end defs = zipWith outline defs (map (Just . namePos . defName) (drop 1 defs) <> [end])
