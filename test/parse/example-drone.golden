@@ -34,6 +34,10 @@ __annotations {
   @effect
 }
 
+__consts {
+  MinTakeoffCharge = BatteryCharge(20)
+}
+
 __init :: App(Page.Home)
 App = Page * Settings * BatteryCharge
 Page = Home | Plan (PMode * Missions) | Devices
@@ -59,7 +63,6 @@ Ring = Partial Points | Closeable Points | Enclosed Points
 Path = Partial Point | Total Points
 Points = [Point]
 Spot = Point
-__const MinTakeoffCharge = BatteryCharge(20)
 goToPlan :: Page.Home -> Page.Plan(PMode.JustMap * Missions) @control button
 goToDevices :: Page.Home -> Page.Devices @control button
 planBackToHome :: Page.Plan(PMode.JustMap * Missions) -> Page.Home

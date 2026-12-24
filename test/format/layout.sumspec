@@ -11,6 +11,14 @@ __patterns {
   Pair(x,y)=Both(x*y)
 }
 
+__consts {
+  Limit=N(-10)
+}
+
+__paths {
+  Shared=Page.Home/Items
+}
+
 X=A
 LongOne=B
 
@@ -19,8 +27,6 @@ LongName=B
 -- comment
 Choice=One A|Other (A*B)|None
 List=[A by B]
-__const Limit=N(-10)
-__path Shared=Page.Home/Items
 __init::App(Both([]*N(0)))
 foo .\ A . a ::App=>Both(a*N(#n))//n<Limit->Both(a*N(n+1)) >> core.bar(a,n) @tag "a -- b"
 bar .\ A, N . a, n ::App -> App @tag (x  y -- keep

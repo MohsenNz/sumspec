@@ -9,6 +9,7 @@
 -- can report errors at the right place.
 module SumSpec.Syntax
   ( Spec (..)
+  , declarationGroups
   , allDefinitions
   , Import (..)
   , Definition (..)
@@ -58,7 +59,7 @@ module SumSpec.Syntax
 
 import Data.List.NonEmpty (NonEmpty)
 import Data.List.NonEmpty qualified as NE
-import Data.Maybe (fromMaybe)
+import Data.Maybe (catMaybes, fromMaybe)
 import Data.Text (Text)
 import Data.Text qualified as T
 import SumSpec.Version (LanguageVersion)
@@ -83,16 +84,30 @@ data Spec = Spec
   -- ^ Closing brace and types of the optional @__inputs@ block.
   , specPatterns :: Maybe (SourcePos, [PatternDef])
   -- ^ Closing brace and definitions of the optional @__patterns@ block.
+  , specPathDefs :: Maybe (SourcePos, [PathDef])
+  -- ^ Closing brace and local shared paths of @__paths@.
+  , specConsts :: Maybe (SourcePos, [ConstDef])
+  -- ^ Closing brace and constants of @__consts@.
   , specDefinitions :: [Definition]
   }
   deriving stock (Eq, Show)
 
+-- | Declaration headers in canonical order, including empty blocks.
+declarationGroups :: Spec -> [(Text, SourcePos, [Definition])]
+declarationGroups spec =
+  catMaybes
+    [ group "__inputs" DefType <$> specInputs spec
+    , group "__consts" DefConst <$> specConsts spec
+    , group "__paths" DefPath <$> specPathDefs spec
+    , group "__patterns" DefPattern <$> specPatterns spec
+    ]
+  where
+    group word wrap (end, entries) = (word, end, map wrap entries)
+
 -- | Type checking and name resolution see a single namespace.
 allDefinitions :: Spec -> [Definition]
 allDefinitions spec =
-  maybe [] (map DefType . snd) (specInputs spec)
-    <> maybe [] (map DefPattern . snd) (specPatterns spec)
-    <> specDefinitions spec
+  concat [defs | (_, _, defs) <- declarationGroups spec] <> specDefinitions spec
 
 -- | @core "todo-core.sumspec"@ in @__imports@: a base spec this spec layers
 -- over. The names the base declares are written with the qualifier.
@@ -117,7 +132,7 @@ data Definition
     DefConst ConstDef
   | -- | @P(a, b) = body@ in @__patterns@: a named state pattern.
     DefPattern PatternDef
-  | -- | @__path P = A / B.C@: a named shared path.
+  | -- | @P = A / B.C@ in @__paths@: a named shared path.
     DefPath PathDef
   deriving stock (Eq, Show)
 
@@ -189,7 +204,7 @@ data PatternDef = PatternDef
   }
   deriving stock (Eq, Show)
 
--- | @__path P = A / B.C@: a named shared path, the segments a transition's
+-- | @P = A / B.C@ in @__paths@: a named shared path, the segments a transition's
 -- shared paths stand for where it is written (@P => a -> b@). It is
 -- expanded before checking (see "SumSpec.Expand").
 data PathDef = PathDef

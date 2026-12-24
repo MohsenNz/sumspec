@@ -11,14 +11,16 @@ __imports {
   core "test--name.sumspec"
 }
 
+__consts {
+  Example = N(-42)
+}
+
 Mode
   = One
       ( A      X
       | Second Y
       )
   | Two
-
-__const Example = N(-42)
 
 go :: Mode.One // -1 < 0 and -2 <= -1 -> Mode.Two
 

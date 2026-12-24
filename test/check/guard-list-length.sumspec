@@ -1,6 +1,9 @@
 __atomics { Id Count = __int }
 __events { remove compare choose }
-__const One = Count(1)
+
+__consts {
+  One = Count(1)
+}
 
 __init :: App
 

@@ -49,7 +49,7 @@ data Kind
     KQualifier
   | -- | A named pattern (@__patterns@).
     KPattern
-  | -- | A named shared path (@__path@).
+  | -- | A named shared path (@__paths@).
     KPath
   deriving stock (Eq, Show)
 
@@ -313,8 +313,7 @@ symbols source spec =
       Nothing
   | a <- specAtomics spec
   ]
-    <> maybe [] (\(end, ts) -> outlines (Just end) (map DefType ts)) (specInputs spec)
-    <> maybe [] (\(end, ps) -> outlines (Just end) (map DefPattern ps)) (specPatterns spec)
+    <> concat [outlines (Just end) ds | (_, end, ds) <- declarationGroups spec]
     <> outlines Nothing (specDefinitions spec)
   where
     outlines end defs = zipWith outline defs (map (Just . namePos . defName) (drop 1 defs) <> [end])

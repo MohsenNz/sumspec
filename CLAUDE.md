@@ -93,7 +93,7 @@ the executable (`app/`) and two test suites:
   is the one place the rule for a name after a dot (`Page.Plan`) is
   written; the checker uses it, so a change to that rule goes there.
 - `src/SumSpec/Expand.hs`: named patterns (`__patterns`) and named shared
-  paths (`__path`): their rules and their expansion, which runs before
+  paths (`__paths`): their rules and their expansion, which runs before
   every check. A name copied from a body carries a tag for its use
   (`patternOrigin`), so the checker reports an error in it at the use.
 - `src/SumSpec/Check.hs`: the type checker. It validates the AST and

@@ -24,6 +24,14 @@ __patterns {
   Pair(x, y) = Both(x * y)
 }
 
+__consts {
+  Limit = N(-10)
+}
+
+__paths {
+  Shared = Page.Home / Items
+}
+
 X       = A
 LongOne = B
 
@@ -37,10 +45,6 @@ Choice
   | None
 
 List = [A by B]
-
-__const Limit = N(-10)
-
-__path Shared = Page.Home / Items
 
 __init :: App(Both([] * N(0)))
 

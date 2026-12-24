@@ -73,9 +73,9 @@ completions source sourceAt spec m (Position line character) =
       [ item CompletionItemKind_Keyword k k Nothing Nothing
       | k <-
           [ "__init"
-          , "__const"
+          , "__consts"
           , "__patterns"
-          , "__path"
+          , "__paths"
           , "__inputs"
           , "__annotations"
           , "__imports"

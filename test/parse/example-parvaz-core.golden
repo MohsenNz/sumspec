@@ -64,6 +64,10 @@ __annotations {
   @region
 }
 
+__consts {
+  BatteryLowThreshold = Percent(15)
+}
+
 __patterns {
   ReadyToFly = AircraftLink.Connected(Feed.Live * AircraftStatus(ArmState.Disarmed * GPSFix.{Fix3D | DGPS | RTKFix}) * BatteryReserve.Enough)
   InFlight(phase) = Run.Active(MissionFlight.Flying(phase))
@@ -136,7 +140,6 @@ LinkQuality = Percent
 Feed = Live LinkQuality | Stale TelemetryAge @status error
 HomePoint __default Unknown = Unknown | Known Point
 BatteryReserve __default Enough = Enough | Low
-__const BatteryLowThreshold = Percent(15)
 Devices = [Device by DeviceId]
 Device = DeviceName * LinkSettings * LastSystemId
 DeviceId = Timestamp

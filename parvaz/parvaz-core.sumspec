@@ -110,6 +110,11 @@ __patterns {
   Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
 }
 
+__consts {
+  BatteryLowThreshold = Percent(15)  -- where BatteryReserve turns Low; a
+                                     -- product fact, not a setting
+}
+
 -- A first launch: no run, no link. The missions, devices and log are
 -- remembered across launches; on a first launch they are empty.
 __init
@@ -413,9 +418,6 @@ BatteryReserve __default Enough  -- computed by the app, never reported:
                                  -- Low until the link is made again
   = Enough
   | Low
-
-__const BatteryLowThreshold = Percent(15)  -- where BatteryReserve turns Low; a
-                                           -- product fact, not a setting
 
 ------------------------------------------------------------------------------------
 -- Devices and the link

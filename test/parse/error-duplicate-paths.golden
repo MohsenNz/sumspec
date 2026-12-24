@@ -1,0 +1,5 @@
+test/parse/error-duplicate-paths.sumspec:4:1:
+  |
+4 | __paths { Editor = App / Page.Editor }
+  | ^
+__paths is written twice

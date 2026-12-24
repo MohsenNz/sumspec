@@ -119,6 +119,12 @@ __annotations {
   @theme
 }
 
+__paths {
+  Editor = App / Page.Plan / PlanPage.Plot
+  DeviceEditor = App / Page.Devices / DevicesPage.Editing
+  AcCan = AircraftCanvas
+}
+
 __patterns {
   InPlan(m) = App(Page.Plan(m))
   RouteForm = PlanPage.Plot(PlotController.Route * core.Plot.Drawn)
@@ -187,8 +193,6 @@ BatteryFigure __default Voltage = Voltage | Charge
 AircraftCanvas = FCamera * MapFollow
 MapFollow __default Following = Following | Free
 FCamera __default Minimized @region canvas = Maximized | Minimized @view popup | Hidden
-__path Editor = App / Page.Plan / PlanPage.Plot
-__path DeviceEditor = App / Page.Devices / DevicesPage.Editing
 goToPlan :: Page.Home -> Page.Plan @control nav_entry
 goToDevices :: Page.Home -> Page.Devices @control nav_entry
 goToAircraft :: App(Page.Home) // Connected(core.AircraftStatus) -> App(Page.Plan(PlanPage.ManualAircraft)) @control nav_entry
@@ -263,7 +267,6 @@ core.telemetryLostEvent :: App -> App @announce
 core.telemetryBackEvent :: App -> App @announce
 watchAircraft :: InPlan(PlanPage.JustMap) // Connected(core.AircraftStatus) -> InPlan(PlanPage.ManualAircraft) @control button_icon_f
 leaveManualAircraft :: InPlan(PlanPage.ManualAircraft) // not Armed -> InPlan(PlanPage.JustMap) @control button_icon_f
-__path AcCan = AircraftCanvas
 maximizeCamera :: AcCan => FCamera.Minimized -> FCamera.Maximized @control button_icon_f
 minimizeCamera :: AcCan => FCamera.Maximized -> FCamera.Minimized @control button_icon_f
 hideCamera :: AcCan => FCamera.{Minimized | Maximized} -> FCamera.Hidden @control button_icon_f

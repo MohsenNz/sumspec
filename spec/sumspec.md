@@ -374,11 +374,15 @@ startMission :: App
 
 #### Named constants
 
-A named constant is a fixed value with a name, defined once and used in a guard in place of a literal. Its definition starts with `__const` and gives the value, with the type it has: a literal of a type, or a variant of a sum:
+Declare fixed values in the optional `__consts` header. Write it at most
+once, in any order with the other headers. Each entry gives a name and a
+typed literal or a sum variant. The type can be defined later in the file.
 
 ```
-__const BatteryLowThreshold = BatteryCharge(15)
-__const MinimumFix          = GPSFix.Fix3D
+__consts {
+  BatteryLowThreshold = BatteryCharge(15)
+  MinimumFix = GPSFix.Fix3D
+}
 
 batteryLow :: App => Battery(BatteryCharge#c) // c <= BatteryLowThreshold -> ...
 start      :: App => GPSFix#g                 // g >= MinimumFix         -> ...
@@ -386,7 +390,7 @@ start      :: App => GPSFix#g                 // g >= MinimumFix         -> ...
 
 - A constant is a value, not a type. It is a side of a comparison, either side, or a value in a target or `__init` (see "Computed values"), and nothing else: not a type of a factor or a payload, an input, a list element, or a pattern on the source side. Write a test that needs the value as a guard (`// c == BatteryLowThreshold`).
 - The name is uppercase, like a type's, and shares the types' name space: no type, atomic or other constant has it.
-- A constant of a constant is not allowed. `__const Low = BatteryLowThreshold` doesn't parse, since the value is a literal or a variant; `Low = BatteryLowThreshold` is a newtype of a constant, and a constant is not a type.
+- A constant cannot alias another constant. Inside `__consts`, `Low = BatteryLowThreshold` lacks a typed literal or variant. Outside the block it would define a newtype whose base must be a type.
 
 The overlap warning reads a constant as the literal or variant it stands for: `c < Low` and `c >= 15` exclude each other when `Low` is `Percent(15)`.
 
@@ -574,12 +578,15 @@ adjust :: App
        // otherwise -> Counter(i)
 ```
 
-#### Named paths (__path)
+#### Named paths (__paths)
 
-A shared path written again and again gets a name with `__path`. Its body is written as it is used, segments joined by `/`:
+Name reusable shared paths in the optional `__paths` header. Write it at
+most once, in any order with the other headers. Join segments with `/`.
 
 ```
-__path Editor = App / Page.Plan / PlanPage.Plot
+__paths {
+  Editor = App / Page.Plan / PlanPage.Plot
+}
 
 -- The same as: :: App / Page.Plan / PlanPage.Plot => PlotController.Field * ... -> ...
 pointSelect
@@ -632,7 +639,7 @@ setRouteSpacing
 
 A pattern can be used wherever a pattern goes: in a source, a target, a guard, an input, a dispatch's arguments and `__init`. What it may hold there is what its expansion may hold: alternatives in its body are fine in a source or a guard, not in a target.
 
-A pattern goes where a pattern goes, never among a transition's shared paths before `=>`: a shared path with a name is a `__path` (see "Named paths").
+A pattern goes where a pattern goes, never among a transition's shared paths before `=>`: declare shared paths in `__paths` (see "Named paths").
 
 Rules:
 
@@ -745,7 +752,7 @@ score .\ Id . id :: Scores[id](#s) -> Scores[id](s * 2)              -- an eleme
 
 - It is never a factor or a whole side by itself: `Link.Up * (a - 1)` and `-> (a + 1)` are errors. Write the type around it: `Attempts(a - 1)`.
 - It goes only on the target side and in `__init`, where a value is set. A source, an input or a guard tests a value instead: name it and compare it in a guard (`Attempts(#n) // n < 3`).
-- A plain literal or constant is a value too, in the same place: `Attempts(0)`, `Count(Start)`. A lone constant may also stand as a factor, as a name of its type does: `Link.Off * MaxTries` with `__const MaxTries = Attempts(5)`.
+- A plain literal or constant is a value too, in the same place: `Attempts(0)`, `Count(Start)`. A lone constant may also stand as a factor, as a name of its type does: `Link.Off * MaxTries` with `__consts { MaxTries = Attempts(5) }`.
 
 **Why `*` is not ambiguous.** In the arguments of a pattern, `*` separates factors (`Item(i * State.Off)`). A head that holds one value takes no factors, so under such a head, values joined by `*` are a multiplication: `Attempts(n * 2)`. Under a product, they are factors, and a value in them (`Item(a * 2)`) is the error above. With `+` or `-`, the arguments are one computed value, whatever the head: `Attempts(n + 1 * 2)` is `n + (1 * 2)`.
 
@@ -1056,7 +1063,7 @@ The value is written without the type, since the definition names it:
 
 - A **literal**, on a newtype that resolves to an atomic with a base, with the rules of "Comparing values": `__default 16`, `__default 1.5`, `__default "untitled"`. An integer fits a `__float`.
 - A **variant**, on a sum or on a newtype of one: `__default Closed`. A dotted path picks a variant inside an inline payload: `Level __default High.Partial = Low | High (Full | Partial)`. It takes no arguments: the variant's payload takes its own default.
-- A **constant** of the type: `First = Zoom __default Start`, with `__const Start = First(4)`. A name that is a variant of the sum is read as the variant.
+- A **constant** of the type: `First = Zoom __default Start`, with `__consts { Start = First(4) }`. A name that is a variant of the sum is read as the variant.
 
 The checker reports:
 
@@ -1427,7 +1434,7 @@ The checker reports:
 :: starts a transition
 -> state transition
 => a path both sides of a transition share
-/  joins shared paths, the segments of a __path, and the types of a __from path
+/  joins shared paths, the segments in __paths, and the types of a __from path
 ,  separates the arguments of a named pattern (__patterns)
 @  an annotation: metadata for the target
 >> fires an event of a base spec (see "Layered specs")

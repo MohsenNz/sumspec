@@ -18,6 +18,10 @@ __events {
   init
 }
 
+__consts {
+  Step = Int(2)
+}
+
 __init :: App(Attempts(0) * Height(1.5) * Count(Step + 1))
 App = Attempts * Height * Count * Link
 Attempts = Int
@@ -25,7 +29,6 @@ Height = Meters
 Count = Int
 Link = Off | Failed Int
 Item = Attempts * Count
-__const Step = Int(2)
 inc :: App => Attempts(#n) -> Attempts(n + 1)
 dec :: App => Attempts(#n) -> Attempts(n - 1)
 reset :: App => Attempts -> Attempts(0)

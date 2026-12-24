@@ -288,7 +288,7 @@ definitionTests =
   , testCase "a variant in a default" $
       defaultDefinitionOf (Position 5 18) ==> Just (range 5 25 31)
   , testCase "a constant in a default" $
-      defaultDefinitionOf (Position 6 22) ==> Just (range 2 8 13)
+      defaultDefinitionOf (Position 6 22) ==> Just (range 2 11 16)
   ]
   where
     action ==> expected = action >>= (@?= expected)
@@ -314,7 +314,7 @@ definitionTests =
         InL (Definition (InL location)) -> Just location._range
         _ -> Nothing
     defaults =
-      "__atomics { Int = __int }\n__events { go }\n__const Start = Zoom(4)\n\
+      "__atomics { Int = __int }\n__events { go }\n__consts { Start = Zoom(4) }\n\
       \__init :: App\nApp = About * Zoom\nAbout __default Closed = Closed | Open\n\
       \Zoom = Int __default Start\ngo :: App => About.Closed -> About.Open\n"
     keyDefinitionOf pos = do
@@ -349,6 +349,11 @@ documentHighlightTests =
             (nav <> "pick .\\ Id . i :: Sel.One(i) -> Sel.None\n")
         highlightsAt doc (Position 10 45)
       highlights @?= matches [range 10 13 14, range 10 45 46]
+  , testCase "a named shared path used in a declaration and a transition" $ do
+      highlights <- withServer $ do
+        doc <- openDoc "test/check/named-paths.sumspec" "sumspec"
+        highlightsAt doc (Position 22 8)
+      highlights @?= matches [range 7 2 4, range 8 10 12, range 22 8 10, range 24 8 10]
   , testCase "an input type highlights both event signatures" $ do
       highlights <- withServer $ do
         doc <- openDoc "example/inputs.sumspec" "sumspec"
@@ -465,7 +470,7 @@ hoverTests =
       hoverAt (Position 15 19) ["Mode.Off", "Variant of `Mode`"]
   , testCase "a variant in an inline payload" $
       hoverAt (Position 10 23) ["Mode.Lit.Dim", "Variant of `Mode.Lit`"]
-  , testCase "a constant" $ hoverAt (Position 13 8) ["__const Max = Id(3)"]
+  , testCase "a constant" $ hoverAt (Position 7 11) ["Max = Id(3)"]
   , testCase "an annotation, with its comment" $
       hoverAt (Position 11 23) ["@control", "the widget that edits a value"]
   , testCase "an event, with its comment in __events" $
@@ -708,11 +713,11 @@ completionTests =
   , testCase "at the start of a line, keywords and events not yet defined" $
       completeAt "__atomics { }\n__events { go }\nApp = A | B\ng" (Position 3 1)
         ==> [ "__annotations"
-            , "__const"
+            , "__consts"
             , "__imports"
             , "__init"
             , "__inputs"
-            , "__path"
+            , "__paths"
             , "__patterns"
             , "go"
             ]
@@ -735,20 +740,20 @@ completionTests =
 -- > 2    pick  -- Picks an element.
 -- > 4  __annotations {
 -- > 5    @control  -- the widget that edits a value
+-- > 7  __consts { Max = Id(3) }
 -- > 8  -- The whole state.
 -- > 9  App = Mode * Sel
 -- > 10 Mode = On | Off | Lit (Dim | Bright)
 -- > 11 Sel = None | One(Id) @control
 -- > 12 Alias = Mode
--- > 13 __const Max = Id(3)
 -- > 15 __init :: App(Mode.Off * Sel.None)
 -- > 17 pick .\ Id . i :: App => Sel.None -> Sel.One(i)
 described :: Text
 described =
   "__atomics { Id }\n__events {\n  pick  -- Picks an element.\n}\n\
-  \__annotations {\n  @control  -- the widget that edits a value\n}\n\n\
+  \__annotations {\n  @control  -- the widget that edits a value\n}\n__consts { Max = Id(3) }\n\
   \-- The whole state.\nApp = Mode * Sel\nMode = On | Off | Lit (Dim | Bright)\n\
-  \Sel = None | One(Id) @control\nAlias = Mode\n__const Max = Id(3)\n\n\
+  \Sel = None | One(Id) @control\nAlias = Mode\n\n\n\
   \__init :: App(Mode.Off * Sel.None)\n\n\
   \pick .\\ Id . i :: App => Sel.None -> Sel.One(i)\n"
 

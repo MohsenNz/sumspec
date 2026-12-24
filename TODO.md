@@ -46,7 +46,7 @@ examples, the golden tests and `CHANGES.md` together.
       without payloads (ordered by declaration); a newtype inherits its
       base's operations, so `Meters` and `Seconds` still don't compare.
       `in` moved to "Later".
-- [x] 3b. Named constants: `__const BatteryLowThreshold = BatteryCharge(15)` as
+- [x] 3b. Named constants: `__consts { BatteryLowThreshold = BatteryCharge(15) }` as
       a side of a comparison.
 - [ ] 4. {Optional, later} Prelude: an embedded `.sumspec` with
       `Bool = True | False`, `Int = __int`, `Float = __float` and
@@ -120,10 +120,9 @@ update before any code:
       `spec/sumspec.md`). Presentation goes on them, in the layer.
 - [x] `__from` takes its own `type_path` rule.
 - [x] Variant payload selection in `__from` paths (see `spec/proposal3.md`).
-- [x] `__path`: named shared paths, `__path Editor = App / Page.Plan /
-      PlanPage.Plot`; a pattern is no longer a shared path.
-- [ ] Element keys in a `__path`, through parameters
-      (`__path Sel(at) = core.Core / core.Missions[at]`, used as
+- [x] Declare shared paths in one optional `__paths` header.
+- [ ] Element keys in a named path, through parameters
+      (`__paths { Sel(at) = core.Core / core.Missions[at] }`, used as
       `Sel(at) =>`).
 - [ ] Move Parvaz's presentation annotations (`@status`, `@view`,
       `@region`) from the core's types to the UI's projections.
@@ -137,10 +136,7 @@ update before any code:
 - [x] `__default`: a type's default (`About __default Closed`,
       `Zoom = Int __default 16`), checked against the type; a part
       `__init` or a new state leaves out takes it. Replaces `@default`.
-- [x] `__const`: a named constant written with a keyword,
-      `__const MaxPort = Port(100)`, so it no longer reads like a newtype
-      and the parser needs no lookahead to tell it from a type. The plain
-      `C = T(15)` form is gone.
+- [x] Declare constants in one optional `__consts` header.
 - [ ] With literal patterns, a constant may also stand where a pattern
       goes (`Settings(DefaultPort)`; see `spec/literal-patterns.md`).
 - [x] Group named state patterns in one optional `__patterns` header.
@@ -159,7 +155,7 @@ update before any code:
       "Arguments in state patterns" in `spec/sumspec.md`.
 - [ ] Several events with one transition (`g, h :: Y -> Z`).
 - [ ] `<-` shorthand.
-- [x] Named constants (`__const BatteryLowThreshold = BatteryCharge(15)`): in
+- [x] Named constants (`__consts { BatteryLowThreshold = BatteryCharge(15) }`): in
       v1 as comparison sides in guards (see "Named constants" in
       `spec/sumspec.md`).
 - [x] Bare binding (`Attempts(#n)`): in v1 (see "Bare binding" in

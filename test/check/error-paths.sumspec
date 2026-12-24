@@ -1,4 +1,4 @@
--- The rules of named paths (__path): a new name, defined once, no cycle;
+-- The rules of named paths (__paths): a new name, defined once, no cycle;
 -- only before =>, where a pattern doesn't go. An error inside a path is
 -- reported at its use, pointing into the path.
 __atomics { }
@@ -8,16 +8,18 @@ __patterns {
   P = App(Page.Home)
 }
 
+__paths {
+  Link = App / Link
+  P = App
+  Q = App
+  Q = App
+  Loop = Loop
+  Bad = App / Page.Elsewhere
+}
+
 App = Page * Link
 Page = Home | Other
 Link = Off | On
-
-__path Link = App / Link
-__path P = App
-__path Q = App
-__path Q = App
-__path Loop = Loop
-__path Bad = App / Page.Elsewhere
 
 __init :: App(Page.Home * Link.Off)
 

@@ -26,7 +26,7 @@ formatSpec file source = do
     headers = length chunks - length (specDefinitions spec)
     kinds = replicate headers Nothing <> map Just (specDefinitions spec)
     formatBlock Nothing chunk
-      | any (`T.isPrefixOf` chunk) ["__inputs", "__patterns"] =
+      | any (\(word, _, _) -> word `T.isPrefixOf` chunk) (declarationGroups spec) =
           declarationLayout <$> parseDeclarationBlock file chunk
     formatBlock def chunk = pure (block 0 def chunk)
   blocks <- sequence (zipWith formatBlock kinds chunks)
@@ -387,7 +387,12 @@ declarationLayout (DeclarationBlock opening entries closing) =
       [h, b] -> (headerStart h b, closingGap b)
       _ -> (T.stripEnd opening, emptyGap)
     prefix = Block "" notes Nothing Nothing
-    defs = [block 2 (Just d) text | (text, d) <- entries]
+    -- Slices start at the name. Restore its column so a continuation
+    -- aligned under a trailing comment stays attached to that comment.
+    (_, defs) = mapAccumL entry (endColumn opening) entries
+    entry col (text, d) =
+      let source = spaces col <> text
+      in  (endColumn source, block 2 (Just d) source)
     content = assemble 2 (prefix : defs)
     body = start <> (if T.null content then "" else "\n  " <> content) <> "\n}"
     end = readGap 1 (T.drop 1 closing)
@@ -444,7 +449,7 @@ assemble indent (prefix : blocks) =
   T.stripStart
     (output prefix <> join (trailing prefix) (output prefix) blocks)
   where
-    join notes prev [] = T.stripEnd (breakLine False indent (indent + endColumn prev) notes)
+    join notes prev [] = T.stripEnd (breakLine False indent (endColumn (spaces indent <> prev)) notes)
     join notes prev (x : xs) =
       let
         (run, rest) = collect x xs
@@ -455,7 +460,7 @@ assemble indent (prefix : blocks) =
       in
         ( if T.null prev
             then boundary indent notes
-            else breakLine True indent (indent + endColumn prev) notes
+            else breakLine True indent (endColumn (spaces indent <> prev)) notes
         )
           <> T.intercalate ("\n" <> spaces indent) rendered
           <> join (trailing (last run)) (last rendered) rest

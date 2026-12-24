@@ -1,0 +1,5 @@
+test/parse/error-duplicate-consts.sumspec:4:1:
+  |
+4 | __consts { Low = Count(1) }
+  | ^
+__consts is written twice

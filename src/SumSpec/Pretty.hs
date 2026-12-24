@@ -69,7 +69,7 @@ renderInputRows pairs
     bindings = if fitsRow compact then compact else vertical (map snd pairs)
 
 renderSpec :: Spec -> Text
-renderSpec (Spec version imports atomics events annotations inputs patterns defs) =
+renderSpec spec =
   T.unlines $
     maybe [] (\v -> ["__version " <> T.pack (renderVersion v), ""]) version
       <> (if null imports then [] else block "__imports" (map renderImport imports) <> [""])
@@ -81,16 +81,17 @@ renderSpec (Spec version imports atomics events annotations inputs patterns defs
         []
         (\ns -> block "__annotations" (map (("@" <>) . nameText) ns) <> [""])
         annotations
-      <> maybe
-        []
-        (\(_, ts) -> block "__inputs" (map (renderDefinition . DefType) ts) <> [""])
-        inputs
-      <> maybe
-        []
-        (\(_, ps) -> block "__patterns" (map (renderDefinition . DefPattern) ps) <> [""])
-        patterns
-      <> map renderDefinition defs
+      <> concat
+        [ block word (map renderDefinition ds) <> [""]
+        | (word, _, ds) <- declarationGroups spec
+        ]
+      <> map renderDefinition (specDefinitions spec)
   where
+    version = specVersion spec
+    imports = specImports spec
+    atomics = specAtomics spec
+    events = specEvents spec
+    annotations = specAnnotations spec
     block keyword names =
       [keyword <> " {"] <> map ("  " <>) names <> ["}"]
 
@@ -119,7 +120,7 @@ renderDefinition = \case
         _ -> False
       extras = maybe "" ((" " <>) . renderDefault) dflt <> renderAnnotations notes
   DefConst (ConstDef name ty value) ->
-    "__const " <> nameText name <> " = " <> nameText ty <> case value of
+    nameText name <> " = " <> nameText ty <> case value of
       ConstLiteral _ lit -> "(" <> renderLiteral lit <> ")"
       ConstVariant v -> "." <> nameText v
   DefEvent (Event name input transitions) ->
@@ -172,8 +173,7 @@ renderDefinition = \case
           <> maybe "" renderKey key
   DefInit _ p -> "__init :: " <> renderPattern p
   DefPath (PathDef name body) ->
-    "__path "
-      <> nameText name
+    nameText name
       <> " = "
       <> T.intercalate " / " (map renderPath (NE.toList body))
     where

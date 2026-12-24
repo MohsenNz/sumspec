@@ -8,7 +8,7 @@ test/check/error-pattern-base.sumspec:20:16:
    |
 20 | stopClicked :: core.Ready => View.Busy -> View.Idle
    |                ^
-core.Ready is a pattern, which goes where a pattern goes; a shared path is written with paths or a __path
+core.Ready is a pattern, which goes where a pattern goes; declare a named shared path in __paths
 
 test/check/error-pattern-base.sumspec:22:27:
    |

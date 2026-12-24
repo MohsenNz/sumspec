@@ -1,5 +1,5 @@
 -- Named patterns, expanded before checking: in a source, a target, a
--- guard and __init; a path (__path) before =>; a parameter as an element key; a
+-- guard and __init; a path (__paths) before =>; a parameter as an element key; a
 -- pattern used in another's body; several factors in one argument.
 __atomics { Name = __text  Id }
 __events { rename open close pick reset connect }
@@ -12,6 +12,10 @@ __patterns {
   Online = App(Link.On)
 }
 
+__paths {
+  Ed = App / Page.Editor
+}
+
 App = Page * Items * Link
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Body
@@ -21,8 +25,6 @@ Mode = Viewing | Editing
 Items = [Item by Id]
 Item = Done | Todo
 Link = Off | On
-
-__path Ed = App / Page.Editor
 
 __init :: Start
 

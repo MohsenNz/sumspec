@@ -1,4 +1,4 @@
--- A constant without __const: it reads as a type, and a payload in
+-- A constant outside __consts: it reads as a type, and a payload in
 -- parentheses starts with a type, never with a literal.
 __atomics { Count = __int }
 __events { go }

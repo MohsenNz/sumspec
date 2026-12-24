@@ -193,7 +193,7 @@ checkSpecWith imports file source raw
     typeDefs = [d | DefType d <- allDefinitions spec]
     definedNames = map typeDefName typeDefs
     declarations = map atomicName (specAtomics spec) <> definedNames
-    consts = [c | DefConst c <- specDefinitions spec]
+    consts = [c | DefConst c <- allDefinitions spec]
     rawEvents = [e | DefEvent e <- specDefinitions spec]
     rawInits = [(k, p) | DefInit k p <- specDefinitions spec]
     -- Every check but the spacing warning reads @Head(#n)@ as @Head(T#n)@.

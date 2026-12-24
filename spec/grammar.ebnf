@@ -7,7 +7,7 @@
 
 (* The optional version header comes first. Then come the header blocks,
    before any definition, in any order: __atomics and __events once each,
-   __annotations, __imports, __inputs and __patterns at most once each. *)
+   all other blocks at most once each. *)
 spec          = [ version_header ] , headers , { definition } ;
 
 (* The language version the spec is written for, major.minor. No header
@@ -17,7 +17,8 @@ version_header = "__version" , VERSION ;
 headers       = header_block , { header_block } ;
 
 header_block  = atomics_block | events_block | annotations_block
-              | imports_block | inputs_block | patterns_block ;
+              | imports_block | inputs_block | patterns_block
+              | paths_block | consts_block ;
 
 (* The base specs this spec layers over (see "Layered specs" in
    sumspec.md). In each, LOWER is the qualifier for the names it
@@ -48,9 +49,7 @@ events_block  = "__events" , "{" , { LOWER } , "}" ;
 annotations_block = "__annotations" , "{" , { ANNOTATION } , "}" ;
 
 definition    = init_state
-              | path_def
               | type_def
-              | const_def
               | event_def ;
 
 (* The initial state: a state pattern for the root, the type of every
@@ -74,12 +73,15 @@ pattern_def   = UPPER ,
                 [ "(" , LOWER , { "," , LOWER } , ")" ] , "=" ,
                 type_pattern ;
 
+paths_block   = "__paths" , "{" , { path_def } , "}" ;
+consts_block  = "__consts" , "{" , { const_def } , "}" ;
+
 (* A named shared path: segments written as they are used, joined by "/".
    Its name stands, among a transition's shared paths, for its segments
    (see "Named paths" in sumspec.md); it goes nowhere else:
-     __path Editor = App / Page.Plan / PlanPage.Plot
+     __paths { Editor = App / Page.Plan / PlanPage.Plot }
      pointSelect .\ Point . p :: Editor => PointSelection.Empty -> ...        *)
-path_def      = "__path" , UPPER , "=" , path , { "/" , path } ;
+path_def      = UPPER , "=" , path , { "/" , path } ;
 
 
 (* ---------- Type definitions ---------- *)
@@ -119,9 +121,11 @@ projection_key = path , { "/" , path } ;
    comparison in a guard or as a value in a target (see "Named
    constants" in sumspec.md). The
    value is a literal of a type, or a variant of a sum:
-     __const BatteryLowThreshold = BatteryCharge(15)
-     __const MinimumFix          = GPSFix.Fix3D                         *)
-const_def     = "__const" , UPPER , "=" , type_name ,
+     __consts {
+       BatteryLowThreshold = BatteryCharge(15)
+       MinimumFix = GPSFix.Fix3D
+     }                                                                 *)
+const_def     = UPPER , "=" , type_name ,
                 ( "(" , literal , ")" | "." , UPPER ) ;
 
 (* A single type_term is a newtype:      MissionName = Text

@@ -265,7 +265,7 @@ formatLayouts =
     , preserve
         "named pattern"
         "__patterns {\n  Pair\n    = Both\n        ( A\n        * B\n        )\n}"
-    , preserve "named path" "__path Shared\n  = Page.Home\n  / Items"
+    , preserve "named path" "__paths {\n  Shared\n    = Page.Home\n    / Items\n}"
     , canonical
         "normalize a multiline sum"
         "Completion\n =Active\n    |Completed"
@@ -626,7 +626,7 @@ disagreement m p@(h :| rest) =
 -- each a path from @S@.
 -- Named patterns are expanded, so every use is read in its body.
 specPaths :: Spec -> [NonEmpty Name]
-specPaths spec = concatMap definition (specDefinitions (expansionSpec (expandSpec spec)))
+specPaths spec = concatMap definition (allDefinitions (expansionSpec (expandSpec spec)))
   where
     definition = \case
       DefType _ -> []

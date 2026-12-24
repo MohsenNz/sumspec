@@ -1,6 +1,6 @@
-test/parse/error-constant-dangling-dot.sumspec:12:1:
-   |
-12 | go :: App => Count -> Count'
-   | ^
-unexpected 'g'
+test/parse/error-constant-dangling-dot.sumspec:7:1:
+  |
+7 | }
+  | ^
+unexpected '}'
 expecting type or variant name

@@ -10,6 +10,10 @@ __events {
   pick
 }
 
+__paths {
+  Ed = App / Page.Editor
+}
+
 __patterns {
   InEditor(x) = App(Page.Editor(x))
   Edit(d, m) = App(Page.Editor(d * m))
@@ -24,7 +28,6 @@ Body = Name
 Mode = Viewing | Editing
 Items = [Item by Id]
 Item = Done | Todo
-__path Ed = App / Page.Editor
 __init :: App(Page.Home)
 rename
   .\ Name . n

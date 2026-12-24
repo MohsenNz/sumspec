@@ -5,7 +5,9 @@ __atomics { Int = __int  Ratio = __float  Name = __text }
 __events { open }
 __annotations { @range @control }
 
-__const Start = Zoom(4)
+__consts {
+  Start = Zoom(4)
+}
 
 __init :: App(About.Closed)
 

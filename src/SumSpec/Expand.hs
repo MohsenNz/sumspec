@@ -2,7 +2,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Named patterns (@__patterns { P(a, b) = body }@) and named shared paths
--- (@__path P = A / B.C@): their rules, and their expansion. Every use of a
+-- (@__paths { P = A / B.C }@): their rules, and their expansion. Every use of a
 -- pattern is replaced by its body, each parameter by its argument, and
 -- every use of a path, in a transition's shared paths, by its segments,
 -- before the spec is checked; the checker then sees only ordinary
@@ -78,7 +78,7 @@ pathDefs :: Spec -> Map Text PathDef
 pathDefs spec =
   M.fromListWith
     (\_ old -> old)
-    [(nameText (pathDefName d), d) | DefPath d <- specDefinitions spec]
+    [(nameText (pathDefName d), d) | DefPath d <- allDefinitions spec]
 
 -- ---------- Tags ----------
 
@@ -150,12 +150,12 @@ prepare bases spec = (Env (M.union usable (M.map (,False) bases)) usablePaths, e
       M.fromList $
         [(nameText (atomicName a), "a type") | a <- specAtomics spec]
           <> [(nameText (typeDefName t), "a type") | DefType t <- allDefinitions spec]
-          <> [(nameText (constName c), "a constant") | DefConst c <- specDefinitions spec]
+          <> [(nameText (constName c), "a constant") | DefConst c <- allDefinitions spec]
     known = M.filterWithKey (\k _ -> M.notMember k taken) (patternDefs spec)
     cyclic = cycles (uses . patternDefBody) known
     usable = M.mapWithKey (\k d -> (d, k `S.member` cyclic)) known
     -- Paths: a name new to the spec, patterns included.
-    pathList = [d | DefPath d <- specDefinitions spec]
+    pathList = [d | DefPath d <- allDefinitions spec]
     pathTaken = taken <> M.map (const "a pattern") (patternDefs spec)
     knownPaths = M.filterWithKey (\k _ -> M.notMember k pathTaken) (pathDefs spec)
     cyclicPaths = cycles pathUses knownPaths
@@ -452,7 +452,7 @@ shared env@(Env pats paths) s@(Shared (h :| rest) key) =
               h
               ( nameText h
                   <> " is a pattern, which goes where a pattern goes; "
-                  <> "a shared path is written with paths or a __path"
+                  <> "declare a named shared path in __paths"
               )
       | otherwise -> pure [s]
 

@@ -1,0 +1,11 @@
+test/parse/error-old-path-const.sumspec:3:1:
+  |
+3 | __path Root = App
+  | ^
+move this declaration into the __paths { ... } header and remove __path
+
+test/parse/error-old-path-const.sumspec:4:1:
+  |
+4 | __const Zero = Count(0)
+  | ^
+move this declaration into the __consts { ... } header and remove __const

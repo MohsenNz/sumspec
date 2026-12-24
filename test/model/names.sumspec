@@ -12,6 +12,10 @@ __annotations {
   @control
 }
 
+__consts {
+  Low = Charge(15)
+}
+
 App = Mode * Charge
 
 Mode
@@ -25,8 +29,6 @@ Light = On | Off
 Switch = On | Off
 
 Mode = Duplicate
-
-__const Low = Charge(15)
 
 __init :: App(Mode.Idle * Charge(100))
 

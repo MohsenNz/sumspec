@@ -2,8 +2,10 @@
 __atomics { Count = __int }
 __events { go }
 
-__init :: Fine
+__consts {
+  Fine = Count(7)
+}
 
-__const Fine = Count(7)
+__init :: Fine
 
 go :: Count -> Count'

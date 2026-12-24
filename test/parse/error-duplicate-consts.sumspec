@@ -1,0 +1,4 @@
+__atomics {}
+__consts {}
+__events {}
+__consts { Low = Count(1) }

@@ -1,48 +1,48 @@
-test/check/error-paths.sumspec:15:8:
+test/check/error-paths.sumspec:12:3:
    |
-15 | __path Link = App / Link
-   |        ^
+12 |   Link = App / Link
+   |   ^
 path Link has the name of a type; a path's name is new to the spec
 
-test/check/error-paths.sumspec:16:8:
+test/check/error-paths.sumspec:13:3:
    |
-16 | __path P = App
-   |        ^
+13 |   P = App
+   |   ^
 path P has the name of a pattern; a path's name is new to the spec
 
-test/check/error-paths.sumspec:18:8:
+test/check/error-paths.sumspec:15:3:
    |
-18 | __path Q = App
-   |        ^
-path Q is defined twice (first on line 17)
+15 |   Q = App
+   |   ^
+path Q is defined twice (first on line 14)
 
-test/check/error-paths.sumspec:19:8:
+test/check/error-paths.sumspec:16:3:
    |
-19 | __path Loop = Loop
-   |        ^
+16 |   Loop = Loop
+   |   ^
 path Loop uses itself; a path may use another, but not in a cycle
-
-test/check/error-paths.sumspec:24:6:
-   |
-24 | a :: Q -> App(Link.On)
-   |      ^
-Q is a path, which goes before =>, not where a pattern goes
-
-test/check/error-paths.sumspec:25:6:
-   |
-25 | b :: P => Link.Off -> Link.On
-   |      ^
-P is a pattern, which goes where a pattern goes; a shared path is written with paths or a __path
 
 test/check/error-paths.sumspec:26:6:
    |
-26 | c :: Bad => Link.Off -> Link.On
+26 | a :: Q -> App(Link.On)
    |      ^
-Elsewhere is not a variant of Page (in path Bad, at 20:25)
+Q is a path, which goes before =>, not where a pattern goes
 
 test/check/error-paths.sumspec:27:6:
    |
-27 | d :: Loop => Link.Off -> Link.On
+27 | b :: P => Link.Off -> Link.On
+   |      ^
+P is a pattern, which goes where a pattern goes; declare a named shared path in __paths
+
+test/check/error-paths.sumspec:28:6:
+   |
+28 | c :: Bad => Link.Off -> Link.On
+   |      ^
+Elsewhere is not a variant of Page (in path Bad, at 17:20)
+
+test/check/error-paths.sumspec:29:6:
+   |
+29 | d :: Loop => Link.Off -> Link.On
    |      ^
 path Loop uses itself, so it can't be expanded
 

@@ -191,25 +191,36 @@ versionHeader = do
 -- Header blocks come in any order, each at most once. Track presence
 -- separately so an empty required block still counts.
 headers :: Maybe LanguageVersion -> Parser (Spec, [LocatedBlock])
-headers version = go [] (Spec version [] [] [] Nothing Nothing Nothing [])
+headers version = go [] initial
   where
+    initial =
+      Spec
+        { specVersion = version
+        , specImports = []
+        , specAtomics = []
+        , specEvents = []
+        , specAnnotations = Nothing
+        , specInputs = Nothing
+        , specPatterns = Nothing
+        , specPathDefs = Nothing
+        , specConsts = Nothing
+        , specDefinitions = []
+        }
     go seen current = do
       offset <- getOffset
-      let header name parser set = (name,) . set <$> parser
+      let
+        header name parser set = (name,) . set <$> parser
+        group name entry = header name (declarations (T.pack name) entry)
       next <-
         optional . withBlock . choice $
           [ header "__atomics" atomicsBlock (\a -> current {specAtomics = a})
           , header "__events" eventsBlock (\e -> current {specEvents = e})
           , header "__annotations" annotationsBlock (\a -> current {specAnnotations = Just a})
           , header "__imports" importsBlock (\i -> current {specImports = i})
-          , header
-              "__inputs"
-              (declarations "__inputs" typeDef)
-              (\ts -> current {specInputs = Just ts})
-          , header
-              "__patterns"
-              (declarations "__patterns" patternDef)
-              (\ps -> current {specPatterns = Just ps})
+          , group "__inputs" typeDef (\ts -> current {specInputs = Just ts})
+          , group "__patterns" patternDef (\ps -> current {specPatterns = Just ps})
+          , group "__paths" pathDef (\ps -> current {specPathDefs = Just ps})
+          , group "__consts" constDef (\cs -> current {specConsts = Just cs})
           ]
       case next of
         Just ((name, updated), (start, spanInfo)) -> do
@@ -241,6 +252,8 @@ parseDeclarationBlock = parse $ do
     match $
       (keyword "__inputs" *> symbol "{" $> (DefType <$> typeDef))
         <|> (keyword "__patterns" *> symbol "{" $> (DefPattern <$> patternDef))
+        <|> (keyword "__paths" *> symbol "{" $> (DefPath <$> pathDef))
+        <|> (keyword "__consts" *> symbol "{" $> (DefConst <$> constDef))
   entries <- many (match entry)
   (closing, _) <- match (symbol "}")
   pure (DeclarationBlock opening entries closing)
@@ -280,22 +293,20 @@ eventsBlock = symbol "__events" *> braces (many lowerName)
 annotationsBlock :: Parser [Name]
 annotationsBlock = symbol "__annotations" *> braces (many annotationDecl)
 
--- definition = init_state | path_def | type_def
---            | const_def | event_def ;
+-- definition = init_state | type_def | event_def ;
 definition :: Parser Definition
 definition =
   choice
     [ uncurry DefInit <$> initState
-    , DefPath <$> pathDef
     , DefEvent <$> eventDef
-    , DefConst <$> constDef
     , DefType <$> typeDef
     , hidden $ do
         start <- getOffset
-        keyword "__pattern"
+        old <-
+          choice [word <$ keyword (T.pack word) | word <- ["__pattern", "__path", "__const"]]
         failAt
           start
-          "move this declaration into the __patterns { ... } header and remove __pattern"
+          ("move this declaration into the " <> old <> "s { ... } header and remove " <> old)
     ]
 
 -- init_state = "__init" , "::" , pattern ;
@@ -316,10 +327,9 @@ patternDef = do
   equals
   PatternDef name params <$> typePattern
 
--- path_def = "__path" , UPPER , "=" , path , { "/" , path } ;
+-- path_def = UPPER , "=" , path , { "/" , path } ;
 pathDef :: Parser PathDef
 pathDef = do
-  keyword "__path"
   name <- upperName
   equals
   PathDef name <$> ((:|) <$> path <*> many (slash *> path))
@@ -341,11 +351,10 @@ projectionKey = do
     (n :| [], []) -> SiblingKey n
     _ -> BaseStateKey (first :| rest)
 
--- const_def = "__const" , UPPER , "=" , type_name ,
+-- const_def = UPPER , "=" , type_name ,
 --             ( "(" , literal , ")" | "." , UPPER ) ;
 constDef :: Parser ConstDef
 constDef = do
-  keyword "__const"
   name <- upperName
   equals
   ConstDef name <$> typeName <*> constValue

@@ -79,7 +79,7 @@ data Model = Model
   -- order. A name may belong to several sums.
   , modelConsts :: Map Text ConstDef
   , modelPaths :: Map Text PathDef
-  -- ^ The named shared paths (@__path@) of this spec.
+  -- ^ The named shared paths (@__paths@) of this spec.
   , modelPatterns :: Map Text PatternDef
   -- ^ The named patterns (@__patterns@) of this spec; a base's aren't
   -- visible.
@@ -305,14 +305,13 @@ qualifySpec q raw =
     , specAtomics = [a {atomicName = qn (atomicName a)} | a <- specAtomics spec]
     , specInputs = fmap (map qualifyType) <$> specInputs spec
     , specPatterns = fmap (map qualifyPattern) <$> specPatterns spec
+    , specPathDefs = Nothing
+    , specConsts = fmap (map qualifyConst) <$> specConsts spec
     , specEvents = map qn (specEvents spec)
-    , specDefinitions = [definition d | d <- specDefinitions spec, not (isPath d)]
+    , specDefinitions = map definition (specDefinitions spec)
     }
   where
     spec = expansionSpec (expandSpec raw)
-    isPath = \case
-      DefPath _ -> True
-      _ -> False
     qn (Name pos t) = Name pos (q <> "." <> t)
     qualifyStep (TypeStep t k vs) = TypeStep (qn t) (qualifyKey <$> k) vs
     qualifyKey = \case
@@ -325,10 +324,11 @@ qualifySpec q raw =
         notes
         (typeExpr body)
         (fmap qualifyStep <$> from)
+    qualifyConst (ConstDef n ty v) = ConstDef (qn n) (qn ty) v
     qualifyPattern (PatternDef n params body) = PatternDef (qn n) params (pat body)
     definition = \case
       DefType t -> DefType (qualifyType t)
-      DefConst (ConstDef n ty v) -> DefConst (ConstDef (qn n) (qn ty) v)
+      DefConst c -> DefConst (qualifyConst c)
       DefInit k p -> DefInit k (pat p)
       DefPattern d -> DefPattern (qualifyPattern d)
       DefPath d -> DefPath d
@@ -336,7 +336,7 @@ qualifySpec q raw =
     -- A constant in a default is the base's, a variant its type's own.
     defaultValue = \case
       Default k (DefaultName (n :| []))
-        | nameText n `elem` [nameText (constName c) | DefConst c <- specDefinitions spec] ->
+        | nameText n `elem` [nameText (constName c) | DefConst c <- allDefinitions spec] ->
             Default k (DefaultName (qn n :| []))
       d -> d
     typeExpr = \case

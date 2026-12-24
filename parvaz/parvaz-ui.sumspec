@@ -235,6 +235,13 @@ __patterns {
   DeviceList = App(Page.Devices(DevicesPage.Listing))
 }
 
+__paths {
+  -- The plot editor: the plot transitions' shared path.
+  Editor = App / Page.Plan / PlanPage.Plot
+  DeviceEditor = App / Page.Devices / DevicesPage.Editing
+  AcCan = AircraftCanvas
+}
+
 -- A first launch opens on Home, the map on its defaults. core.Core starts
 -- at the core's __init.
 __init :: App(Page.Home)
@@ -555,14 +562,6 @@ FCamera __default Minimized @region canvas
   = Maximized  -- covers the map
   | Minimized @view popup  -- a popup over the map
   | Hidden
-
-------------------------------------------------------------------------------------
--- Shared paths
-
--- The plot editor: the plot transitions' shared path.
-__path Editor = App / Page.Plan / PlanPage.Plot
-
-__path DeviceEditor = App / Page.Devices / DevicesPage.Editing
 
 ------------------------------------------------------------------------------------
 -- Transitions
@@ -911,8 +910,6 @@ leaveManualAircraft
   // not Armed
   -> InPlan(PlanPage.JustMap)
   @control button_icon_f
-
-__path AcCan = AircraftCanvas
 
 maximizeCamera
   :: AcCan

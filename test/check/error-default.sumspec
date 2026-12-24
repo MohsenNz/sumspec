@@ -3,7 +3,9 @@
 __atomics { Int = __int  Name = __text  Stamp }
 __events { go }
 
-__const Big = Zoom(100)
+__consts {
+  Big = Zoom(100)
+}
 
 __init :: App(Mode.On)
 

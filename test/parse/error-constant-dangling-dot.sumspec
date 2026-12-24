@@ -2,11 +2,13 @@
 __atomics { Count = __int }
 __events { go }
 
+__consts {
+  Fix = Gps.
+}
+
 __init :: App
 
 App = Gps * Count
 Gps = NoFix | Fix3D
-
-__const Fix = Gps.
 
 go :: App => Count -> Count'

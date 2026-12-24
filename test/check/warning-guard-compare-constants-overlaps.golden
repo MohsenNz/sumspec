@@ -1,12 +1,12 @@
-test/check/warning-guard-compare-constants-overlaps.sumspec:15:13:
+test/check/warning-guard-compare-constants-overlaps.sumspec:17:13:
    |
-15 |   :: App => Percent#c // c >= 15 -> Percent'
+17 |   :: App => Percent#c // c >= 15 -> Percent'
    |             ^
-warning: drain: this transition and the one on line 14 can apply to the same state, and which one happens isn't said; make their sources or guards exclude each other
+warning: drain: this transition and the one on line 16 can apply to the same state, and which one happens isn't said; make their sources or guards exclude each other
 
-test/check/warning-guard-compare-constants-overlaps.sumspec:19:13:
+test/check/warning-guard-compare-constants-overlaps.sumspec:21:13:
    |
-19 |   :: App => Percent#c // c > Ten -> Percent'
+21 |   :: App => Percent#c // c > Ten -> Percent'
    |             ^
-warning: tight: this transition and the one on line 18 can apply to the same state, and which one happens isn't said; make their sources or guards exclude each other
+warning: tight: this transition and the one on line 20 can apply to the same state, and which one happens isn't said; make their sources or guards exclude each other
 

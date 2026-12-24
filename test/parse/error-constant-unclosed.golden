@@ -1,6 +1,6 @@
-test/parse/error-constant-unclosed.sumspec:11:1:
-   |
-11 | go :: App => Count -> Count'
-   | ^
-unexpected 'g'
+test/parse/error-constant-unclosed.sumspec:7:1:
+  |
+7 | }
+  | ^
+unexpected '}'
 expecting ')'

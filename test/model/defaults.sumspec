@@ -2,8 +2,10 @@
 __atomics { Int = __int  Ratio = __float  Name = __text }
 __events { open close raise lower credits }
 
-__const Start = First(4)
-__const Quiet = Volume.Low
+__consts {
+  Start = First(4)
+  Quiet = Volume.Low
+}
 
 __init :: App(About.Closed)
 

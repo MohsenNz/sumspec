@@ -82,9 +82,9 @@ test/check/error-pattern-definitions.sumspec:17:3:
    |   ^
 pattern T uses itself, through S; a pattern may use another, but not in a cycle
 
-test/check/error-pattern-definitions.sumspec:22:15:
+test/check/error-pattern-definitions.sumspec:26:15:
    |
-22 | Page = Home | Editor (Doc * Mode)
+26 | Page = Home | Editor (Doc * Mode)
    |               ^
 warning: Page.Editor is never reached: neither __init nor any transition that can happen puts the app there
 

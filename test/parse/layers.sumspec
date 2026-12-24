@@ -14,6 +14,11 @@ __events {
   toggleClicked
 }
 
+__consts {
+  Limit  = core.Count(10)
+  First  = core.Completion.Active
+}
+
 __init :: App(Filter.All)
 
 App    = Filter * core.Core * View
@@ -23,8 +28,6 @@ Draft  = core.Title
 Ids    = [core.TodoId]
 Notes  = [Note by core.TodoId]
 Note   = core.Title
-__const Limit  = core.Count(10)
-__const First  = core.Completion.Active
 
 clearClicked :: App => Filter -> Filter.All  >> core.clearCompleted
 

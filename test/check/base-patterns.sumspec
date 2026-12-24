@@ -9,13 +9,15 @@ __patterns {
   Linked(m) = Core(Link.Up * m)
 }
 
+__paths {
+  InCore = Core
+}
+
 __init :: Core(Link.Up * Mode.On)
 
 Core = Link * Mode
 Link = Up | Down
 Mode = On | Off
-
-__path InCore = Core
 
 stop :: Ready -> Core(Mode.Off)
 start :: Linked(Mode.Off) -> Core(Mode.On)

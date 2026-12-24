@@ -10,6 +10,11 @@ may break existing specs or change their meaning.
 
 ### Language
 
+- **Breaking change** Move `__path` declarations into a single `__paths`
+  header and `__const` declarations into a single `__consts` header.
+  Drop the prefix on each entry, as in `__paths { Editor = App / Page.Editor }`
+  and `__consts { Max = Count(10) }`. References stay the same.
+
 - **Breaking change** Move all `__pattern` declarations into a single
   `__patterns { ... }` header before the top-level definitions. Drop the
   prefix on each entry, as in `__patterns { Ready = App(Link.Up) }`.
@@ -88,17 +93,8 @@ may break existing specs or change their meaning.
   the warning about a dispatch whose source excludes every source of
   the event is now this error. `parvaz-ui` saves an edited plot only
   while the mission is NotStarted and no run is active.
-- Named constants start with `__const`:
-  `__const BatteryLowThreshold = BatteryCharge(15)`. The plain
-  `BatteryLowThreshold = BatteryCharge(15)` form is gone; it now reads as
-  a type definition and is a syntax error. The parser no longer looks
-  ahead to tell a constant from a type.
-- Named paths: `__path Editor = App / Page.Plan / PlanPage.Plot` names a
-  shared path, written as it is used; `Editor => a -> b` stands for its
-  segments, and a path may use another. A path goes only before `=>`,
-  and a named pattern never does: the shared-path use of a pattern
-  without parameters is gone, so `__pattern Ed = App(Page.Editor)` used
-  as `Ed =>` becomes `__path Ed = App / Page.Editor`. The checker
+- Named paths such as `__paths { Editor = App / Page.Plan / PlanPage.Plot }`
+  expand before `=>`. A path may use another path. The checker
   reports a name that isn't new, a path defined twice, a cycle, a path
   where a pattern goes and a pattern before `=>`; an error in a path is
   reported at the use, pointing into it.
@@ -190,8 +186,8 @@ may break existing specs or change their meaning.
   guards: two transitions with guards that exclude each other do not
   overlap, and so do comparisons of a name with a literal or variant
   (`c < 15` and `c >= 15`).
-- Named constants: `__const BatteryLowThreshold = BatteryCharge(15)` or
-  `__const MinimumFix = GPSFix.Fix3D` defines a fixed value with a name, used as
+- In `__consts`, `BatteryLowThreshold = BatteryCharge(15)` or
+  `MinimumFix = GPSFix.Fix3D` defines a fixed value with a name, used as
   either side of a comparison in a guard (`c <= BatteryLowThreshold`).
   The body is a type with one literal in parentheses, or a variant
   without a payload; the literal fits the type as in a comparison.
@@ -363,10 +359,10 @@ may break existing specs or change their meaning.
   base-state projection key paths.
 - The checker gives filter-specific errors for values and list updates
   inside bulk deletion filters.
-- The language server completes `__const`, and its hover shows a
-  constant as `__const Name = Type(value)`.
+- The language server completes `__consts`, and its hover shows a
+  constant as `Name = Type(value)`.
 - Named paths: `DefPath`/`PathDef`, `pathDefs`, the model's `modelPaths`;
-  the language server indexes and hovers paths, and completes `__path`.
+  the language server indexes and hovers paths, and completes `__paths`.
   `typeDefFrom` is a list of names.
 - The language server renames a type, variant, constant, event, annotation,
   value or named pattern in the document (`textDocument/rename`, with

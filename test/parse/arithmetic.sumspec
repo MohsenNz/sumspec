@@ -3,6 +3,10 @@
 __atomics { Int = __int  Meters = __float }
 __events { inc dec reset group mult grow prec kept neg variant factor init }
 
+__consts {
+  Step = Int(2)
+}
+
 __init :: App(Attempts(0) * Height(1.5) * Count(Step + 1))
 
 App = Attempts * Height * Count * Link
@@ -11,7 +15,6 @@ Height = Meters
 Count = Int
 Link = Off | Failed Int
 Item = Attempts * Count
-__const Step = Int(2)
 
 inc :: App => Attempts(#n) -> Attempts(n + 1)
 dec :: App => Attempts(#n) -> Attempts(n-1)

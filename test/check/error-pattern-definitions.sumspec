@@ -18,13 +18,16 @@ __patterns {
   U(x) = App(x)
 }
 
+__consts {
+  Max = Title("x")
+}
+
 App = Page * Link
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Mode
 Title = Name
 Mode = Viewing | Editing
 Link = Off | On
-__const Max = Title("x")
 
 __init :: App(Page.Home * Link.Off)
 
