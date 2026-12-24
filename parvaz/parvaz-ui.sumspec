@@ -279,7 +279,7 @@ LogList __from core.Core / core.Logs @overflow scroll = [core.LogEntry]
 -- The device page
 DevicesPage __default Listing
   = Listing DeviceListing @view browsing
-  | Editing DeviceForm @view form
+  | Editing DeviceForm    @view form
 
 DeviceListing = DeviceRows * LinkStatus @when LinkSession.{Open | Failed}
 
@@ -320,9 +320,9 @@ Host __default Unset  -- the form's draft of a HostName
 Map @region canvas = TileStatus * Zoom * DeviceLocation
 
 TileStatus __default Loading
-  = Loading @status loading  -- tiles not yet drawn
+  = Loading  @status loading  -- tiles not yet drawn
   | Ready
-  | Offline @status error  -- no tiles for this area; cached view only
+  | Offline  @status error  -- no tiles for this area; cached view only
 
 Zoom = core.Int __default 16 @range 3..20
 
@@ -330,9 +330,9 @@ DeviceLocation __default Unknown @region canvas  -- where the operator is standi
                                                  -- from the device's own receiver
   = Unknown
   | Locating @status loading
-  | Denied @status error  -- the operator refused the permission
-  | Failed @status error  -- asked and never answered: no receiver,
-                          -- or no fix in the open; offer retry
+  | Denied   @status error  -- the operator refused the permission
+  | Failed   @status error  -- asked and never answered: no receiver,
+                            -- or no fix in the open; offer retry
   | Located core.Point
 
 ------------------------------------------------------------------------------------
@@ -364,7 +364,7 @@ PlotOrigin  -- what savePlot does with the result
 
 PlotController __default Field @region panel @placement right @control segmented
   = Field PointType @size (1/4*screen)
-  | Route @size (1/3*screen) @view form @overflow scroll
+  | Route           @size (1/3*screen) @view form @overflow scroll
 
 -- the Route form, over the draft's RouteSettings: one
 -- setter per field (setRouteSpacing, ...). It plans a

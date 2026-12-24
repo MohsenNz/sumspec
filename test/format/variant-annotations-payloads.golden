@@ -1,0 +1,14 @@
+__atomics {
+}
+
+__events {
+}
+
+ASUM
+  = AB C @a
+  | B  D @b
+
+Panel
+  = Open Info   @view detail @size large
+  | Busy Status @view waiting
+  | Closed

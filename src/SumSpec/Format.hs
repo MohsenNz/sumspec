@@ -364,7 +364,7 @@ group ctx indent n =
     rawRows = splitBefore (\x -> key x `elem` ["*", "|"]) (inside n)
     rows = case ctx of
       Patterns -> rawRows
-      Types -> alignVariants indent (nestedPayloads (inside n)) rawRows
+      Types -> alignVariants indent (nestedPayloads (inside n)) (closingGap n) rawRows
     content = case rows of
       [] -> ""
       r : rs ->
@@ -421,7 +421,7 @@ block indent def source = Block body end category cells
       Nothing -> case ns of
         [h, b] | key b == "{" -> header h b
         _ -> T.stripStart (line 0 ns <> "\n" <> flow Patterns 0 0 ns)
-      Just (DefType t) -> typeLayout indent t ns
+      Just (DefType t) -> typeLayout indent t end ns
       Just DefInit {}
         | name : rhs <- ns
         , not (fits Patterns 0 ns) ->
@@ -515,11 +515,11 @@ header h b = start <> entries True (endColumn start) (inside b)
       in
         text <> entries False (endColumn text) rest
 
-typeLayout :: Int -> TypeDef -> Row -> Text
-typeLayout indent t ns
+typeLayout :: Int -> TypeDef -> Gap -> Row -> Text
+typeLayout indent t end ns
   | null payloads && fits Types indent ns = flat Types ns
   | otherwise =
-      foldl render (flow Types indent indent lhs) (alignVariants depth payloads rows)
+      foldl render (flow Types indent indent lhs) (alignVariants depth payloads end rows)
   where
     (lhs, rhs) = break ((== "=") . key) ns
     rows = splitBefore (\n -> key n `elem` ["|", "*"]) rhs
@@ -530,17 +530,41 @@ typeLayout indent t ns
     render acc r =
       acc <> breakLine False depth (endColumn acc) (firstGap r) <> flow Types depth depth r
 
-alignVariants :: Int -> [Text] -> [Row] -> [Row]
-alignVariants indent payloads rows
-  | withinSix lengths && all fitsRow padded = padded
-  | otherwise = rows
+alignVariants :: Int -> [Text] -> Gap -> [Row] -> [Row]
+alignVariants indent payloads end rows
+  | not (null payloads) && not payloadsAligned = rows
+  | any isBar rows
+  , _ : _ : _ <- annotated
+  , and (zipWith fitsAnnotated aligned gaps) =
+      aligned
+  | otherwise = padded
   where
     lengths = map T.length payloads
     target = maximum (0 : lengths)
     padded = map pad rows
-    fitsRow r =
+    payloadsAligned = withinSix lengths && all ((<= width) . rowEnd) padded
+    isBar (op : _) = key op == "|"
+    isBar [] = False
+    -- The first variant of a nested sum follows "( " instead of "= ".
+    rowEnd r =
       let leading = case r of op : _ | key op `elem` ["=", "|"] -> 0; _ -> 2
-      in  indent + leading + T.length (flat Types r) <= width
+      in  indent + leading + T.length (flat Types r)
+    -- Only the first annotation on each variant participates.
+    cells = map (break (T.isPrefixOf "@" . key)) padded
+    annotated = [rowEnd lhs | (lhs, _ : _) <- cells]
+    column = maximum annotated + if null payloads then 2 else 1
+    aligned = map alignNote cells
+    alignNote (lhs, []) = lhs
+    alignNote (lhs, note : rest) =
+      let extra = spaces (column - rowEnd lhs - 1)
+      in  lhs <> (note {key = extra <> key note} : rest)
+    gaps = map firstGap (drop 1 rows) <> [end]
+    fitsAnnotated r g =
+      let
+        col = rowEnd r
+        suffix = T.takeWhile (/= '\n') (breakLine False indent col g)
+      in
+        fits Types 0 r && col + T.length suffix <= width
     pad (op : rest) | key op `elem` ["=", "|"] = op : pad rest
     pad row@(v : rest)
       | key v `elem` payloads && fits Types 0 row =

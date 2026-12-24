@@ -174,6 +174,17 @@ generatedLayouts =
             "use leading commas for bindings that also overflow"
             ("go .\\ A, B . " <> x <> ", y :: A -> B")
             ("go\n  .\\ A\n   , B\n   . " <> x <> "\n   , y\n  :: A -> B")
+    , let note = "@" <> T.replicate 74 "a"
+      in  canonical
+            "align variant annotations at exactly 85 columns"
+            ("Mode\n  = A " <> note <> "\n  | Long @b")
+            ("Mode\n  = A     " <> note <> "\n  | Long  @b")
+    , preserve
+        "skip variant annotation alignment at 86 columns"
+        ("Mode\n  = A @" <> T.replicate 75 "a" <> "\n  | Long @b")
+    , preserve
+        "keep payload alignment when annotation padding would overflow a comment"
+        ("Mode\n  = AB Long @a\n  | B  X @b  -- " <> T.replicate 68 "x")
     , preserve
         "skip alignment when padding would exceed the width"
         ("go\n  :: LongSource -> B\n  :: A -> " <> T.replicate 74 "X")

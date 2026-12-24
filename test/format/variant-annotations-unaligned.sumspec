@@ -1,0 +1,15 @@
+__atomics {
+}
+
+__events {
+}
+
+Choice
+  = LongName First @a
+  | B Other @b
+
+Pair
+  = One @a
+  * Another @b
+
+Short = A @a | Long @b

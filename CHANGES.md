@@ -312,6 +312,10 @@ may break existing specs or change their meaning.
 
 ### Tool
 
+- The formatter aligns the first annotation on each annotated variant in
+  expanded sums with no payloads or aligned payloads when the rows fit
+  within 85 columns.
+
 - The formatter aligns arrows in consecutive one-line transitions and
   guards. Blank lines, standalone comments and multiline entries separate
   alignment groups.

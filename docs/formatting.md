@@ -70,6 +70,27 @@ Batch
   | Applied   Feed
 ```
 
+In an expanded sum with at least two annotated variants, the formatter
+aligns the first `@` on each annotated row. A sum without payloads leaves
+two spaces after the longest annotated name. With aligned payloads, the
+formatter leaves one space after the longest annotated row's payload.
+Unannotated variants do not set the column.
+
+```sumspec
+Sheet
+  = Closed
+  | Help            @view shopping_help
+  | ReceiptPreview  @view receipt_preview
+
+Panel
+  = Open Info   @view detail @size large
+  | Busy Status @view waiting
+```
+
+The six-character limit applies only to payload alignment. The formatter
+skips annotation alignment if payloads cannot align, a variant spans
+multiple lines, or padding would push a line past 85 characters.
+
 When constructor arguments span multiple lines, the opening parenthesis
 starts a new line beside the first argument. The remaining `*` operators
 and closing parenthesis line up with it. A multiline initial state puts

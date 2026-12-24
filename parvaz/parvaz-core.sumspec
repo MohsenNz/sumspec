@@ -227,10 +227,10 @@ MissionState __default NotStarted
 
 StopReason  -- why spraying stopped
   = Commanded  -- stopMission
-  | BatteryLow @status error  -- batteryLowEvent
-  | LinkLost @status error  -- linkLossEvent; the figures are last-known
+  | BatteryLow  @status error  -- batteryLowEvent
+  | LinkLost    @status error  -- linkLossEvent; the figures are last-known
   | ManualTakeover  -- manualControlTakenEvent
-  | GpsLost @status error  -- gpsLostEvent
+  | GpsLost     @status error  -- gpsLostEvent
 
 BreakPoint = Point @region canvas  -- where spraying stopped; a resumed run
                                    -- picks the planned route up from here,
@@ -259,7 +259,7 @@ MissionRun
   * MissionFlight
 
 MissionFlight
-  = Arming (RouteEntry) @status loading
+  = Arming (RouteEntry)                 @status loading
   -- uploading the route and ReturnHeight,
   -- waiting for the aircraft
   | Flying (FPhase)

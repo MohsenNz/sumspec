@@ -1,0 +1,15 @@
+__atomics {
+}
+
+__events {
+}
+
+Sheet @region panel @placement bottom
+  = Closed
+  | ManualBarcode   @view barcode_keypad
+  | Status          @view kiosk_status
+  | Help            @view shopping_help
+  | WalletHelp      @view wallet_help
+  | Timeout         @view inactivity_warning
+  | StandbyConfirm  @view confirm_cancellation
+  | ReceiptPreview  @view receipt_preview
