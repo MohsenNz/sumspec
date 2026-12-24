@@ -47,6 +47,7 @@ import SumSpec.Model
   , modelWith
   , projectionSource
   , projectionStepType
+  , resolveAliases
   , step
   , typeDefault
   , underlying
@@ -88,7 +89,7 @@ hasErrors = any ((== Error) . errorSeverity)
 checkSpec :: FilePath -> Text -> Spec -> [CheckError]
 checkSpec = checkSpecWith []
 
--- | An entry of a spec's @__imports@, and what the loader found at its
+-- | An entry of a spec's @__uses@ or @__imports@, and what the loader found at its
 -- file.
 data Imported = Imported
   { importedDecl :: Import
@@ -103,8 +104,9 @@ data ImportResult
     ImportCycle [FilePath]
   | -- | The file doesn't parse.
     ImportUnparsable FilePath
-  | -- | The base, whether it has errors, and every file it reaches (its
-    -- own included), each as one canonical path and as shown.
+  | ImportWrongKind FilePath
+  | -- | The dependency, whether it has errors, and the stateful files it reaches (its
+    -- own included for a base), each as one canonical path and as shown.
     ImportLoaded Base Bool [(FilePath, FilePath)]
 
 -- | An import that gives no base to check against: the spec is checked no
@@ -121,7 +123,7 @@ importFailed i = case importedResult i of
 checkSpecWith :: [Imported] -> FilePath -> Text -> Spec -> [CheckError]
 checkSpecWith imports file source raw
   | any importFailed imports =
-      sortOn (position . errorPos) (checkImports imports <> checkHeaders raw)
+      sortOn (position . errorPos) (checkImports raw imports <> checkHeaders raw)
   | otherwise =
       sortOn (position . errorPos) . nubOrdOn key . map fromBody $
         [errorAtPos pos message | (pos, message) <- expansionErrors expansion]
@@ -131,7 +133,7 @@ checkSpecWith imports file source raw
     -- expanded. An error in a copy of a body is reported at the use,
     -- pointing into the body; a use that couldn't be expanded is reported
     -- once, by the expansion.
-    expansion = expandSpecWith (basePatterns bases) raw
+    expansion = expandSpecWith (basePatterns bases) (resolveAliases bases raw)
     spec = expansionSpec expansion
     failed = map fst (expansionErrors expansion)
     fromBody e = case patternOrigin expansion (errorPos e) of
@@ -151,23 +153,30 @@ checkSpecWith imports file source raw
       Nothing -> e
     checked =
       concat
-        [ checkImports imports
+        [ checkImports raw imports
         , checkLayer env inits rawEvents events
-        , checkProjections
-            env
-            (map snd inits)
-            [to | Flat _ _ _ to _ _ _ <- concatMap flatten events]
+        , if specModule spec
+            then
+              [ errorAt (typeDefName d) "a stateless module cannot declare a projection"
+              | d <- typeDefs
+              , isJust (typeDefFrom d)
+              ]
+            else
+              checkProjections
+                env
+                (map snd inits)
+                [to | Flat _ _ _ to _ _ _ <- concatMap flatten events]
         , checkHeaders spec
         , checkAnnotations spec
         , concatMap
             (checkBoundHeads env)
             (map snd rawInits <> concatMap eventPatterns rawEvents)
         , checkAlternatives (map snd rawInits) rawEvents
-        , checkInit file env inits
+        , if specModule spec then [] else checkInit file env inits
         , checkTypeDefs env typeDefs
         , case (inits, root) of
             ([_], Just r)
-              | [_] <- filter ((== r) . nameText) declarations ->
+              | T.any (== '.') r || length (filter ((== r) . nameText) declarations) == 1 ->
                   checkStateTypes env r [typeDefName d | DefType d <- specDefinitions spec]
             _ -> []
         , checkConsts env consts
@@ -234,9 +243,9 @@ renderCheckErrors source = unlines . map render
 -- ---------- Layered specs ----------
 
 -- | The imports: one per qualifier, and a file each can read, parse and
--- check, reached through one import only. See "Import" in sumspec.md.
-checkImports :: [Imported] -> [CheckError]
-checkImports imports =
+-- check. Only stateless modules may be reached through several imports.
+checkImports :: Spec -> [Imported] -> [CheckError]
+checkImports raw imports =
   [ errorAt n $
       nameText n
         <> " is imported twice (first on line "
@@ -270,6 +279,7 @@ checkImports imports =
       ImportLoaded b _ _ -> baseFile b
       ImportUnreadable f _ -> f
       ImportUnparsable f -> f
+      ImportWrongKind f -> f
       ImportCycle _ -> T.unpack (importPath (importedDecl i))
     problem (Imported decl result) =
       let
@@ -285,8 +295,15 @@ checkImports imports =
                   <> importPath decl
                   <> " makes a cycle: "
                   <> T.intercalate " imports " (map T.pack files)
-                  <> "; a base can't import a spec layered over it"
+                  <> ( if decl `elem` specUses raw
+                         then "; module dependencies must be acyclic"
+                         else "; a base can't import a spec layered over it"
+                     )
             ]
+          ImportWrongKind _
+            | decl `elem` specUses raw ->
+                [at (file <> " is an application spec; use __imports for a base spec")]
+            | otherwise -> [at (file <> " is a module; use __uses for a module")]
           ImportUnparsable _ -> [at (file <> " doesn't parse" <> check)]
           ImportLoaded _ True _ -> [at (file <> " has errors" <> check)]
           ImportLoaded _ False _ -> []
@@ -294,7 +311,17 @@ checkImports imports =
 -- | A qualified name the base doesn't declare, or whose qualifier isn't
 -- imported. The kind is what the name was taken for: a type, an event.
 unknownQualified :: Model -> Name -> Text -> Text -> CheckError
-unknownQualified env n q kind = case Map.lookup q (modelImports env) of
+unknownQualified env n q kind = case Map.lookup q (modelImports env <> modelModules env) of
+  Nothing
+    | kind /= "event"
+    , not (Map.null (modelModules env)) ->
+        errorAt
+          n
+          ( q
+              <> " isn't imported, so "
+              <> nameText n
+              <> " is unknown. List the module in __uses or the base in __imports"
+          )
   Nothing ->
     errorAt n $
       q
@@ -353,6 +380,21 @@ checkLayer env inits rawEvents events =
       , isType env (nameText h)
       , not (isBaseRoot (nameText h))
       ]
+        <> [ errorAt
+               h
+               (nameText h <> " occurs only inside a base's state. Fire a base event to change it")
+           | let h = patternHead to
+           , isModuleName env h
+           , Set.member (nameText h) baseTypes
+           , Set.notMember (nameText h) localTypes
+           , not (isBaseRoot (nameText h))
+           ]
+    baseTypes = stateClosure env [] (map nameText baseRoots)
+    localTypes =
+      stateClosure
+        env
+        (map nameText baseRoots)
+        (map nameText (maybeToList (modelRoot env)))
     -- Nothing inside the base's root is written: the base's part keeps
     -- its value, or changes by the base's events.
     ownership inInit p =
@@ -457,10 +499,18 @@ checkStateTypes env root definedNames =
   , nameText n `Set.notMember` connected
   ]
   where
-    connected = visit Set.empty [root]
+    connected = stateClosure env [] [root]
+
+isModuleName :: Model -> Name -> Bool
+isModuleName env n = maybe False (`Map.member` modelModules env) (nameQualifier n)
+
+-- Stop at base roots when looking for state the layer itself can write.
+stateClosure :: Model -> [Text] -> [Text] -> Set Text
+stateClosure env boundaries = visit Set.empty
+  where
     visit seen [] = seen
     visit seen (t : rest)
-      | Set.member t seen = visit seen rest
+      | Set.member t seen || t `elem` boundaries = visit seen rest
       | otherwise =
           let children = map nameText (foldMap termNames (typeBody env t))
           in  visit (Set.insert t seen) (children <> rest)
@@ -968,7 +1018,8 @@ checkProjectionTypes env inits targets
       _ <- baseType h
       case vs of
         _
-          | nameQualifier h /= nameQualifier list ->
+          | nameQualifier h /= nameQualifier list
+          , not (isModuleName env h) ->
               Left (errorAt h (nameText h <> " is outside the base of " <> nameText list))
         _
           | not startsAtRoot
@@ -994,7 +1045,7 @@ checkProjectionTypes env inits targets
           Left NoVariants -> Left (errorAt n (label <> " has no variants"))
     baseType n = case nameQualifier n of
       Just q
-        | Map.member q (modelImports env)
+        | Map.member q (modelImports env) || Map.member q (modelModules env)
         , isType env (nameText n) ->
             Right ()
       _ ->
@@ -3269,7 +3320,8 @@ freshAt env = go Set.empty
       | isType env label, Set.member label seen = mempty
       -- A base's part changes with the base's own events, which this
       -- spec's transitions don't follow: it may hold any of its values.
-      | Just _ <- nameQualifier . typeInfoName =<< Map.lookup label (modelTypes env) =
+      | Just q <- nameQualifier . typeInfoName =<< Map.lookup label (modelTypes env)
+      , Map.member q (modelImports env) =
           anyType env label
       | isType env label =
           (mempty, Set.singleton label)

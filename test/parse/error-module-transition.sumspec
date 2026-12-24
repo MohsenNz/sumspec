@@ -1,0 +1,3 @@
+__module
+__atomics { }
+go :: App -> App

@@ -1,0 +1,5 @@
+test/parse/error-module-imports.sumspec:2:1:
+  |
+2 | __imports { }
+  | ^
+__imports cannot appear in a stateless module

@@ -1,0 +1,9 @@
+-- An opaque identifier shared by the core and its user interfaces.
+
+__version 1.0
+
+__module
+
+__atomics {
+  TodoId
+}

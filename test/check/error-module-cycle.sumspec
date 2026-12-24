@@ -1,0 +1,3 @@
+__module
+__uses { cyclic "./error-module-cycle.sumspec" }
+__atomics { }

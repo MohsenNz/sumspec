@@ -1,0 +1,6 @@
+__uses { a "module-values.sumspec" b "./module-values.sumspec" }
+__atomics { }
+__events { set }
+__init :: App
+App = a.Id * a.Mode
+set .\ b.Id . i :: a.Id -> i

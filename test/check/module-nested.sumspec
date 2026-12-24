@@ -1,0 +1,5 @@
+__module
+__uses { common "module-values.sumspec" }
+__atomics { }
+Box = common.Mode * common.Count
+__patterns { Active = Box(common.Ready) }

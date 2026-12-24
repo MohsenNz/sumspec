@@ -1,0 +1,24 @@
+test/check/error-module-dependencies.sumspec:1:12:
+  |
+1 | __uses { a "base-default.sumspec" missing "no-module.sumspec" same "module-values.sumspec" }
+  |            ^
+test/check/base-default.sumspec is an application spec; use __imports for a base spec
+
+test/check/error-module-dependencies.sumspec:1:43:
+  |
+1 | __uses { a "base-default.sumspec" missing "no-module.sumspec" same "module-values.sumspec" }
+  |                                           ^
+can't read test/check/no-module.sumspec: no such file
+
+test/check/error-module-dependencies.sumspec:2:15:
+  |
+2 | __imports { b "module-values.sumspec" same "base-inputs.sumspec" }
+  |               ^
+test/check/module-values.sumspec is a module; use __uses for a module
+
+test/check/error-module-dependencies.sumspec:2:39:
+  |
+2 | __imports { b "module-values.sumspec" same "base-inputs.sumspec" }
+  |                                       ^
+same is imported twice (first on line 1); give each import its own qualifier
+

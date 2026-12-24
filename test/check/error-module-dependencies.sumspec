@@ -1,0 +1,5 @@
+__uses { a "base-default.sumspec" missing "no-module.sumspec" same "module-values.sumspec" }
+__imports { b "module-values.sumspec" same "base-inputs.sumspec" }
+__atomics { }
+__events { }
+__init :: App

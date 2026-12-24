@@ -39,7 +39,8 @@ today keeps its meaning.
   checker can warn about a command that no layer dispatches.
 - **Several dispatches.** One transition firing several base events
   (`>> core.a >> core.b`), and in which order they apply.
-- **Modules.** Generalizing layers to a module system:
+- **Shared bases and transitive access.** Stateless modules already allow
+  shared dependencies. For stateful bases, consider the following extensions.
   - A file reached through two imports (a diamond): one shared base
     state, held once in the importer's root.
   - Dispatching an event of any accessible spec, not only a direct

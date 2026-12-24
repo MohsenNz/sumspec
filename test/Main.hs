@@ -135,6 +135,7 @@ sectionOrderTests =
   where
     sections =
       [ ("__version", "1.0")
+      , ("__uses", "{}")
       , ("__imports", "{}")
       , ("__annotations", "{ @note }")
       , ("__atomics", "{ Id }")
@@ -432,6 +433,7 @@ examples =
   , "example/inputs.sumspec"
   , "example/todomvc.sumspec"
   , "example/git.sumspec"
+  , "example/todo-types.sumspec"
   , "example/todo-core.sumspec"
   , "example/todo-ui.sumspec"
   , "parvaz/parvaz-core.sumspec"

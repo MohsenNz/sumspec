@@ -6,24 +6,26 @@ types
   Text : atomic __text
   Title : newtype of Text
   Todo : product of Title, Completion
-  TodoId : atomic
-  Todos : list of Todo by TodoId
+  Todos : list of Todo by ids.TodoId
+  ids.TodoId : atomic
 variants
   Active : Completion
   Completed : Completion
 constants
 events
   addTodo
-    .\ TodoId, Title
-     . id    , t
+    .\ ids.TodoId, Title
+     . id        , t
     :: 1 transition
   clearCompleted : 1 transition
-  deleteTodo .\ TodoId . id :: 1 transition
+  deleteTodo .\ ids.TodoId . id :: 1 transition
   rename
-    .\ TodoId, Title
-     . id    , t
+    .\ ids.TodoId, Title
+     . id        , t
     :: 1 transition
   toggleAll : 1 transition
-  toggleTodo .\ TodoId . id :: 2 transitions
+  toggleTodo .\ ids.TodoId . id :: 2 transitions
 annotations
 root Core
+uses
+  ids : example/todo-types.sumspec

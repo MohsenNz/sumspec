@@ -10,8 +10,13 @@ may break existing specs or change their meaning.
 
 ### Language
 
+- Share types, constants and named patterns in a stateless `__module`.
+  Use `__uses { ids "todo-types.sumspec" }` before `__imports`. Applications
+  and layers can use the same types under different qualifiers.
+
 - **Breaking change** Arrange sections in this order, skipping unused
-  optional blocks. Start with `__version`, `__imports`, `__annotations`,
+  optional blocks. Applications start with `__version`, `__uses`, `__imports`,
+  `__annotations`,
   `__atomics`, `__events` and `__init`. Put state type definitions next,
   followed by `__inputs`, `__consts`, `__paths`, `__patterns` and event
   definitions. Forward references still work.
@@ -311,6 +316,10 @@ may break existing specs or change their meaning.
   `@status` and `@effect`.
 
 ### Tool
+
+- Parse, format and check modules independently or as dependencies.
+  The language server resolves module names for navigation, hover,
+  completion, references and highlighting.
 
 - The formatter keeps one-line annotation lists together when they fit,
   even inside multiline declarations and events.

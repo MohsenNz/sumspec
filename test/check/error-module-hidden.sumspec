@@ -1,0 +1,4 @@
+__module
+__uses { outer "module-nested.sumspec" }
+__atomics { }
+Hidden = common.Mode

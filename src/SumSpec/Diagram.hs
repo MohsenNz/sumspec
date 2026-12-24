@@ -302,7 +302,7 @@ buildDiagram bases raw = case modelRoot env of
         ]
       layered =
         [ "Imported workflows and their combined effects are outside this report."
-        | not (null bases)
+        | not (M.null (modelImports env))
         ]
       limitations = nubOrd (layered <> recursive <> missing)
       projected = mapMaybe (workflow nodes initial positioned layered) allNodes
@@ -328,7 +328,7 @@ buildDiagram bases raw = case modelRoot env of
     in
       Diagram limitations (map fst projected) events
   where
-    expansion = expandSpecWith (basePatterns bases) raw
+    expansion = expandSpecWith (basePatterns bases) (resolveAliases bases raw)
     spec = expansionSpec expansion
     env = modelWith bases spec
 

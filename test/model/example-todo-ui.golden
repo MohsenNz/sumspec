@@ -11,8 +11,8 @@ types
   core.Text : atomic __text
   core.Title : newtype of core.Text
   core.Todo : product of core.Title, core.Completion
-  core.TodoId : atomic
-  core.Todos : list of core.Todo by core.TodoId
+  core.Todos : list of core.Todo by shared.TodoId
+  shared.TodoId : atomic
 variants
   Active : Filter
   All : Filter
@@ -25,19 +25,21 @@ constants
 events
   cancelEditing : 1 transition
   clearClicked : 1 transition
-  core.deleteTodo .\ core.TodoId . id :: 1 transition, not listed
-  deleteClicked .\ core.TodoId . id :: 1 transition
+  core.deleteTodo .\ shared.TodoId . id :: 1 transition, not listed
+  deleteClicked .\ shared.TodoId . id :: 1 transition
   finishEditing : 1 transition
   showActive : 1 transition
   showAll : 1 transition
   showCompleted : 1 transition
-  startEditing .\ core.TodoId . id :: 1 transition
+  startEditing .\ shared.TodoId . id :: 1 transition
   startTyping .\ core.Title . t :: 1 transition
-  submitTodo .\ core.TodoId . id :: 1 transition
+  submitTodo .\ shared.TodoId . id :: 1 transition
   toggleAllClicked : 1 transition
-  toggleClicked .\ core.TodoId . id :: 1 transition
+  toggleClicked .\ shared.TodoId . id :: 1 transition
 annotations
 root App
+uses
+  shared : example/todo-types.sumspec
 imports
   core : example/todo-core.sumspec, root core.Core
 base variants
@@ -45,12 +47,12 @@ base variants
   Completed : core.Completion
 base events
   core.addTodo
-    .\ core.TodoId, core.Title
-     . id         , t
+    .\ shared.TodoId, core.Title
+     . id           , t
   core.clearCompleted
-  core.deleteTodo .\ core.TodoId . id
+  core.deleteTodo .\ shared.TodoId . id
   core.rename
-    .\ core.TodoId, core.Title
-     . id         , t
+    .\ shared.TodoId, core.Title
+     . id           , t
   core.toggleAll
-  core.toggleTodo .\ core.TodoId . id
+  core.toggleTodo .\ shared.TodoId . id

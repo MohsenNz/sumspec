@@ -1,0 +1,6 @@
+__uses { v "module-values.sumspec" outer "module-nested.sumspec" }
+__atomics { }
+__events { flip reset }
+__init :: outer.Active
+flip :: v.Ready -> v.Mode.Off
+reset :: outer.Box => v.Count#n // n > v.Zero -> v.Count(0)

@@ -1,9 +1,12 @@
 __version 1.0
 
+__uses {
+  ids "todo-types.sumspec"
+}
+
 __atomics {
   Text = __text
   Count = __int
-  TodoId
 }
 
 __events {
@@ -17,24 +20,24 @@ __events {
 
 __init :: Core(Todos([]) * ItemsLeft(0))
 Core = Todos * ItemsLeft
-Todos = [Todo by TodoId]
+Todos = [Todo by ids.TodoId]
 Todo = Title * Completion
 Title = Text
 Completion = Active | Completed
 ItemsLeft = Count
 addTodo
-  .\ TodoId, Title
-   . id    , t
+  .\ ids.TodoId, Title
+   . id        , t
   :: Core => ItemsLeft(#n) // t != "" and not Todos[id] -> +Todos[id](t * Completion.Active) * ItemsLeft(n + 1)
 toggleTodo
-  .\ TodoId . id
+  .\ ids.TodoId . id
   :: Core
   => Todos[id](Completion.Active) * ItemsLeft(#n) -> Todos[id](Completion.Completed) * ItemsLeft(n - 1)
   => Todos[id](Completion.Completed) * ItemsLeft(#n) -> Todos[id](Completion.Active) * ItemsLeft(n + 1)
 toggleAll :: Core -> Core(Todos' * ItemsLeft')
 rename
-  .\ TodoId, Title
-   . id    , t
+  .\ ids.TodoId, Title
+   . id        , t
   :: Todos[id] => Title // t != "" -> t
-deleteTodo .\ TodoId . id :: Core => Todos[id] -> -Todos[id] * ItemsLeft'
+deleteTodo .\ ids.TodoId . id :: Core => Todos[id] -> -Todos[id] * ItemsLeft'
 clearCompleted :: Core => Todos -> -Todos[each](Completion.Completed)

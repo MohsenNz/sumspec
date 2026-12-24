@@ -12,12 +12,14 @@ declarations share a line.
 | Section | Contents | Required |
 | --- | --- | --- |
 | `__version` | Language version | No |
-| `__imports` | Base specs | No |
+| `__module` | Mark a stateless module | Modules only |
+| `__uses` | Modules | No |
+| `__imports` | Base specs | Applications only, optional |
 | `__annotations` | Annotation names | No |
 | `__atomics` | Atomic types | Yes, may be empty |
-| `__events` | Event names | Yes, may be empty |
-| `__init` | Initial state | Exactly one |
-| Type definitions | State types | As needed |
+| `__events` | Event names | Applications only, may be empty |
+| `__init` | Initial state | Exactly one per application |
+| Type definitions | Types | As needed |
 | `__inputs` | Reusable input types | No |
 | `__consts` | Named constants | No |
 | `__paths` | Named shared paths | No |
@@ -1109,7 +1111,7 @@ arguments: what the checker must understand is written in the language,
 not as an annotation.
 
 The annotations a spec uses are listed once in an `__annotations` block,
-after any `__imports` and before `__atomics`.
+after any `__uses` and `__imports` and before `__atomics`.
 A comment next to each name documents it:
 
 ```
@@ -1171,6 +1173,49 @@ The checker reports an annotation that isn't listed in `__annotations`
 (a spec without the block uses none), and a name listed twice. It
 doesn't check the arguments.
 
+## Stateless modules (__module and __uses)
+
+A module gives several files a common vocabulary. For example, a core
+and its UI can agree on what identifies a todo. The module declares the
+type once in `todo-types.sumspec`.
+
+```
+__version 1.0
+__module
+__atomics { TodoId }
+```
+
+Write `__module` immediately after the optional version. A module may
+have `__uses` and `__annotations`, then must have `__atomics` (which
+may be empty). Type definitions, `__consts` and `__patterns` follow in
+that order, each optional. Types may have defaults and annotations.
+The module has no state or behavior of its own. It cannot contain
+`__imports`, `__events`, `__init`, `__inputs`, `__paths`, projections
+or transitions. Check it independently with `sumspec check`. The rule
+that state types must be reachable from the root applies to applications.
+
+An application or another module brings in the definitions with `__uses`.
+Each entry pairs a lowercase qualifier with a quoted file path relative
+to the file containing the block. The qualifier must be unique across
+`__uses` and `__imports`. Write it before each type (including atomics),
+constant or named pattern declared in the module, as in `ids.TodoId`,
+`power.Level.Low`, `power.Minimum` or `power.Ready`. Annotation names
+remain local to the file declaring them. Each file sees only its direct
+dependencies. To use a dependency of a module, list it in `__uses` too.
+
+A type's identity comes from its declaration in the canonical module
+file. In the example below, `ids.TodoId` and `shared.TodoId` are the
+same type, so the UI can pass an identifier to the core. A declaration
+of `TodoId` in a different file would be a different type. Several
+paths through the dependency graph may reach the same module. Cycles
+are errors. A missing, invalid or wrong-kind file is reported at its
+entry in the importing file.
+
+An application can use module types for its root, state and event inputs.
+Values belong to the state holding them. A layer can update its own
+values of a module type. An occurrence inside a base's state still
+changes only through the base's events.
+
 ## Layered specs (__imports)
 
 An application often has a core, its data and the events that change it,
@@ -1182,17 +1227,19 @@ so several layers (a UI and a CLI) can share one base.
 
 ```
 -- todo-core.sumspec: the base
-__atomics { Text = __text  TodoId }
+__uses { ids "todo-types.sumspec" }
+__atomics { Text = __text }
 __events  { toggleTodo  clearCompleted }
 
 __init :: Core(ItemsLeft(0))
 
 Core       = Todos * ItemsLeft
-Todos      = [Todo by TodoId]
+Todos      = [Todo by ids.TodoId]
 Todo       = Title * Completion
 ...
 
 -- todo-ui.sumspec: a layer over it
+__uses { shared "todo-types.sumspec" }
 __imports {
   core "todo-core.sumspec"
 }
@@ -1205,13 +1252,13 @@ __init :: App(Filter.All)
 App    = Filter * core.Core
 Filter = All | Active | Completed
 
-toggleClicked .\ core.TodoId . id :: App -> App  >> core.toggleTodo(id)
+toggleClicked .\ shared.TodoId . id :: App -> App  >> core.toggleTodo(id)
 ```
 
 ### Import
 
 A spec lists its base specs in an optional `__imports` block at the start
-of the file, after the version if present. Each entry
+of the file, after any `__version` and `__uses`. Each entry
 is `name "file"`, and a comment next to it documents it:
 
 ```
@@ -1232,7 +1279,7 @@ patterns"); its named paths aren't visible.
 
 The base is checked on its own first. The layer reports one error on its
 entry in `__imports` when the file is missing, doesn't parse, or has errors. An
-import cycle is an error, and so is reaching one file through two imports
+import cycle is an error, and so is reaching one stateful base through two imports
 (`a` and `b` both importing `c`). A layer sees only the specs it imports,
 not their imports.
 
@@ -1254,7 +1301,7 @@ layer reads base data instead of copying it:
 
 ```
 startEditing
-  .\ core.TodoId . id
+  .\ shared.TodoId . id
   :: App => View.List * core.Core(core.Todos[id](core.Title#t))
          -> View.Editing(EditText(t) * id)
 ```

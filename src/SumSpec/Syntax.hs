@@ -72,6 +72,10 @@ data Spec = Spec
   { specVersion :: Maybe LanguageVersion
   -- ^ The version in @__version 1.0@; 'Nothing' without a header, which
   -- means 'SumSpec.Version.defaultVersion'.
+  , specModule :: Bool
+  -- ^ A stateless file marked with @__module@.
+  , specUses :: [Import]
+  -- ^ Module dependencies in @__uses@.
   , specImports :: [Import]
   -- ^ The base specs in @__imports { name "file" }@, in source order.
   , specAtomics :: [Atomic]
@@ -118,8 +122,7 @@ allDefinitions spec =
   let (initialAndTypes, rest) = splitDefinitions spec
   in  initialAndTypes <> concat [defs | (_, _, defs) <- declarationGroups spec] <> rest
 
--- | @core "todo-core.sumspec"@ in @__imports@: a base spec this spec layers
--- over. The names the base declares are written with the qualifier.
+-- | A qualified dependency in @__uses@ or @__imports@.
 data Import = Import
   { importName :: Name
   -- ^ The qualifier, @core@.

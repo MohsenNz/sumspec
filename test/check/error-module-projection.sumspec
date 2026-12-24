@@ -1,0 +1,3 @@
+__module
+__atomics { Id }
+View __from core.Id = Id

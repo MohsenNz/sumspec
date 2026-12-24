@@ -1,0 +1,6 @@
+test/check/error-module-ownership.sumspec:7:22:
+  |
+7 | flip :: v.Mode.On -> v.Mode.Off
+  |                      ^
+v.Mode occurs only inside a base's state. Fire a base event to change it
+

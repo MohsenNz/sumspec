@@ -269,10 +269,13 @@ document uri =
               , docSpec = spec
               , docModel = m
               , docOccurrences = occurrencesWith m spec
-              , docSources = M.fromList ((uriPath uri, source) : concatMap sources bases)
+              , docSources = foldl' sources (M.singleton (uriPath uri) source) bases
               }
   where
-    sources b = (baseFile b, baseSource b) : concatMap sources (baseBases b)
+    sources seen b
+      | M.member (baseFile b) seen = seen
+      | otherwise =
+          foldl' sources (M.insert (baseFile b) (baseSource b) seen) (baseBases b)
 
 -- | The source of the file a position is in: the document's, or a base's.
 sourceAt :: Document -> SourcePos -> Text

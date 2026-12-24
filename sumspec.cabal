@@ -22,6 +22,9 @@ extra-source-files:
   example/drone.sumspec
   example/git.sumspec
   example/inputs.sumspec
+  example/todo-types.sumspec
+  example/todo-core.sumspec
+  example/todo-ui.sumspec
   example/todomvc.sumspec
   spec/grammar.ebnf
   test/format/*.sumspec

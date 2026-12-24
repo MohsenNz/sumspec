@@ -57,7 +57,7 @@ completions source sourceAt spec m (Position line character) =
     -- Only what the checker accepts: the head is a type, each name after
     -- it a variant ('step'), and what follows a variant of the sum there.
     -- After a qualifier, core.: what the base declares.
-    AfterDot [q] | Just _ <- M.lookup q (modelImports m) -> qualified q
+    AfterDot [q] | Just _ <- M.lookup q (modelImports m <> modelModules m) -> qualified q
     AfterDot p -> fromMaybe [] $ do
       h : rest <- Just [Name (initialPos "") t | t <- qualify p]
       start <- M.lookup (nameText h) (modelTypes m)
@@ -72,14 +72,11 @@ completions source sourceAt spec m (Position line character) =
     LineStart ->
       [ item CompletionItemKind_Keyword k k Nothing Nothing
       | k <-
-          [ "__init"
-          , "__consts"
-          , "__patterns"
-          , "__paths"
-          , "__inputs"
-          , "__annotations"
-          , "__imports"
-          ]
+          ["__uses", "__consts", "__patterns", "__annotations"]
+            <> ( if specModule spec
+                   then []
+                   else ["__module", "__init", "__paths", "__inputs", "__imports"]
+               )
       ]
         <> [ item CompletionItemKind_Event name name (Just "listed in __events") Nothing
            | n <- specEvents spec
@@ -96,7 +93,7 @@ completions source sourceAt spec m (Position line character) =
     doc n = docComment (sourceAt (namePos n)) (namePos n)
     -- A path that starts with a qualifier starts with a base's type.
     qualify = \case
-      q : t : rest | Just _ <- M.lookup q (modelImports m) -> (q <> "." <> t) : rest
+      q : t : rest | Just _ <- M.lookup q (modelImports m <> modelModules m) -> (q <> "." <> t) : rest
       p -> p
     qualified q =
       [ item kind local local detail (doc n)
@@ -129,7 +126,8 @@ completions source sourceAt spec m (Position line character) =
           (doc (variantName (variantInfo v)))
       | v <- variantsAt m here
       ]
-    types = map typeItem (M.elems (modelTypes m))
+    visible name = T.count "." name <= 1
+    types = map typeItem (filter (visible . nameText . typeInfoName) (M.elems (modelTypes m)))
     typeItem t =
       item
         (typeKind (typeInfoShape t))
@@ -140,10 +138,12 @@ completions source sourceAt spec m (Position line character) =
     constants =
       [ item CompletionItemKind_Constant name name (Just (nameText (constType c))) Nothing
       | (name, c) <- M.toList (modelConsts m)
+      , visible name
       ]
     patterns =
       [ item CompletionItemKind_Function name name (Just "pattern") (doc (patternDefName d))
       | (name, d) <- M.toList (modelPatterns m)
+      , visible name
       ]
     -- The values named so far in the definition being written: each
     -- binding from the line where it starts (in column 1) to the cursor. Read
@@ -227,7 +227,8 @@ context before above
         | Just k <- blockKeyword l -> Just k
         | otherwise -> openBlock ls
     blockKeyword l =
-      case [k | k <- ["__atomics", "__events", "__annotations", "__imports"], opens k l] of
+      case [ k | k <- ["__atomics", "__events", "__annotations", "__imports", "__uses"], opens k l
+           ] of
         k : _ -> Just k
         [] -> Nothing
     opens k l = k `T.isInfixOf` l && "{" `T.isInfixOf` snd (T.breakOn k l)

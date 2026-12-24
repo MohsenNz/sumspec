@@ -1,0 +1,6 @@
+test/check/error-module-hidden.sumspec:4:10:
+  |
+4 | Hidden = common.Mode
+  |          ^
+common isn't imported, so common.Mode is unknown. List the module in __uses or the base in __imports
+

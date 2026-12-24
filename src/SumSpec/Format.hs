@@ -545,7 +545,7 @@ header h b = start <> entries True (endColumn start) (inside b)
     entries first col (x : xs) =
       let
         (row, rest) = case (key h, xs) of
-          ("__imports", file : more) -> ([x, file], more)
+          (word, file : more) | word `elem` ["__imports", "__uses"] -> ([x, file], more)
           ("__atomics", eq : t : more) | key eq == "=" -> ([x, eq, t], more)
           _ -> ([x], xs)
         blank = not first && not (null (leadingComments (gap x)))

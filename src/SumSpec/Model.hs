@@ -27,6 +27,7 @@ module SumSpec.Model
   , model
   , modelWith
   , basePatterns
+  , resolveAliases
   , qualifySpec
   , typeShape
   , typeBodyOf
@@ -89,6 +90,8 @@ data Model = Model
   -- ^ The annotations declared in @__annotations@.
   , modelRoot :: Maybe Name
   -- ^ The head of the first @__init@, the type of every state.
+  , modelModules :: Map Text BaseInfo
+  -- ^ Direct module qualifiers. These dependencies own no state.
   , modelImports :: Map Text BaseInfo
   -- ^ The base specs this spec imports, by qualifier.
   , modelBaseVariants :: Map Text [VariantInfo]
@@ -180,43 +183,90 @@ modelWith bases spec =
     , modelTypeDefs = M.union (modelTypeDefs own) (M.unions (map modelTypeDefs baseModels))
     , modelTypes = M.union (modelTypes own) (M.unions (map modelTypes baseModels))
     , modelConsts = M.union (modelConsts own) (M.unions (map modelConsts baseModels))
-    , modelPatterns = M.union (modelPatterns own) (basePatterns bases)
+    , modelPatterns = M.union (modelPatterns own) patterns
+    , modelModules =
+        M.fromList
+          [(baseName b, BaseInfo (baseFile b) Nothing) | b <- bases, specModule (baseSpec b)]
     , modelImports =
         M.fromListWith
           (\_ old -> old)
           [ ( baseName b
-            , BaseInfo (baseFile b) (modelRoot (ownModel (qualifySpec (baseName b) (baseSpec b))))
+            , BaseInfo (baseFile b) (modelRoot =<< M.lookup (baseName b) resolved)
             )
           | b <- bases
+          , not (specModule (baseSpec b))
           ]
     , modelBaseVariants = M.unionsWith (<>) (map modelVariants baseModels)
     , modelBaseEvents = M.unions (map modelEvents baseModels)
     }
   where
-    own = ownModel spec
+    own = ownModel (expansionSpec (expandSpecWith patterns spec))
     -- A base reads the patterns of its own bases, so each is expanded
     -- with every base's patterns.
-    baseModels =
-      [ ownModel (expansionSpec (expandSpecWith (basePatterns bases) b))
-      | b <- concatMap (flattenBase "") bases
-      ]
+    qualified = dependencies bases
+    patterns = M.unions (map (patternDefs . snd) qualified)
+    resolved =
+      M.fromList
+        [(q, ownModel (expansionSpec (expandSpecWith patterns b))) | (q, b) <- qualified]
+    baseModels = M.elems resolved
 
--- | Each base, and each base of a base, as the spec importing them sees
--- it: qualified with the names on the way (@core@, @core.lib@).
-flattenBase :: Text -> Base -> [Spec]
-flattenBase prefix (Base name _ _ sp subs) =
-  qualifySpec (prefix <> name) sp
-    : concatMap (flattenBase (prefix <> name <> ".")) subs
+-- Prefer direct qualifiers. A cached file has one baseFile even when
+-- reached through different relative paths. Its first route supplies the
+-- shared name used in every dependency's signatures and definitions.
+routes :: [Base] -> Map FilePath Text
+routes = visit M.empty . map (\b -> (baseName b, b))
+  where
+    visit seen [] = seen
+    visit seen ((q, b) : rest)
+      | M.member (baseFile b) seen = visit seen rest
+      | otherwise =
+          visit
+            (M.insert (baseFile b) q seen)
+            (rest <> [(q <> "." <> baseName child, child) | child <- baseBases b])
 
--- | The named patterns of a spec's bases, as the spec sees them: under
--- qualified names (@core.Ready@), their bodies qualified too. The
--- patterns of a base's own bases are there as well (@core.lib.P@), so
--- the bodies that use them expand, but no name a spec can write reaches
--- them.
+-- One entry for each direct alias, plus private dependencies reachable
+-- only through other files. Dotted internal qualifiers cannot be written.
+dependencies :: [Base] -> [(Text, Spec)]
+dependencies bases = walk S.empty [(baseName b, b) | b <- bases]
+  where
+    names = routes bases
+    walk _ [] = []
+    walk seen ((q, b) : rest)
+      | S.member q seen = walk seen rest
+      | otherwise =
+          let
+            children = baseBases b
+            prefix child = names M.! baseFile child
+            qualify n = case nameQualifier n >>= (\k -> find ((== k) . baseName) children) of
+              Just child -> n {nameText = prefix child <> "." <> nameLocal (nameText n)}
+              Nothing -> n {nameText = q <> "." <> nameText n}
+            qualified = qualifyWith qualify (baseSpec b)
+          in
+            (q, qualified) : walk (S.insert q seen) ([(prefix c, c) | c <- children] <> rest)
+
+-- Normalize multiple direct aliases in the checker only. Editor indices
+-- still see the exact qualifier written at each use.
+resolveAliases :: [Base] -> Spec -> Spec
+resolveAliases bases spec
+  | M.null aliases = spec
+  | otherwise = mapReferences rename spec
+  where
+    names = routes bases
+    aliases =
+      M.fromList
+        [ (baseName b, q)
+        | b <- bases
+        , specModule (baseSpec b)
+        , let q = names M.! baseFile b
+        , q /= baseName b
+        ]
+    rename n = case nameQualifier n >>= (\k -> M.lookup k aliases) of
+      Nothing -> n
+      Just q -> n {nameText = q <> "." <> nameLocal (nameText n)}
+
 basePatterns :: [Base] -> Map Text PatternDef
-basePatterns bases = M.unions (map patternDefs (concatMap (flattenBase "") bases))
+basePatterns = M.unions . map (patternDefs . snd) . dependencies
 
--- | The names a spec defines, as 'Model' holds them, without its bases.
 ownModel :: Spec -> Model
 ownModel spec =
   Model
@@ -242,6 +292,7 @@ ownModel spec =
           [EventInfo e (nameText (eventName e) `S.member` listed) | DefEvent e <- defs]
     , modelAnnotations = firsts id (fromMaybe [] (specAnnotations spec))
     , modelRoot = listToMaybe [headName p | DefInit _ p <- expandedDefs]
+    , modelModules = M.empty
     , modelImports = M.empty
     , modelBaseVariants = M.empty
     , modelBaseEvents = M.empty
@@ -299,20 +350,30 @@ ownModel spec =
 -- spec importing it to use; its paths are not: a path goes before @=>@, on
 -- a type of the base, which the importing spec can't write.
 qualifySpec :: Text -> Spec -> Spec
-qualifySpec q raw =
+qualifySpec q = qualifyWith (\n -> n {nameText = q <> "." <> nameText n})
+
+qualifyWith :: (Name -> Name) -> Spec -> Spec
+qualifyWith qualify raw =
+  (mapReferences qualify (expansionSpec (expandSpec raw)))
+    { specUses = []
+    , specImports = []
+    , specPathDefs = Nothing
+    }
+
+mapReferences :: (Name -> Name) -> Spec -> Spec
+mapReferences qn spec =
   spec
-    { specImports = []
-    , specAtomics = [a {atomicName = qn (atomicName a)} | a <- specAtomics spec]
+    { specAtomics = [a {atomicName = qn (atomicName a)} | a <- specAtomics spec]
     , specInputs = fmap (map qualifyType) <$> specInputs spec
     , specPatterns = fmap (map qualifyPattern) <$> specPatterns spec
-    , specPathDefs = Nothing
+    , specPathDefs =
+        fmap (map (\d -> d {pathDefBody = fmap headed (pathDefBody d)}))
+          <$> specPathDefs spec
     , specConsts = fmap (map qualifyConst) <$> specConsts spec
     , specEvents = map qn (specEvents spec)
     , specDefinitions = map definition (specDefinitions spec)
     }
   where
-    spec = expansionSpec (expandSpec raw)
-    qn (Name pos t) = Name pos (q <> "." <> t)
     qualifyStep (TypeStep t k vs) = TypeStep (qn t) (qualifyKey <$> k) vs
     qualifyKey = \case
       SiblingKey n -> SiblingKey (qn n)
@@ -336,7 +397,8 @@ qualifySpec q raw =
     -- A constant in a default is the base's, a variant its type's own.
     defaultValue = \case
       Default k (DefaultName (n :| []))
-        | nameText n `elem` [nameText (constName c) | DefConst c <- allDefinitions spec] ->
+        | nameQualifier n /= Nothing
+            || nameText n `elem` [nameText (constName c) | DefConst c <- allDefinitions spec] ->
             Default k (DefaultName (qn n :| []))
       d -> d
     typeExpr = \case
@@ -605,6 +667,12 @@ renderModel m =
       <> ["annotations"]
       <> ["  @" <> name | name <- M.keys (modelAnnotations m)]
       <> ["root " <> maybe "none" nameText (modelRoot m)]
+      <> ( if M.null (modelModules m)
+             then []
+             else
+               "uses"
+                 : ["  " <> q <> " : " <> T.pack (baseInfoFile b) | (q, b) <- M.toList (modelModules m)]
+         )
       <> ( if M.null (modelImports m)
              then []
              else

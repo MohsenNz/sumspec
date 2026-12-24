@@ -1,0 +1,6 @@
+__version 1.0
+__module
+-- Dependencies
+__uses{a "lib.sumspec" b "other.sumspec"}
+__atomics{}
+Pair=a.Id*b.Id

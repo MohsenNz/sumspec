@@ -1,0 +1,5 @@
+__uses { values "module-values.sumspec" }
+__atomics { }
+__events { }
+__init :: Core
+Core = values.Mode * values.Count

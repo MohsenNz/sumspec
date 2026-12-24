@@ -1,0 +1,6 @@
+test/check/error-module-distinct.sumspec:6:28:
+  |
+6 | set .\ b.Id . i :: a.Id -> i
+  |                            ^
+the target is a state of b.Id, but the source (line 6) is a state of a.Id; both sides of a transition are states of the same type
+

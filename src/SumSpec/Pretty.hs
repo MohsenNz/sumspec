@@ -72,6 +72,11 @@ renderSpec :: Spec -> Text
 renderSpec spec =
   T.unlines $
     maybe [] (\v -> ["__version " <> T.pack (renderVersion v), ""]) version
+      <> (if specModule spec then ["__module", ""] else [])
+      <> ( if null (specUses spec)
+             then []
+             else block "__uses" (map renderImport (specUses spec)) <> [""]
+         )
       <> (if null imports then [] else block "__imports" (map renderImport imports) <> [""])
       <> maybe
         []
@@ -79,8 +84,7 @@ renderSpec spec =
         annotations
       <> block "__atomics" (map renderAtomic atomics)
       <> [""]
-      <> block "__events" (map nameText events)
-      <> [""]
+      <> (if specModule spec then [] else block "__events" (map nameText events) <> [""])
       <> map renderDefinition initialAndTypes
       <> ["" | not (null initialAndTypes) && not (null (declarationGroups spec))]
       <> concat

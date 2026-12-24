@@ -1,11 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Reads a spec and the base specs it imports (see "Layered specs" in
+-- | Reads a spec and its modules and bases (see "Layered specs" in
 -- spec/sumspec.md). Each import's file is found relative to the importing
 -- file, read, parsed and checked on its own, with its own imports, before
 -- the importing spec is checked against it. Nothing here throws for an
 -- import: a file that can't be read, doesn't parse or makes a cycle is an
--- 'ImportResult' the checker reports on its entry in @__imports@.
+-- 'ImportResult' the checker reports on its entry in @__uses@ or @__imports@.
 module SumSpec.Load
   ( Loaded (..)
   , loadSpec
@@ -14,6 +14,8 @@ module SumSpec.Load
   ) where
 
 import Control.Exception (IOException, try)
+import Data.IORef
+import Data.Map.Strict qualified as M
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.IO qualified as T
@@ -52,42 +54,65 @@ loadSpec file = do
 loadImports :: FilePath -> Spec -> IO [Imported]
 loadImports file spec = do
   self <- canonical file
-  importsOf [(self, file)] file spec
+  cache <- newIORef M.empty
+  importsOf cache [(self, file)] file spec
 
--- | The imports of a spec, with the files on the way to it (innermost
--- first, canonical and as shown), to find a cycle.
-importsOf :: [(FilePath, FilePath)] -> FilePath -> Spec -> IO [Imported]
-importsOf stack importer spec = traverse load (specImports spec)
+-- Cache completed loads only. The active stack detects cycles independently
+-- of the qualifier or spelling used to reach a file.
+type Cache = IORef (M.Map FilePath ImportResult)
+
+importsOf :: Cache -> [(FilePath, FilePath)] -> FilePath -> Spec -> IO [Imported]
+importsOf cache stack importer spec =
+  (<>)
+    <$> traverse (load True) (specUses spec)
+    <*> traverse (load False) (specImports spec)
   where
-    load decl = Imported decl <$> result decl
-    result decl = do
+    load wantModule decl = do
       let shown = normalise (takeDirectory importer </> T.unpack (importPath decl))
       canon <- canonical shown
-      case break ((== canon) . fst) stack of
+      result <- case break ((== canon) . fst) stack of
         (inner, (_, start) : _) ->
           pure (ImportCycle (start : reverse (map snd inner) <> [shown]))
         (_, []) -> do
-          read' <- try (T.readFile shown)
-          case read' of
-            Left err -> pure (ImportUnreadable shown (reason err))
-            Right source -> case parseSpec shown source of
-              Left _ -> pure (ImportUnparsable shown)
-              Right base -> do
-                subs <- importsOf ((canon, shown) : stack) shown base
-                pure $ case [files | Imported _ (ImportCycle files) <- subs] of
-                  -- A cycle further on is this import's cycle too.
-                  files : _ -> ImportCycle files
-                  [] ->
-                    ImportLoaded
-                      (Base (nameText (importName decl)) shown source base (importedBases subs))
-                      (hasErrors (checkSpecWith subs shown source base))
-                      ((canon, shown) : concat [files | Imported _ (ImportLoaded _ _ files) <- subs])
+          cached <- M.lookup canon <$> readIORef cache
+          case cached of
+            Just found -> pure found
+            Nothing -> do
+              found <- readDependency canon shown
+              case found of
+                ImportLoaded {} -> modifyIORef' cache (M.insert canon found)
+                _ -> pure ()
+              pure found
+      pure $ Imported decl $ case result of
+        ImportLoaded b errors files
+          | specModule (baseSpec b) /= wantModule -> ImportWrongKind shown
+          | otherwise -> ImportLoaded (b {baseName = nameText (importName decl)}) errors files
+        other -> other
+    readDependency canon shown = do
+      sourceResult <- try (T.readFile shown)
+      case sourceResult of
+        Left err -> pure (ImportUnreadable shown (reason err))
+        Right source -> case parseSpec shown source of
+          Left _ -> pure (ImportUnparsable shown)
+          Right base -> do
+            subs <- importsOf cache ((canon, shown) : stack) shown base
+            pure $ case [files | Imported _ (ImportCycle files) <- subs] of
+              files : _ -> ImportCycle files
+              [] ->
+                ImportLoaded
+                  (Base "" shown source base (importedBases subs))
+                  (hasErrors (checkSpecWith subs shown source base))
+                  ( if specModule base
+                      then []
+                      else
+                        (canon, shown) : concat [files | Imported _ (ImportLoaded _ _ files) <- subs]
+                  )
     reason :: IOException -> Text
     reason err
       | isDoesNotExistError err = "no such file"
       | otherwise = T.pack (show err)
 
--- | The bases of the imports that loaded, for 'SumSpec.Model.modelWith'.
+-- | The modules and bases that loaded, for 'SumSpec.Model.modelWith'.
 importedBases :: [Imported] -> [Base]
 importedBases imports = [b | Imported _ (ImportLoaded b _ _) <- imports]
 

@@ -366,8 +366,8 @@ documentHighlightTests =
   , testCase "an imported type highlights uses in the current document" $ do
       highlights <- withServer $ do
         doc <- openDoc "example/todo-ui.sumspec" "sumspec"
-        highlightsAt doc (Position 34 37)
-      highlights @?= matches [range 34 35 44, range 57 21 30, range 68 20 29]
+        highlightsAt doc (Position 38 37)
+      highlights @?= matches [range 38 35 44, range 61 21 30, range 72 20 29]
   , testCase "operators and unresolved names have no highlights" $ do
       atOperator <- withNav $ \doc -> highlightsAt doc (Position 10 23)
       unresolved <- withServer $ do
@@ -483,15 +483,15 @@ hoverTests =
       (hover, def) <- withServer $ do
         doc <- openDoc "example/todo-core.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        (,) <$> getHover doc (Position 37 0) <*> getDefinitions doc (Position 42 5)
+        (,) <$> getHover doc (Position 40 0) <*> getDefinitions doc (Position 45 5)
       case hover of
         Just (Hover (InL (MarkupContent _ text)) _) ->
           assertBool
             "full signature"
-            ("addTodo\n  .\\ TodoId, Title\n   . id    , t" `T.isInfixOf` text)
+            ("addTodo\n  .\\ ids.TodoId, Title\n   . id        , t" `T.isInfixOf` text)
         _ -> assertBool "an event hover" False
       case def of
-        InL (Definition (InL location)) -> location._range @?= range 39 13 14
+        InL (Definition (InL location)) -> location._range @?= range 42 17 18
         _ -> assertBool "the second input binding" False
   , testCase "a value, with its type" $ hoverAt (Position 17 45) ["i : Id"]
   , testCase "nothing at an operator" $ do
@@ -532,6 +532,35 @@ layerTests =
   [ testCase "a layer over its base has no diagnostics" $ do
       diags <- diagnosticsOf "example/todo-ui.sumspec"
       diags @?= []
+  , testCase "module completion and definition use the declaring file" $ do
+      (items, defs, hover) <- withServer $ do
+        doc <-
+          createDoc
+            "example/module-user.sumspec"
+            "sumspec"
+            ( T.unlines
+                [ "__uses { ids \"todo-types.sumspec\" }"
+                , "__atomics { }"
+                , "__events { }"
+                , "__init :: App"
+                , "App = ids.TodoId"
+                ]
+            )
+        _ <- waitForDiagnostics
+        (,,)
+          <$> getCompletions doc (Position 4 10)
+          <*> getDefinitions doc (Position 4 12)
+          <*> getHover doc (Position 0 10)
+      map (._label) items @?= ["TodoId"]
+      case defs of
+        InL (Definition (InL (Location uri r))) -> do
+          assertBool "module file" ("todo-types.sumspec" `T.isSuffixOf` getUri uri)
+          r @?= range 7 2 8
+        _ -> assertBool "one module declaration" False
+      case hover of
+        Just (Hover (InL (MarkupContent _ description)) _) ->
+          assertBool "module qualifier" ("__uses" `T.isInfixOf` description)
+        _ -> assertBool "module hover" False
   , testCase "a base that can't be read is an error on its import" $ do
       diags <-
         diagnosticsOfText
@@ -542,11 +571,11 @@ layerTests =
       defs <- withServer $ do
         doc <- openDoc "example/todo-ui.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        getDefinitions doc (Position 34 37)
+        getDefinitions doc (Position 38 37)
       case defs of
         InL (Definition (InL (Location uri r))) -> do
           assertBool "in todo-core.sumspec" ("todo-core.sumspec" `T.isSuffixOf` getUri uri)
-          r @?= range 29 0 4
+          r @?= range 32 0 4
         _ -> assertBool "one location" False
   , testCase "a keyed projection's key goes to its base declaration" $ do
       defs <- withServer $ do
@@ -654,7 +683,6 @@ layerTests =
             , "Text"
             , "Title"
             , "Todo"
-            , "TodoId"
             , "Todos"
             , "addTodo"
             , "clearCompleted"
@@ -670,10 +698,10 @@ layerTests =
         getSemanticTokens doc
       case tokens of
         InL t ->
-          filter (\(l, c, _, _, _) -> l == 34 && c >= 33) (decode t)
-            @?= [ (34, 33, 1, "operator", [])
-                , (34, 35, 4, "namespace", [])
-                , (34, 40, 4, "type", [])
+          filter (\(l, c, _, _, _) -> l == 38 && c >= 33) (decode t)
+            @?= [ (38, 33, 1, "operator", [])
+                , (38, 35, 4, "namespace", [])
+                , (38, 40, 4, "type", [])
                 ]
         InR _ -> assertBool "no tokens" False
   ]
@@ -721,8 +749,10 @@ completionTests =
             , "__imports"
             , "__init"
             , "__inputs"
+            , "__module"
             , "__paths"
             , "__patterns"
+            , "__uses"
             , "go"
             ]
   , testCase "nothing in a comment" $ typing "-- App." ==> []

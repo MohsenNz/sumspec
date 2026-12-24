@@ -1,0 +1,6 @@
+__module
+__atomics { Id Number = __int }
+Mode = On | Off
+Count = Number __default Zero
+__consts { Zero = Count(0) }
+__patterns { Ready = Mode.On }

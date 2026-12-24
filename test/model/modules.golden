@@ -1,0 +1,18 @@
+types
+  outer.Box : product of v.Mode, v.Count
+  v.Count : newtype of v.Number, default v.Zero
+  v.Id : atomic
+  v.Mode : sum of On, Off
+  v.Number : atomic __int
+variants
+constants
+  v.Zero : v.Count
+patterns
+  outer.Active : outer.Box
+  v.Ready : v.Mode
+events
+annotations
+root outer.Box
+uses
+  outer : test/model/../check/module-nested.sumspec
+  v : test/model/../check/module-values.sumspec

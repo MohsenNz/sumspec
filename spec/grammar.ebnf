@@ -6,8 +6,16 @@
 (* ---------- Spec ---------- *)
 
 (* Sections occur in this order. The parser accepts fragments without
-   an initial state. The checker requires exactly one init_state. *)
-spec          = [ version_header ] , [ imports_block ] ,
+   an initial state. The checker requires one init_state per application. *)
+spec          = [ version_header ] , ( module | application ) ;
+
+module        = "__module" , [ uses_block ] , [ annotations_block ] ,
+                atomics_block , { type_def } , [ consts_block ] ,
+                [ patterns_block ] ;
+
+uses_block    = "__uses" , "{" , { import } , "}" ;
+
+application   = [ uses_block ] , [ imports_block ] ,
                 [ annotations_block ] , atomics_block , events_block ,
                 { init_state } , { type_def } , [ inputs_block ] ,
                 [ consts_block ] , [ paths_block ] , [ patterns_block ] ,
@@ -96,7 +104,7 @@ type_def      = UPPER , [ "__from" , type_path ] , [ default ] ,
    __init leaves it out. A literal, a variant of the type's sum (a path
    into an inline payload), or a constant of the type:
      __default 16    __default Closed    __default High.Partial         *)
-default       = "__default" , ( literal | UPPER , { "." , UPPER } ) ;
+default       = "__default" , ( literal | type_name , { "." , UPPER } ) ;
 
 (* A type definition's body: a newtype or a list may take its default
    after the term. *)
@@ -162,7 +170,7 @@ factor        = type_term , { annotation } ;
 type_term     = type_name
               | "[" , type_term , [ "by" , type_name ] , "]" ;
 
-(* A type of this spec, or of a base spec, qualified (core.Todos). *)
+(* A type of this spec, or of a module or base spec, qualified (core.Todos). *)
 type_name     = UPPER | QUPPER ;
 
 
@@ -397,7 +405,7 @@ CMP           = "==" | "!=" | "<=" | ">=" | "<" | ">" ;
 DISPATCH      = ">>" ;
 
 (* A qualified name is one token: no space around the ".". The LOWER
-   is a qualifier in __imports. *)
+   is a qualifier in __uses or __imports. Only a base has events. *)
 QUPPER        = LOWER , "." , UPPER ;
 QLOWER        = LOWER , "." , LOWER ;
 
@@ -527,7 +535,7 @@ character     = ? any Unicode character ? ;
      guard, each written once in its group, and bind no value. A source
      with alternatives is checked as one transition per alternative (per
      combination), and a guard pattern as an "or" of its alternatives;
-   - __init is written exactly once. Its head type is the root, the
+   - in an application __init is written exactly once. Its head type is the root, the
      type of every state; App is an ordinary name. Its pattern is checked
      like a target, but it's a whole new state with no input: it has no
      prime, no naming, no name and no element path. See "Initial state"
@@ -537,7 +545,7 @@ character     = ? any Unicode character ? ;
    - every defined type is the root or is
      reachable from it through newtypes, product factors, variant
      payloads, list elements and list keys. This rule does not apply
-     to atomics or definitions in __inputs. Event inputs do not count
+     to atomics, module types or definitions in __inputs. Event inputs do not count
      as paths from the root. Each imported spec is checked separately;
    - no type is both atomic and defined, and no type is defined twice;
    - a named constant has a known type, and its literal fits it (an
@@ -566,14 +574,16 @@ character     = ? any Unicode character ? ;
    - every event is listed in __events, and every name in __events has
      at least one transition; a reaction (a qualified event_def) isn't
      listed;
-   - imports (see "Layered specs" in sumspec.md): each qualifier is
-     imported once; the file exists, parses and checks with no errors
-     (else one error on its entry); no import cycle, and no file
-     reached through two imports. A qualified name has an imported
-     qualifier and is declared in that base; the base's own imports
-     aren't visible. Only the first name of a path is qualified, and a
-     base variant is reached only through its qualified type;
-   - in a spec with imports, the root is a product with each base's root
+   - modules have no root or projections. Each __uses entry names a
+     module and each __imports entry an application. Qualifiers are
+     unique across both blocks. Each file exists, parses and checks on
+     its own (else one error on its entry). Dependencies are acyclic.
+     Only modules may be reached through several imports. A module type
+     is identified by its canonical file and declaration. Values belong
+     to the state holding them. Only direct dependencies are visible.
+     Only the first name of a path is qualified. A variant of an imported
+     type is reached through its qualified type;
+   - in a spec with __imports, the root is a product with each base's root
      as a factor, and a base's root is used nowhere else;
    - no target and no __init writes inside a base's root (no pattern
      headed by it there, primed or not). See "The base's state" in

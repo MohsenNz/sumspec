@@ -1,0 +1,7 @@
+types
+  TodoId : atomic
+variants
+constants
+events
+annotations
+root none

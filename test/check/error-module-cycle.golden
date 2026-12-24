@@ -1,0 +1,6 @@
+test/check/error-module-cycle.sumspec:2:17:
+  |
+2 | __uses { cyclic "./error-module-cycle.sumspec" }
+  |                 ^
+importing ./error-module-cycle.sumspec makes a cycle: test/check/error-module-cycle.sumspec imports test/check/error-module-cycle.sumspec; module dependencies must be acyclic
+

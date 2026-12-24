@@ -1,0 +1,7 @@
+__uses { v "module-values.sumspec" }
+__imports { core "base-module.sumspec" }
+__atomics { }
+__events { flip }
+__init :: App(v.Ready)
+App = v.Mode * core.Core
+flip :: v.Mode.On -> v.Mode.Off

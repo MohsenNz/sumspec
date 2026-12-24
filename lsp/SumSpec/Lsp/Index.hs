@@ -73,7 +73,7 @@ occurrences spec = occurrencesWith (model spec) spec
 occurrencesWith :: Model -> Spec -> [Occurrence]
 occurrencesWith env spec =
   sortOn (position . occName) $
-    [define KQualifier (importName i) | i <- specImports spec]
+    [define KQualifier (importName i) | i <- specUses spec <> specImports spec]
       <> [define KType (atomicName a) | a <- specAtomics spec]
       <> [ use KEvent n (eventName . eventInfo <$> M.lookup (nameText n) (modelEvents env))
          | n <- specEvents spec

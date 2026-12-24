@@ -132,12 +132,15 @@ describe source spec m kind occName' target = case kind of
     pure [code (renderDefinition (DefPath d)), "Named shared path."]
   KAnnotation -> pure [code ("@" <> nameText target)]
   KQualifier -> do
-    b <- M.lookup (nameText target) (modelImports m)
+    b <- M.lookup (nameText target) (modelImports m <> modelModules m)
     pure
       [ code (nameText target <> " \"" <> T.pack (baseInfoFile b) <> "\"")
-      , "Base spec, in `__imports`"
-          <> maybe "" (\r -> ", whose root is `" <> nameText r <> "`") (baseInfoRoot b)
-          <> "."
+      , if M.member (nameText target) (modelModules m)
+          then "Stateless module, in `__uses`."
+          else
+            "Base spec, in `__imports`"
+              <> maybe "" (\r -> ", whose root is `" <> nameText r <> "`") (baseInfoRoot b)
+              <> "."
       ]
   KValue ->
     pure

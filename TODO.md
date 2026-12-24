@@ -107,9 +107,11 @@ update before any code:
 - [x] Layered specs (core and UI): `__imports`, qualified names, events
       that dispatch base events (`>>`) or react to them (see "Layered
       specs" in `spec/sumspec.md`).
+- [x] Stateless modules (`__module` and `__uses`), shared type identity,
+      qualified constants and patterns, and editor support.
 - [ ] Layered specs, more: occurrences and the "never dispatched"
-      warning, several dispatches, modules (shared bases, transitive
-      dispatch, `as`), splitting the drone example (see "Layered specs,
+      warning, several dispatches, shared bases, transitive
+      dispatch, `as`, splitting the drone example (see "Layered specs,
       more" in `spec/proposals.md`).
 - [x] A dispatch's source implies its event's sources: an error when the
       source can hold in some state where the event can't happen, not

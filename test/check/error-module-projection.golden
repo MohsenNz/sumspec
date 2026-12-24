@@ -1,0 +1,6 @@
+test/check/error-module-projection.sumspec:3:1:
+  |
+3 | View __from core.Id = Id
+  | ^
+a stateless module cannot declare a projection
+

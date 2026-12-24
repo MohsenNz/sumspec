@@ -1,0 +1,4 @@
+__uses { v "../check/module-values.sumspec" outer "../check/module-nested.sumspec" }
+__atomics { }
+__events { }
+__init :: outer.Active

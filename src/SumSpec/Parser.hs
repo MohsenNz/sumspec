@@ -115,6 +115,8 @@ spec = do
     initial version =
       Spec
         { specVersion = version
+        , specModule = False
+        , specUses = []
         , specImports = []
         , specAtomics = []
         , specEvents = []
@@ -132,11 +134,11 @@ spec = do
       case nextBlock of
         Just ((section, updated), (start, info)) -> do
           when (section `elem` seen) $ failAt offset (section <> " is written twice")
-          checkOrder offset seen section
-          let block = (start, info {blockIsImports = section == "__imports"})
+          checkSection current offset seen section
+          let block = (start, info {blockIsImports = section `elem` ["__imports", "__uses"]})
           B.second (block :) <$> go (section : seen) updated Nothing
         Nothing -> do
-          case filter (`notElem` seen) ["__atomics", "__events"] of
+          case filter (`notElem` seen) ("__atomics" : ["__events" | not (specModule current)]) of
             [] -> pure ()
             missing ->
               failAt
@@ -153,12 +155,18 @@ spec = do
                     DefInit {} -> "__init"
                     DefEvent {} -> "event definitions"
                     _ -> "type definitions"
-              checkOrder offset seen section
+              checkSection current offset seen section
               let
                 updated = current {specDefinitions = d : specDefinitions current}
                 seen' = if section `elem` seen then seen else section : seen
               B.second (block :) <$> go seen' updated (Just saved)
             Left err -> B.first (B.second (err :)) <$> go seen current Nothing
+    checkSection current offset seen section
+      | specModule current
+      , section
+          `elem` ["__imports", "__events", "__init", "__inputs", "__paths", "event definitions"] =
+          failAt offset (section <> " cannot appear in a stateless module")
+      | otherwise = checkOrder offset seen section
     -- An error at the very start of a definition has lost the hints of
     -- the one before it ('withRecovery' catches it before they are
     -- added), so it would not say what could have continued that
@@ -219,7 +227,9 @@ checkOrder offset (previous : _) current
       failAt offset (current <> " must come before " <> previous)
   where
     order =
-      [ "__imports"
+      [ "__module"
+      , "__uses"
+      , "__imports"
       , "__annotations"
       , "__atomics"
       , "__events"
@@ -236,7 +246,9 @@ checkOrder _ _ _ = pure ()
 headerBlock :: Spec -> Parser (String, Spec)
 headerBlock current =
   choice
-    [ header "__imports" importsBlock (\i -> current {specImports = i})
+    [ hidden (header "__module" (keyword "__module") (const current {specModule = True}))
+    , hidden (header "__uses" (importsBlock "__uses") (\i -> current {specUses = i}))
+    , header "__imports" (importsBlock "__imports") (\i -> current {specImports = i})
     , header "__annotations" annotationsBlock (\a -> current {specAnnotations = Just a})
     , header "__atomics" atomicsBlock (\a -> current {specAtomics = a})
     , header "__events" eventsBlock (\e -> current {specEvents = e})
@@ -279,8 +291,8 @@ parseDeclarationBlock = parse $ do
   pure (DeclarationBlock opening entries closing)
 
 -- imports_block = "__imports" , "{" , { import } , "}" ;
-importsBlock :: Parser [Import]
-importsBlock = keyword "__imports" *> braces (many importEntry)
+importsBlock :: Text -> Parser [Import]
+importsBlock word = keyword word *> braces (many importEntry)
 
 -- import = LOWER , STRING ;
 importEntry :: Parser Import
@@ -408,7 +420,7 @@ typeDef = do
     _ -> pure (before <|> after)
   pure (TypeDef name dflt (notes <> notes') body from)
 
--- default = "__default" , ( literal | UPPER , { "." , UPPER } ) ;
+-- default = "__default" , ( literal | type_name , { "." , UPPER } ) ;
 defaultValue :: Parser Default
 defaultValue = do
   pos <- getSourcePos
@@ -416,7 +428,7 @@ defaultValue = do
   Default (Name pos "__default")
     <$> choice
       [ uncurry DefaultLiteral <$> (numberLiteral <|> stringLiteral)
-      , DefaultName <$> ((:|) <$> upperName <*> many (symbol "." *> upperName))
+      , DefaultName <$> ((:|) <$> typeName <*> many (symbol "." *> upperName))
       ]
     <?> "default value: a literal, a variant or a constant"
 
