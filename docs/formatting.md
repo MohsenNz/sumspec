@@ -126,15 +126,23 @@ Use one space before a nested or source pattern binding, as in
 `Id #id` and `Row(Title #title * Status #status)`. Keep `#` attached to
 the name. A bare binding inside parentheses stays compact, as in `Count(#n)`.
 
-Consecutive one-line `:: Source -> Target` transitions stay together.
-One empty line separates all other pairs of transitions.
+The formatter aligns `->` within consecutive one-line `:: Source -> Target`
+transitions and within consecutive one-line `// condition -> Target` guards.
+A blank line, a standalone comment or a multiline entry starts a new group.
+If padding would push any line past 85 characters, the group keeps single
+spaces before its arrows. One empty line separates other transitions.
 
 ```sumspec
 advance
-  :: Draft -> Pending
+  :: Draft   -> Pending
   :: Pending -> Approved
 
   :: Order => Approved -> Shipped
+
+review
+  :: Pending
+  // amount > 100 -> Escalated
+  // otherwise    -> Approved
 ```
 
 When a shared path has multiple `=>` branches, each branch starts on a new

@@ -1,0 +1,13 @@
+__atomics {
+}
+
+__events {
+}
+
+Choice
+  = A
+  -- First
+
+
+  -- Second
+  | B

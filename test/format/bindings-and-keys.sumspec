@@ -1,0 +1,7 @@
+__atomics {
+}
+
+__events {
+}
+
+e .\ core.Id . i :: D(Count(#n) * Items#xs[i] * Rows[each #r]) -> G

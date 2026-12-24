@@ -1,0 +1,17 @@
+__atomics {
+}
+
+__events {
+}
+
+go
+  :: A -> B
+
+  -- next
+  :: Longer -> C
+  :: X      -> Y
+
+  :: Longest
+  -> D
+
+  :: Z -> E

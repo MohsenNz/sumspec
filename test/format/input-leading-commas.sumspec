@@ -1,0 +1,7 @@
+__atomics {
+}
+
+__events {
+}
+
+send .\ AttemptId, CheckoutId, LineSnapshot, Provider, TenderAmount(#amount), ProviderContext . id, owner, snapshot, provider, _, context :: A -> B

@@ -312,6 +312,10 @@ may break existing specs or change their meaning.
 
 ### Tool
 
+- The formatter aligns arrows in consecutive one-line transitions and
+  guards. Blank lines, standalone comments and multiline entries separate
+  alignment groups.
+
 - The formatter preserves one blank line between groups of definitions
   and aligns each group independently.
 

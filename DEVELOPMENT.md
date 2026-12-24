@@ -94,12 +94,20 @@ completion and semantic highlighting. For Neovim, see the
 cabal test
 ```
 
-The tests are golden tests over three corpora of small specs:
-`test/parse/` (the canonical form or the parse error), `test/check/`
-(`OK` or the type errors) and `test/model/` (the resolved model). The
-example specs are cases in each. To add
-or update cases, run `cabal test --test-options=--accept`, then read
-every new or changed golden file before keeping it.
+The core suite discovers `.sumspec` files in four directories. Each file
+has a matching `.golden` file with the expected output.
+
+- `test/format/` holds formatter inputs and expected layouts. The suite also
+  checks that formatting preserves syntax and that a second pass changes
+  nothing. Width tests that generate exact character counts live in
+  `test/Main.hs`.
+- `test/parse/` checks the canonical form or the parse error.
+- `test/check/` checks for `OK` or the expected diagnostics.
+- `test/model/` checks the resolved model.
+
+The example specs are also parse, check and model cases. To add or update
+golden files, run `cabal test sumspec-test --test-options=--accept`, then
+review every new or changed golden file.
 
 The language server has its own suite, `cabal test sumspec-lsp-test`,
 which drives the server with `lsp-test`.

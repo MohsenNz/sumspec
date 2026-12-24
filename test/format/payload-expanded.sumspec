@@ -1,0 +1,12 @@
+__atomics {
+}
+
+__events {
+}
+
+Mode
+  = Present
+      ( X
+      * Y
+      )
+  | Absent

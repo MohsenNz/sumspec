@@ -1,0 +1,9 @@
+__atomics {
+}
+
+__events {
+}
+
+e
+  :: A -> B
+  :: C -> D

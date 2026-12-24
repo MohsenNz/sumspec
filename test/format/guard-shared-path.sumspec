@@ -1,0 +1,13 @@
+__atomics {
+}
+
+__events {
+}
+
+show
+  .\ View . s
+  :: App
+  => View.Home
+  // s == View.Sales -> View.Sales
+  // s == View.Corrections -> View.Corrections
+  // otherwise -> View.Home

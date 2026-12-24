@@ -1,0 +1,7 @@
+__atomics {
+}
+
+__events {
+}
+
+Completion = Active | Completed

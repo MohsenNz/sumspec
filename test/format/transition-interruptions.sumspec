@@ -1,0 +1,15 @@
+__atomics {
+}
+
+__events {
+}
+
+e
+  :: A -> B
+
+  :: C // n > 0 -> D
+
+  :: E -> F >> core.go
+
+  :: G -> H
+  :: I -> J

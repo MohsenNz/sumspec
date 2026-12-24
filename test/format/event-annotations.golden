@@ -1,0 +1,13 @@
+__atomics {
+}
+
+__events {
+}
+
+send
+  .\ Id . i
+  :: Source
+  -> Target
+  >> core.receive(i)
+  @tag "first annotation"
+  @tag "second annotation"

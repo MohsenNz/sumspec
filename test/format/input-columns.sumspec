@@ -1,0 +1,8 @@
+__atomics {
+}
+
+__events {
+}
+
+e .\ A,Long,C . alpha,b,c :: D(E#e * F#f)
+  -> G

@@ -612,42 +612,82 @@ eventLayout ns
   , fits Patterns 0 first
   , validClause first
   , all validContinuation rest =
-      flat Patterns first <> foldMap render rest
+      renderClauses (flat Patterns first) rest
   | otherwise = renderTransitions
   where
     (headRow, body) = break ((== "::") . key) ns
     transitions = splitBefore ((== "::") . key) body
     isBranch = (== "=>") . key
     heading = eventHeading headRow
-    render r = line 2 r <> flow Patterns 2 2 r
     renderTransitions = renderGroup transition heading transitions
     -- A shared path starts a fresh group. Each branch can wrap independently.
     transition r = case splitBefore isBranch r of
       path : branches@(_ : _ : _) ->
-        (False, renderGroup branch (flow Patterns 2 2 path) branches)
-      _ -> (map key (filter operator r) == ["->"], renderPart r)
-    branch r = (True, renderPart r)
+        renderGroup renderPart (flow Patterns 2 2 path) branches
+      _ -> renderPart r
     renderPart r = case transitionRows r of
       [] -> ""
-      row : rows -> flow Patterns 2 2 row <> foldMap render rows
-    -- Only plain transitions can group, but any single-line branch can.
-    renderGroup layout prefix = snd . foldl (appendPart layout) (Nothing, prefix)
-    appendPart layout (previous, acc) r =
+      row : rows -> renderClauses (flow Patterns 2 2 row) rows
+    renderClauses prefix = foldl appendClause prefix . alignArrows (flow Patterns 2 2)
+    appendClause acc (r, bodyText) =
       let
-        (canGroup, bodyText) = layout r
-        simple = canGroup && not (T.any (== '\n') bodyText)
+        notes = firstGap r
+        before = case r of
+          n : _
+            | key n == "//" ->
+                breakLine
+                  (lineBreaks notes > 1 && null (leadingComments notes))
+                  2
+                  (endColumn acc)
+                  notes
+          _ -> line 2 r
+      in
+        acc <> before <> bodyText
+    -- Only plain transitions can group, but any single-line branch can.
+    plain r = map key (filter operator r) == ["->"]
+    renderGroup layout prefix = snd . foldl appendPart (Nothing, prefix) . alignArrows layout
+    appendPart (previous, acc) (r, bodyText) =
+      let
+        simple = (any isBranch (take 1 r) || plain r) && not (T.any (== '\n') bodyText)
         notes = firstGap r
         blank = case previous of
           Nothing -> False
-          Just wasSimple -> not (wasSimple && simple && null (leadingComments notes))
+          Just wasSimple ->
+            not (wasSimple && simple && null (leadingComments notes))
+              || (plain r && lineBreaks notes > 1)
       in
         (Just simple, acc <> breakLine blank 2 (endColumn acc) notes <> bodyText)
+    alignArrows _ [] = []
+    alignArrows layout (r : rs)
+      | eligible r =
+          let
+            (more, rest) = span continues rs
+            rows = r : more
+            cells = map arrowCells rows
+            col = maximum (map (T.length . fst) cells)
+            padded = [T.justifyLeft col ' ' lhs <> " " <> rhs | (lhs, rhs) <- cells]
+            outputRows
+              | all ((<= width - 2) . T.length) padded = padded
+              | otherwise = map (flat Patterns) rows
+          in
+            zip rows outputRows <> alignArrows layout rest
+      | otherwise = (r, layout r) : alignArrows layout rs
+      where
+        eligible row@(n : rest) = elem (key n) ["::", "//"] && plain rest && fits Patterns 2 row
+        eligible [] = False
+        continues row =
+          let notes = firstGap row
+          in  lineBreaks notes < 2 && null (leadingComments notes) && eligible row
+        -- A quoted "->" stays inside its operand.
+        arrowCells row =
+          let (lhs, rhs) = break ((== "->") . key) row
+          in  (flat Patterns lhs, flat Patterns rhs)
     transitionRows r
       | fits Patterns 2 r && not (any annotation r) = [r]
-      | rows <- splitBefore newClause r
-      , all validContinuation rows =
-          rows
-      | otherwise = splitBefore operator r
+      | otherwise = concatMap wrapClause (splitBefore newClause r)
+    wrapClause row
+      | validContinuation row = [row]
+      | otherwise = splitBefore operator row
     -- Keep an existing clause on one line, including an inline guard.
     -- A shared path and its branch may share a line only with the target.
     validContinuation [] = False

@@ -91,7 +91,7 @@ toggleTodo
 
 toggleAll
   :: ToggleAll.NotAllDone -> ToggleAll.AllDone
-  :: ToggleAll.AllDone -> ToggleAll.NotAllDone
+  :: ToggleAll.AllDone    -> ToggleAll.NotAllDone
 
 startEditing
   .\ TodoId . id

@@ -1,0 +1,9 @@
+__atomics {
+}
+
+__events {
+}
+
+go :: A -> B
+
+stop :: B -> A

@@ -1,0 +1,11 @@
+__atomics {
+}
+
+__events {
+}
+
+__init
+  :: Mode.Present
+      ( X(1)
+      * Y([])
+      )

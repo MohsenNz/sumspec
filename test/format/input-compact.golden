@@ -1,0 +1,7 @@
+__atomics {
+}
+
+__events {
+}
+
+go .\ Id . i :: A -> B

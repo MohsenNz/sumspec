@@ -1,0 +1,13 @@
+__atomics {
+}
+
+__events {
+}
+
+__patterns {
+  Pair
+    = Both
+        ( A
+        * B
+        )
+}

@@ -1,0 +1,11 @@
+__atomics {
+}
+
+__events {
+}
+
+A  = X
+BB = Y
+
+CCC = X
+D   = Y

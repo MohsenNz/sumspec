@@ -1,0 +1,9 @@
+__atomics {
+}
+
+__events {
+}
+
+LogTag  -- source
+  = Link  -- link
+  | Mavlink  -- traffic

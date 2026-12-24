@@ -1,0 +1,9 @@
+__atomics {
+}
+
+__events {
+}
+
+Central
+  = Account
+  * Enrollment

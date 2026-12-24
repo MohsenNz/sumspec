@@ -80,6 +80,8 @@ The plan is in `docs/lsp.md`. In order:
 - [ ] Rename across files: a base's name used by the specs that import it.
 - [x] Preserve blank lines between groups of top-level definitions.
 - [x] Comment-preserving formatting through `sumspec fmt` and the language server.
+- [x] Move handwritten formatter layouts into `test/format/` golden tests.
+- [x] Align arrows in groups of one-line transitions and guards.
 - [x] Wrap long input lists with leading commas and compact bindings.
 - [x] Preserve valid layouts and check formatting in CI for the examples and Parvaz specs.
 - [ ] {Optional, later} A tree-sitter grammar.

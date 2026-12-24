@@ -1,0 +1,14 @@
+__atomics {
+}
+
+__events {
+}
+
+e
+  :: A
+  => B -> C  -- first
+
+  -- second
+  => D
+  // n > 0
+  -> E

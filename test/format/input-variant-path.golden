@@ -1,0 +1,10 @@
+__atomics {
+}
+
+__events {
+}
+
+go
+  .\ Id, State.Ready
+   . i , _
+  :: A -> B

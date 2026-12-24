@@ -1,0 +1,9 @@
+__atomics {
+}
+
+__events {
+}
+
+Mode
+  = A X
+  | B

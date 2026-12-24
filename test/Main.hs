@@ -1,7 +1,9 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Golden tests over two corpora of spec files.
+-- | Golden tests over spec files.
 --
+-- test/format/: each case holds the input and its golden file holds the
+-- expected layout. We also check syntax preservation and idempotence.
 -- test/parse/: the golden file next to each case holds the spec printed
 -- back in canonical form, or the parse error.
 -- test/check/: the golden file holds "OK", or the type errors.
@@ -10,7 +12,7 @@
 -- Agreement: in every spec the checker accepts, every path resolves in
 -- the model, and the strict rule ('step') reads it as the lenient
 -- resolver does.
--- The example specs in example/ are cases in both, with their golden
+-- The example specs in example/ are parse, check and model cases, with their golden
 -- files in those directories.
 --
 -- Run with @cabal test --test-options=--accept@ to regenerate, then
@@ -65,7 +67,7 @@ main = do
                 )
           ]
       , formatCLI
-      , formatLayouts
+      , generatedLayouts
       , sectionOrderTests
       , testGroup "format width" [formatWidth n | n <- [84 .. 86]]
       , testGroup "parse" [golden parseOnce c | c <- parseCases]
@@ -152,95 +154,12 @@ sectionOrderTests =
             Right _ -> assertBool "accepted out-of-order declarations" valid
 
 -- Keep intentional line breaks while normalizing spacing and wrapping.
-formatLayouts :: TestTree
-formatLayouts =
+-- Width boundaries are easier to specify with exact character counts.
+generatedLayouts :: TestTree
+generatedLayouts =
   testGroup
-    "format layouts"
-    [ same
-        "header spacing and definition alignment"
-        "__atomics{A B} __events{go stop} X=A LongOne=B"
-        "__atomics\n{ A\n\n B }\n\n__events {go\n stop}\nX = A\nLongOne = B"
-    , preserve "short inline sum" "Completion = Active | Completed"
-    , preserve "short expanded sum" "Completion\n  = Active\n  | Completed"
-    , preserve
-        "preserve manually aligned comments on a sum and its variants"
-        ( T.intercalate
-            "\n"
-            [ "LogTag       -- the part of the app that wrote it"
-            , "  = Link     -- the link opening, failing, closing"
-            , "  | Mavlink  -- the app's exchange with the aircraft"
-            , "  | Vehicle  -- the aircraft's own words"
-            , "  | Storage  -- saved missions and devices"
-            , "  | Basemap  -- the basemap's tiles"
-            , "  | Crash    -- the app stopped; written before it went"
-            ]
-        )
-    , preserve
-        "leave unaligned comments unaligned"
-        "LogTag  -- source\n  = Link  -- link\n  | Mavlink  -- traffic"
-    , canonical
-        "keep the comment column when the code changes width"
-        "LogTag       -- source\n  =Link      -- link\n             -- continued\n  | Mavlink  -- traffic"
-        "LogTag       -- source\n  = Link     -- link\n             -- continued\n  | Mavlink  -- traffic"
-    , preserve "padding after an annotation" "A = B @tag value     -- note"
-    , preserve "short expanded product" "Central\n  = Account\n  * Enrollment"
-    , preserve
-        "expanded payload"
-        "Mode\n  = Present\n      ( X\n      * Y\n      )\n  | Absent"
-    , preserve "compact initial state" "__init :: Mode.Present(X(1) * Y([]))"
-    , canonical
-        "expand even a short multiline initial state below its header"
-        "__init :: Mode.Present(\n    X(1)\n  * Y([])\n  )"
-        "__init\n  :: Mode.Present\n      ( X(1)\n      * Y([])\n      )"
-    , canonical
-        "align boolean operators under the first guard operand"
-        "go\n  :: App\n  // ids.len > 0\n    and due > 0\n    and not Writeoffs[checkout]\n    or done == 1\n  -> App"
-        "go\n  :: App\n  // ids.len > 0\n     and due > 0\n     and not Writeoffs[checkout]\n     or done == 1\n  -> App"
-    , preserve
-        "separate comment paragraphs"
-        "-- A title\n\n-- Details\n-- More details\nX = A"
-    , canonical
-        "one empty line between indented comment paragraphs"
-        "Choice\n  = A\n  -- First\n\n\n  -- Second\n  | B"
-        "Choice\n  = A\n  -- First\n\n  -- Second\n  | B"
-    , canonical
-        "space the binding dot but keep variant and qualifier dots tight"
-        "go .\\ core.State.Ready.x::A -> B"
-        "go .\\ core.State.Ready . x :: A -> B"
-    , canonical
-        "a variant path before the binding row"
-        "go .\\ Id,State.Ready.i,_ :: A -> B"
-        "go\n  .\\ Id, State.Ready\n   . i , _\n  :: A -> B"
-    , canonical "compact one input" "go.\\Id.i::A -> B" "go .\\ Id . i :: A -> B"
-    , canonical
-        "a single binding stays with its input"
-        "go\n  .\\ Id\n   . i\n  :: A -> B"
-        "go\n  .\\ Id . i\n  :: A -> B"
-    , preserve "one-line unnamed input" "f .\\ A . _ :: B -> C"
-    , canonical
-        "move an unnamed input above a split transition"
-        "e .\\ A . _\n  :: B\n  -> C"
-        "e\n  .\\ A . _\n  :: B\n  -> C"
-    , canonical
-        "move an input above a one-line transition"
-        "e .\\ A . a\n  :: B -> C"
-        "e\n  .\\ A . a\n  :: B -> C"
-    , canonical
-        "move an input when only the target starts a new line"
-        "e .\\ A . a :: B\n  -> C"
-        "e\n  .\\ A . a\n  :: B\n  -> C"
-    , preserve
-        "expanded event"
-        "login\n  .\\ Token . t\n  :: A\n  => B // n < Limit\n  -> C"
-    , canonical
-        "align input columns and space nested bindings"
-        "e .\\ A,Long,C . alpha,b,c :: D(E#e * F#f)\n  -> G"
-        "e\n  .\\ A    , Long, C\n   . alpha, b   , c\n  :: D(E #e * F #f)\n  -> G"
-    , canonical
-        "use leading commas for long inputs and compact bindings"
-        "send .\\ AttemptId, CheckoutId, LineSnapshot, Provider, TenderAmount(#amount), ProviderContext . id, owner, snapshot, provider, _, context :: A -> B"
-        "send\n  .\\ AttemptId\n   , CheckoutId\n   , LineSnapshot\n   , Provider\n   , TenderAmount(#amount)\n   , ProviderContext\n   . id, owner, snapshot, provider, _, context\n  :: A -> B"
-    , let a = T.replicate 77 "A"
+    "generated layouts"
+    [ let a = T.replicate 77 "A"
       in  canonical
             "aligned inputs fit at exactly 85 columns"
             ("go .\\ " <> a <> ", B . x, y :: A -> B")
@@ -256,64 +175,8 @@ formatLayouts =
             ("go .\\ A, B . " <> x <> ", y :: A -> B")
             ("go\n  .\\ A\n   , B\n   . " <> x <> "\n   , y\n  :: A -> B")
     , preserve
-        "keep input comments with their rows"
-        "copy\n  .\\ Id, Id  -- pair\n   . old, new  -- names\n  :: A -> B"
-    , canonical
-        "leave bare bindings and element keys intact"
-        "e .\\ core.Id . i :: D(Count(#n) * Items#xs[i] * Rows[each #r]) -> G"
-        "e .\\ core.Id . i :: D(Count(#n) * Items #xs[i] * Rows[each #r]) -> G"
-    , canonical
-        "separate expanded and compact transitions by one blank line"
-        "e\n  :: A\n  => B\n  -> C\n  :: D\n  => E\n  -> F\n\n\n  :: G -> H\n  :: I => J -> K"
-        "e\n  :: A\n  => B\n  -> C\n\n  :: D\n  => E\n  -> F\n\n  :: G -> H\n\n  :: I => J -> K"
-    , canonical
-        "group simple transitions even when the event fits on one line"
-        "e :: A -> B :: C -> D"
-        "e\n  :: A -> B\n  :: C -> D"
-    , canonical
-        "only adjacent single-line source and target pairs share a group"
-        "e\n  :: A -> B\n\n  :: C -> D\n  :: E -> F\n  :: G => H -> I\n  :: J\n  -> K\n  :: L\n  -> M"
-        "e\n  :: A -> B\n  :: C -> D\n  :: E -> F\n\n  :: G => H -> I\n\n  :: J\n  -> K\n\n  :: L\n  -> M"
-    , preserve
-        "guards and dispatches interrupt simple groups"
-        "e\n  :: A -> B\n\n  :: C // n > 0 -> D\n\n  :: E -> F >> core.go\n\n  :: G -> H\n  :: I -> J"
-    , canonical
-        "keep transition comments attached"
-        "e :: A -> B -- first\n-- second\n:: C -> D"
-        "e\n  :: A -> B  -- first\n\n  -- second\n  :: C -> D"
-    , preserve "shared path on signature line" "go :: Root\n  => A\n  -> B"
-    , canonical
-        "group adjacent one-line branches and separate multiline branches"
-        "e\n  :: A\n  => B\n  -> C\n  => D\n  -> E\n  => F\n  -> G\n  => H -> I\n\n  => J -> K\n  => L -> M\n  => N\n  -> O"
-        "e\n  :: A\n  => B\n  -> C\n\n  => D\n  -> E\n\n  => F\n  -> G\n\n  => H -> I\n  => J -> K\n  => L -> M\n\n  => N\n  -> O"
-    , canonical
-        "group short guarded branches separately under each shared path"
-        "e :: A => B // n > 0 -> C => D -> E :: F => G -> H => I -> J"
-        "e\n  :: A\n  => B // n > 0 -> C\n  => D -> E\n\n  :: F\n  => G -> H\n  => I -> J"
-    , preserve
-        "keep comments with their branches"
-        "e\n  :: A\n  => B -> C  -- first\n\n  -- second\n  => D\n  // n > 0\n  -> E"
-    , preserve
-        "named pattern"
-        "__patterns {\n  Pair\n    = Both\n        ( A\n        * B\n        )\n}"
-    , preserve "named path" "__paths {\n  Shared\n    = Page.Home\n    / Items\n}"
-    , canonical
-        "normalize a multiline sum"
-        "Completion\n =Active\n    |Completed"
-        "Completion\n  = Active\n  | Completed"
-    , canonical "expand payloads even when short" "Mode = A X | B" "Mode\n  = A X\n  | B"
-    , body
-        "leading and trailing comments"
-        "X=A -- keep\n\n-- next\nY=B"
-        "X = A  -- keep\n   -- next\n\n Y = B"
-    , canonical
-        "annotations and dispatch"
-        "send .\\ Id . i\n :: Source\n -> Target\n >> core.receive( i )\n @tag   \"a -- b\""
-        "send\n  .\\ Id . i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"a -- b\""
-    , body
-        "width-driven nesting"
-        "go :: A -> Account.Present(Panel.Disabled * Roles([]) * Direct([]) * Operators([]) * StaffStores([]))"
-        "go\n :: A -> Account.Present( Panel.Disabled * Roles([]) * Direct([]) * Operators([]) * StaffStores([]) )"
+        "skip alignment when padding would exceed the width"
+        ("go\n  :: LongSource -> B\n  :: A -> " <> T.replicate 74 "X")
     , let a = T.replicate 41 "A"
       in  canonical
             "align wrapped source and target factors after transition operators"
@@ -322,31 +185,6 @@ formatLayouts =
                 "\n"
                 ["go", "  :: Root", "  => " <> a, "   * B", "   * " <> a, "  -> " <> a, "   * " <> a]
             )
-    , canonical
-        "align adjacent definitions at six characters"
-        "A=X\nBBBBBBB=Y"
-        "A       = X\nBBBBBBB = Y"
-    , canonical
-        "collapse blank lines and align each type group independently"
-        "A=X\nBB=Y\n  \n\nCCC=X\nD=Y"
-        "A  = X\nBB = Y\n\nCCC = X\nD   = Y"
-    , preserve "separate event groups" "go :: A -> B\n\nstop :: B -> A"
-    , canonical
-        "separate pattern groups"
-        "__patterns{First=A\n\n\nSecond=B}"
-        "__patterns {\n  First = A\n\n  Second = B\n}"
-    , canonical
-        "skip alignment at seven characters"
-        "A       = X\nBBBBBBBB = Y"
-        "A = X\nBBBBBBBB = Y"
-    , canonical
-        "keep a comment continuation with its definition"
-        "A=X -- first\n    -- second\nB=Y"
-        "A = X  -- first\n       -- second\n\nB = Y"
-    , canonical
-        "put each annotation on its own line in long events"
-        "send .\\ Id . i :: Source -> Target >> core.receive(i) @tag \"first annotation\" @tag \"second annotation\""
-        "send\n  .\\ Id . i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"first annotation\"\n  @tag \"second annotation\""
     ]
   where
     preserve name source = canonical name source source
@@ -356,11 +194,6 @@ formatLayouts =
         result = prefix <> expected <> "\n"
       assertEqual "canonical layout" (Right result) (formatSpec name (prefix <> source))
       assertEqual "stable layout" (Right result) (formatSpec name result)
-    body name a b = let prefix = "__atomics{} __events{}\n" in same name (prefix <> a) (prefix <> b)
-    same name a b = testCase name $ case (formatSpec "a" a, formatSpec "b" b) of
-      (Right x, Right y) -> assertEqual "same layout" x y
-      (Left e, _) -> assertFailure (renderParseError e)
-      (_, Left e) -> assertFailure (renderParseError e)
 
 formatWidth :: Int -> TestTree
 formatWidth n = testCase (show n) $ do

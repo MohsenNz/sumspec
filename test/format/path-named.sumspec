@@ -1,0 +1,11 @@
+__atomics {
+}
+
+__events {
+}
+
+__paths {
+  Shared
+    = Page.Home
+    / Items
+}

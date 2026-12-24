@@ -1,0 +1,10 @@
+__atomics {
+}
+
+__events {
+}
+
+X = A  -- keep
+
+-- next
+Y = B

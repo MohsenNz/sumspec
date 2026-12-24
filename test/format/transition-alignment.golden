@@ -1,0 +1,12 @@
+__atomics {
+}
+
+__events {
+}
+
+close
+  :: View.StaffLogin -> View.Hidden
+  :: View.Pay        -> View.Home
+
+  :: A    -> B
+  :: Long -> C

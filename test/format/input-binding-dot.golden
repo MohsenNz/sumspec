@@ -1,0 +1,7 @@
+__atomics {
+}
+
+__events {
+}
+
+go .\ core.State.Ready . x :: A -> B

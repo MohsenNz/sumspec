@@ -1,0 +1,11 @@
+__atomics {
+}
+
+__events {
+}
+
+send .\ Id . i
+ :: Source
+ -> Target
+ >> core.receive( i )
+ @tag   "a -- b"

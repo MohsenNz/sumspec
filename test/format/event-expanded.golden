@@ -1,0 +1,11 @@
+__atomics {
+}
+
+__events {
+}
+
+login
+  .\ Token . t
+  :: A
+  => B // n < Limit
+  -> C

@@ -1,0 +1,16 @@
+__atomics {
+}
+
+__events {
+}
+
+go :: A
+  // x == "->" -> B
+  // x == "long" -> C
+
+  // y == 1 -> D
+  -- next
+  // y == 123 -> E
+  // y == 2
+  -> F
+  // otherwise -> G

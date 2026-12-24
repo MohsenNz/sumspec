@@ -1,0 +1,13 @@
+__atomics {
+}
+
+__events {
+}
+
+LogTag       -- the part of the app that wrote it
+  = Link     -- the link opening, failing, closing
+  | Mavlink  -- the app's exchange with the aircraft
+  | Vehicle  -- the aircraft's own words
+  | Storage  -- saved missions and devices
+  | Basemap  -- the basemap's tiles
+  | Crash    -- the app stopped; written before it went

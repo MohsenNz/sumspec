@@ -1,0 +1,10 @@
+__atomics {
+}
+
+__events {
+}
+
+copy
+  .\ Id, Id  -- pair
+   . old, new  -- names
+  :: A -> B

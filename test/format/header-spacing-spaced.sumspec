@@ -1,0 +1,9 @@
+__atomics
+{ A
+
+ B }
+
+__events {go
+ stop}
+X = A
+LongOne = B

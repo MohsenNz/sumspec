@@ -1,0 +1,13 @@
+__atomics {
+}
+
+__events {
+}
+
+go
+  :: App
+  // ids.len > 0
+     and due > 0
+     and not Writeoffs[checkout]
+     or done == 1
+  -> App

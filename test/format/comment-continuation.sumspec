@@ -1,0 +1,9 @@
+__atomics {
+}
+
+__events {
+}
+
+A=X -- first
+    -- second
+B=Y
