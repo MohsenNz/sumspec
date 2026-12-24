@@ -260,7 +260,7 @@ tests.
   scanner if brackets must balance).
 
 Every language change then also touches the fallback grammars (and
-tree-sitter, if it exists); `CLAUDE.md` lists them.
+tree-sitter, if it exists); `AGENTS.md` lists them.
 
 ## Editor setup (sketch)
 
