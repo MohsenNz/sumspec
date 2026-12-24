@@ -3,6 +3,8 @@
 __atomics { Id }
 __events { open close fix }
 
+__init :: App(Door.Closed * Alarm.Off)
+
 App = Door * Alarm * Log
 Door = Open | Closed | Locked (Bolt | Chain)
 Alarm = Off | Ringing
@@ -10,8 +12,6 @@ Alarm = Off | Ringing
 -- Entry.Unread are both reached.
 Log = [Entry by Id]
 Entry = Read | Unread
-
-__init :: App(Door.Closed * Alarm.Off)
 
 open :: Door.Closed -> Door.Open
 close :: Door.Open -> Door.Closed

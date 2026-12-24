@@ -313,11 +313,11 @@ symbols source spec =
       Nothing
   | a <- specAtomics spec
   ]
-    <> outlines typeEnd types
+    <> outlines typeEnd initialAndTypes
     <> concat [outlines (Just end) ds | (_, (_, end), ds) <- declarationGroups spec]
     <> outlines Nothing rest
   where
-    (types, rest) = splitDefinitions spec
+    (initialAndTypes, rest) = splitDefinitions spec
     typeEnd = case declarationGroups spec of
       (_, (start, _), _) : _ -> Just start
       [] -> case rest of

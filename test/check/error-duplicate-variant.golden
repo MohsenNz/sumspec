@@ -1,18 +1,18 @@
-test/check/error-duplicate-variant.sumspec:5:15:
+test/check/error-duplicate-variant.sumspec:7:15:
   |
-5 | App = X | Y | X A
+7 | App = X | Y | X A
   |               ^
 variant X appears twice in this sum
 
-test/check/error-duplicate-variant.sumspec:6:1:
+test/check/error-duplicate-variant.sumspec:8:1:
   |
-6 | S = P (Q | R | Q) | Z
+8 | S = P (Q | R | Q) | Z
   | ^
 type S is not part of the root state App
 
-test/check/error-duplicate-variant.sumspec:6:16:
+test/check/error-duplicate-variant.sumspec:8:16:
   |
-6 | S = P (Q | R | Q) | Z
+8 | S = P (Q | R | Q) | Z
   |                ^
 variant Q appears twice in this sum
 

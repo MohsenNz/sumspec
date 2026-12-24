@@ -21,6 +21,7 @@ __events {
   showCompleted
 }
 
+__init :: App(Screen.NoTodos * NewTodo.Blank * Filter.All)
 App = Screen * NewTodo * Filter
 NewTodo = Blank | Typing Text
 Screen = NoTodos | WithTodos (Todos * ToggleAll * Footer)
@@ -35,7 +36,6 @@ Footer = ItemsLeft * ClearCompleted
 ItemsLeft = Count
 ClearCompleted = Hidden | Shown
 Filter = All | Active | Completed
-__init :: App(Screen.NoTodos * NewTodo.Blank * Filter.All)
 startTyping .\ Text . t :: NewTodo.Blank -> NewTodo.Typing(t)
 addTodo :: App
         => Screen.NoTodos * NewTodo.Typing(#text) // text != "" -> Screen.WithTodos(ToggleAll.NotAllDone * Footer(ItemsLeft(1))) * NewTodo.Blank

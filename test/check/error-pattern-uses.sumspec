@@ -5,6 +5,8 @@
 __atomics { Name = __text  Id }
 __events { a b c d e f g h i j k }
 
+__init :: App(Page.Home * Link.Off)
+
 App = Page * Items * Link
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Mode
@@ -21,8 +23,6 @@ __patterns {
   Bad = App(Link.Of)
   Loop = App(Loop)
 }
-
-__init :: App(Page.Home * Link.Off)
 
 a :: W -> App(Link.Off)
 b :: W(Mode.Viewing, Mode.Editing) -> App(Link.Off)

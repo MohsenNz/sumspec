@@ -2,10 +2,10 @@
 __atomics { Id }
 __events { open close }
 
+__init :: App(Door.Closed)
+
 App = Door
 Door = Open | Closed
-
-__init :: App(Door.Closed)
 
 open :: Door.Closed -> Door.Open
 close :: Door.Open -> Door.Closed

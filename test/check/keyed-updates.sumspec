@@ -1,6 +1,8 @@
 __atomics { Key Num = __int }
 __events { add addWhole copy remove nested otherNested fromGuard }
 
+__init :: App(Tasks([]) * Meter(0))
+
 App = Tasks * Boxes * Meter
 Boxes = [Box by Key]
 Box = Tasks * Meter
@@ -13,8 +15,6 @@ __patterns {
   HasTask(k) = Tasks[k]
   AddTask(k) = App(+Tasks[k])
 }
-
-__init :: App(Tasks([]) * Meter(0))
 
 add .\ Key . k
   :: App

@@ -12,8 +12,8 @@ may break existing specs or change their meaning.
 
 - **Breaking change** Arrange sections in this order, skipping unused
   optional blocks. Start with `__version`, `__imports`, `__annotations`,
-  `__atomics` and `__events`. Put state type definitions next, followed by
-  `__inputs`, `__consts`, `__paths`, `__patterns`, `__init` and event
+  `__atomics`, `__events` and `__init`. Put state type definitions next,
+  followed by `__inputs`, `__consts`, `__paths`, `__patterns` and event
   definitions. Forward references still work.
 
 - **Breaking change** Move `__path` declarations into a single `__paths`
@@ -22,7 +22,7 @@ may break existing specs or change their meaning.
   and `__consts { Max = Count(10) }`. References stay the same.
 
 - **Breaking change** Move all `__pattern` declarations into a single
-  `__patterns { ... }` block before `__init`. Drop the
+  `__patterns { ... }` block before event definitions. Drop the
   prefix on each entry, as in `__patterns { Ready = App(Link.Up) }`.
   Pattern uses stay the same.
 

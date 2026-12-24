@@ -2,6 +2,8 @@
 __atomics { Percent = __float  Seconds = __float  Count = __int  Name = __text  Tag }
 __events { units kind text ordtext ordtag lone broken cascade }
 
+__init :: App
+
 App = Percent * Seconds * Count * Name * Tag * Gps
 Gps = NoFix | Fix3D
 Other = Off | On
@@ -20,8 +22,6 @@ __consts {
   BadVariant = Shape.Circle
   BadProduct = App(1)
 }
-
-__init :: App
 
 units :: App => Percent#p // p < Delay -> Percent'
 kind :: App => Count#k // k == Low -> Count'

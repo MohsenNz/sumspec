@@ -1,18 +1,18 @@
-test/check/error-atomic-and-defined-use.sumspec:8:1:
-  |
-8 | Level = Low | High
-  | ^
-Level is declared in __atomics and also defined
-
-test/check/error-atomic-and-defined-use.sumspec:9:1:
-  |
-9 | Ids = [Id]
-  | ^
-Ids is declared in __atomics and also defined
-
 test/check/error-atomic-and-defined-use.sumspec:10:1:
    |
-10 | Mode = Off | On
+10 | Level = Low | High
+   | ^
+Level is declared in __atomics and also defined
+
+test/check/error-atomic-and-defined-use.sumspec:11:1:
+   |
+11 | Ids = [Id]
+   | ^
+Ids is declared in __atomics and also defined
+
+test/check/error-atomic-and-defined-use.sumspec:12:1:
+   |
+12 | Mode = Off | On
    | ^
 Mode is declared in __atomics and also defined
 

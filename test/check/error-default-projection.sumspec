@@ -6,6 +6,8 @@ __imports {
 __atomics { }
 __events { show }
 
+__init :: App(View.Hidden)
+
 App = View * core.Core
 
 View
@@ -15,7 +17,5 @@ View
 Status __from core.Core / core.Link __default Down
   = Up
   | Down
-
-__init :: App(View.Hidden)
 
 show :: App => View.Hidden -> View.Shown

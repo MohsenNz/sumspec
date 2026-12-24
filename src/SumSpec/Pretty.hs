@@ -81,15 +81,15 @@ renderSpec spec =
       <> [""]
       <> block "__events" (map nameText events)
       <> [""]
-      <> map renderDefinition types
-      <> ["" | not (null types) && not (null (declarationGroups spec))]
+      <> map renderDefinition initialAndTypes
+      <> ["" | not (null initialAndTypes) && not (null (declarationGroups spec))]
       <> concat
         [ block word (map renderDefinition ds) <> [""]
         | (word, _, ds) <- declarationGroups spec
         ]
       <> map renderDefinition rest
   where
-    (types, rest) = splitDefinitions spec
+    (initialAndTypes, rest) = splitDefinitions spec
     version = specVersion spec
     imports = specImports spec
     atomics = specAtomics spec

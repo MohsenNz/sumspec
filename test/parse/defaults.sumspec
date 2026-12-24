@@ -6,6 +6,8 @@ __annotations { @range @control }
 __atomics { Int = __int  Ratio = __float  Name = __text }
 __events { open }
 
+__init :: App(About.Closed)
+
 App = About * Level * Zoom * Gain * Offset * Label * First
 
 About __default Closed
@@ -25,7 +27,5 @@ First = Zoom __default Start
 __consts {
   Start = Zoom(4)
 }
-
-__init :: App(About.Closed)
 
 open :: App(About.Closed) -> App(About.Open)

@@ -8,10 +8,10 @@ __events {
   clearItems
 }
 
+__init :: App(Items([]) * Saved([]) * Keyed([]))
 Items = [Item]
 Keyed = [Item by Key]
 Saved = Keyed
 App = Items * Saved * Keyed
-__init :: App(Items([]) * Saved([]) * Keyed([]))
 clear :: App -> App(Saved([]) * Items([]))
 clearItems :: Items -> Items([])

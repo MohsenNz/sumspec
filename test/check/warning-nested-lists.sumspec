@@ -5,13 +5,13 @@ __version 1.0
 __atomics { ProjectId TodoId }
 __events { toggle }
 
+__init :: App
+
 App = Projects
 Projects = [Project]
 Project = ProjectId * Todos
 Todos = [Todo]
 Todo = TodoId * Done
 Done = No | Yes
-
-__init :: App
 
 toggle .\ TodoId . t :: Todo(t * Done.No) -> Todo(Done.Yes)

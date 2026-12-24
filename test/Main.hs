@@ -137,12 +137,12 @@ sectionOrderTests =
       , ("__annotations", "{ @note }")
       , ("__atomics", "{ Id }")
       , ("__events", "{ go }")
+      , ("__init", ":: Start")
       , ("App", "= Page * Id Page = Home | Detail")
       , ("__inputs", "{ Input = Id }")
       , ("__consts", "{ Home = Page.Home }")
       , ("__paths", "{ Root = App }")
       , ("__patterns", "{ Start = App(Page.Home) }")
-      , ("__init", ":: Start")
       , ("go", ":: Root => Page.Home -> Page.Detail")
       ]
     checkOrder valid parts =
@@ -450,12 +450,12 @@ diagrams =
             T.unlines
               [ "__atomics {}"
               , "__events { apply }"
+              , "__init :: App(Left(Mode.Open) * Right(Mode.Closed) * Gate.Allowed)"
               , "App = Left * Right * Gate"
               , "Left = Mode"
               , "Right = Mode"
               , "Mode = Open | Closed"
               , "Gate = Allowed | Denied"
-              , "__init :: App(Left(Mode.Open) * Right(Mode.Closed) * Gate.Allowed)"
               , "apply :: App => Left(Mode.Open) * Right(Mode.Closed) * Gate.Allowed -> Left(Mode.Closed) * Right(Mode.Open)"
               ]
         left <- getWorkflow "App/Left/Mode" flows
@@ -478,11 +478,11 @@ diagrams =
             T.unlines
               [ "__atomics { Id }"
               , "__events { add remove }"
+              , "__init :: App(Items([]))"
               , "App = Items"
               , "Items = [Item by Id]"
               , "Item = Status"
               , "Status __default Active = Active | Completed"
-              , "__init :: App(Items([]))"
               , "add .\\ Id . id :: Items // not Items[id] -> +Items[id]"
               , "remove .\\ Id . id :: Items[id] -> -Items[id]"
               ]
@@ -498,10 +498,10 @@ diagrams =
             T.unlines
               [ "__atomics {}"
               , "__events { open close }"
+              , "__init :: Page.Home"
               , "Page = Home | Detail Wrapper"
               , "Wrapper = Tab __default Settings"
               , "Tab __default Overview = Overview | Settings"
-              , "__init :: Page.Home"
               , "open :: Page.Home -> Page.Detail"
               , "close :: Page.Detail -> Page.Home"
               ]
@@ -516,10 +516,10 @@ diagrams =
             T.unlines
               [ "__atomics {}"
               , "__events { open switch }"
+              , "__init :: Page.Home"
               , "Page = Home | Detail Mode"
               , "Mode __default First = First Status | Second Status"
               , "Status __default Idle = Idle | Busy"
-              , "__init :: Page.Home"
               , "open :: Page.Home -> Page.Detail"
               , "switch :: Page.Detail(Mode.First) -> Page.Detail(Mode.Second)"
               ]

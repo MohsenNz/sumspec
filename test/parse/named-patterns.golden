@@ -10,6 +10,7 @@ __events {
   pick
 }
 
+__init :: App(Page.Home)
 App = Page * Items
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Body
@@ -29,7 +30,6 @@ __patterns {
   Picked(i, s) = App(Items[i](s))
 }
 
-__init :: App(Page.Home)
 rename
   .\ Name . n
   :: InEditor(Doc(Title#t) * Mode.Editing) -> InEditor(Doc(Title(n)))

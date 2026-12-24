@@ -2,9 +2,9 @@
 __atomics { Id }
 __events { go }
 
+__init :: App
+
 App = Ids
 Ids = [Id]
-
-__init :: App
 
 go .\ Id . i :: App => Ids // i in -> Ids'

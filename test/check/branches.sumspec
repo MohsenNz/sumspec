@@ -4,6 +4,8 @@
 __atomics { Id  Text = __text }
 __events { rename mixed overlap unknown }
 
+__init :: App(Page.Plan(Mode.View))
+
 App = Page
 Page = Home | Plan (Mode * Items)
 Mode = View | Edit (Text)
@@ -11,8 +13,6 @@ Items = [Item by Id]
 Item = Name * State
 Name = Text
 State = Done | Todo
-
-__init :: App(Page.Plan(Mode.View))
 
 -- i, from the input, in every branch; the same #t in two branches.
 rename .\ Id . i

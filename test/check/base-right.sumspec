@@ -6,7 +6,7 @@ __imports {
 __atomics { }
 __events { }
 
+__init :: Right
+
 Right = Side * shared.Shared
 Side = R1 | R2
-
-__init :: Right

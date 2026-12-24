@@ -15,6 +15,8 @@ __annotations {
 __atomics { Port = __int  Text }
 __events { open tick share }
 
+__init :: App(Screen.Home)
+
 App = Screen * Settings @control form
 
 -- On the head, before "=", and after the body of a newtype: both belong
@@ -34,8 +36,6 @@ Info = Text @control text_field
 Mode = On | Off
 Level @default Low
   = Low | High
-
-__init :: App(Screen.Home)
 
 open :: Screen.Home -> Screen.Busy @control button @effect log "opened"
      :: Screen.Busy -> Screen.Home

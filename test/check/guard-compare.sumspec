@@ -7,11 +7,11 @@ __atomics {
 }
 __events { drain open label fix same }
 
+__init :: App
+
 App = Percent * Port * Name * Tag * Count * Gps
 Count = Port
 Gps = NoFix | Fix2D | Fix3D | DGPS | RTKFix
-
-__init :: App
 
 drain :: App => Percent#c // c <= 15 -> Percent'
 

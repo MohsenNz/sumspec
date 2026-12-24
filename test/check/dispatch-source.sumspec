@@ -8,10 +8,10 @@ __imports {
 __atomics { }
 __events { bySource byGuard byNot byCover byValue byInline byAlts }
 
+__init :: App(Mode.On)
+
 App = Mode * core.Core
 Mode = On | Off
-
-__init :: App(Mode.On)
 
 -- The source fixes what stop needs.
 bySource :: App => Mode.On * core.Core(core.Link.Up) -> Mode.Off  >> core.stop

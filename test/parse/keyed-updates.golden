@@ -10,6 +10,7 @@ __events {
   nested
 }
 
+__init :: App(Tasks([]) * Meter(0))
 App = Tasks * Boxes * Meter
 Boxes = [Box by Key]
 Box = Tasks * Meter
@@ -19,7 +20,6 @@ Meter = Num
 Status __default On = On | Off
 BoxKey = Key
 Ref = BoxKey * Key
-__init :: App(Tasks([]) * Meter(0))
 add
   .\ Key . k
   :: App => Tasks // not Tasks[k] -> +Tasks[k](Meter(-2) * Status.Off) * Meter(2 - 1)

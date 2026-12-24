@@ -5,13 +5,13 @@
 __atomics { Path  Size = __int }
 __events { commit abort clear grow reset unnamed }
 
+__init :: App
+
 App = Files * Sizes * Mode
 Files = [FileState by Path]
 FileState = Unmodified | Staged | Conflicted
 Sizes = [Size by Path]
 Mode = Idle | Busy
-
-__init :: App
 
 -- In a shared path, for both sides.
 commit :: Files[each #p] => FileState.Staged -> FileState.Unmodified

@@ -3,9 +3,9 @@
 __atomics { Id Text }
 __events {}
 
+__init :: App(Mode' * Label(Text#t) * x * Items[i](Mode.On) * Count)
+
 App = Mode * Label * Items * Missing
 Label = Text
 Items = [Mode by Id]
 Mode = On | Off
-
-__init :: App(Mode' * Label(Text#t) * x * Items[i](Mode.On) * Count)

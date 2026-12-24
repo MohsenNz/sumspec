@@ -1,24 +1,24 @@
-test/check/error-disconnected.sumspec:7:1:
+test/check/error-disconnected.sumspec:9:1:
   |
-7 | SubmitData = Id * Text
+9 | SubmitData = Id * Text
   | ^
 type SubmitData is not part of the root state App
 
-test/check/error-disconnected.sumspec:9:1:
-  |
-9 | Spare = Up | Down
-  | ^
+test/check/error-disconnected.sumspec:11:1:
+   |
+11 | Spare = Up | Down
+   | ^
 type Spare is not part of the root state App
 
-test/check/error-disconnected.sumspec:10:1:
+test/check/error-disconnected.sumspec:12:1:
    |
-10 | Tree = Leaf | Branch Trees
+12 | Tree = Leaf | Branch Trees
    | ^
 type Tree is not part of the root state App
 
-test/check/error-disconnected.sumspec:11:1:
+test/check/error-disconnected.sumspec:13:1:
    |
-11 | Trees = [Tree]
+13 | Trees = [Tree]
    | ^
 type Trees is not part of the root state App
 

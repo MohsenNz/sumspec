@@ -5,6 +5,8 @@ __version 1.0
 __atomics { Id Text }
 __events { finish select keep reset }
 
+__init :: App
+
 App = Todos * Selection
 Todos = [Todo]
 Todo = Id * Title * Mode
@@ -13,8 +15,6 @@ EditText = Text
 Mode = Viewing | Editing EditText
 Selection = None | Some Id | Many Ids
 Ids = [Id]
-
-__init :: App
 
 finish .\ Id . id :: Todo(id * Mode.Editing(EditText(Text#e)))
              -> Todo(Title(e) * Mode.Viewing)

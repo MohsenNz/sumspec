@@ -1,6 +1,6 @@
-test/check/error-element-each.sumspec:15:1:
+test/check/error-element-each.sumspec:17:1:
    |
-15 | Paths = [Path]
+17 | Paths = [Path]
    | ^
 type Paths is not part of the root state App
 

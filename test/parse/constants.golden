@@ -8,6 +8,7 @@ __events {
   go
 }
 
+__init :: App
 App = Percent * Count * Name * Gps
 Gps = NoFix | Fix3D
 
@@ -19,5 +20,4 @@ __consts {
   Fix = Gps.Fix3D
 }
 
-__init :: App
 go :: App => Percent#c * Gps#g // c <= LowCharge and Fix <= g and Below < 0 -> Percent'

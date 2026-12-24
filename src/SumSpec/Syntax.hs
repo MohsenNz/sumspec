@@ -67,7 +67,7 @@ import SumSpec.Version (LanguageVersion)
 import Text.Megaparsec (SourcePos)
 
 -- | A whole spec. 'allDefinitions' includes the declarations in blocks
--- between the state types and the initial state.
+-- between the state types and event definitions.
 data Spec = Spec
   { specVersion :: Maybe LanguageVersion
   -- ^ The version in @__version 1.0@; 'Nothing' without a header, which
@@ -107,16 +107,16 @@ declarationGroups spec =
 
 -- | The definitions on either side of the optional declaration blocks.
 splitDefinitions :: Spec -> ([Definition], [Definition])
-splitDefinitions = span isTypeDef . specDefinitions
+splitDefinitions = break isEvent . specDefinitions
   where
-    isTypeDef DefType {} = True
-    isTypeDef _ = False
+    isEvent DefEvent {} = True
+    isEvent _ = False
 
 -- | Type checking and name resolution see a single namespace.
 allDefinitions :: Spec -> [Definition]
 allDefinitions spec =
-  let (types, rest) = splitDefinitions spec
-  in  types <> concat [defs | (_, _, defs) <- declarationGroups spec] <> rest
+  let (initialAndTypes, rest) = splitDefinitions spec
+  in  initialAndTypes <> concat [defs | (_, _, defs) <- declarationGroups spec] <> rest
 
 -- | @core "todo-core.sumspec"@ in @__imports@: a base spec this spec layers
 -- over. The names the base declares are written with the qualifier.

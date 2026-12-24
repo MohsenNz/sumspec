@@ -38,6 +38,8 @@ __events {
                   -- a new value.
 }
 
+__init :: App(Page.Home)
+
 App = Page * Settings * BatteryCharge
 
 Page
@@ -110,8 +112,6 @@ __consts {
   -- A named constant: the lowest charge the drone may take off with.
   MinTakeoffCharge = BatteryCharge(20)
 }
-
-__init :: App(Page.Home)
 
 goToPlan :: Page.Home -> Page.Plan(PMode.JustMap * Missions) @control button
 goToDevices :: Page.Home -> Page.Devices @control button

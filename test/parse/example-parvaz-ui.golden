@@ -119,6 +119,7 @@ __events {
   setLogTags
 }
 
+__init :: App(Page.Home)
 App @platform Android @targets mobile @orientation landscape @theme light @aspectRatio 20:9 = Page * Map * core.Core
 Page __default Home @view hierarchical_navigation = Home HomePage | Plan PlanPage | Devices DevicesPage | Logs LogsPage
 HomePage = About * LinkStatus * HomeAircraft
@@ -193,7 +194,6 @@ __patterns {
   DeviceList = App(Page.Devices(DevicesPage.Listing))
 }
 
-__init :: App(Page.Home)
 goToPlan :: Page.Home -> Page.Plan @control nav_entry
 goToDevices :: Page.Home -> Page.Devices @control nav_entry
 goToAircraft :: App(Page.Home) // Connected(core.AircraftStatus) -> App(Page.Plan(PlanPage.ManualAircraft)) @control nav_entry

@@ -20,6 +20,8 @@ __events {
   baz
 }
 
+__init :: App(Both([] * N(0)))
+
 X       = A
 LongOne = B
 
@@ -45,8 +47,6 @@ __paths {
 __patterns {
   Pair(x, y) = Both(x * y)
 }
-
-__init :: App(Both([] * N(0)))
 
 foo
   .\ A . a

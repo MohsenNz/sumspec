@@ -1,10 +1,10 @@
 __atomics { Item }
 __events { addOther neverPresent }
 
+__init :: Items([])
+
 Items = [Item by Key]
 Key = First | Second
-
-__init :: Items([])
 
 addOther .\ Key.Second . k :: Items // not Items[k] -> +Items[k]
 neverPresent .\ Key.First . k :: Items[k] -> Items

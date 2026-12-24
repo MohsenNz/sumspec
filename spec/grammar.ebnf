@@ -9,9 +9,9 @@
    an initial state. The checker requires exactly one init_state. *)
 spec          = [ version_header ] , [ imports_block ] ,
                 [ annotations_block ] , atomics_block , events_block ,
-                { type_def } , [ inputs_block ] , [ consts_block ] ,
-                [ paths_block ] , [ patterns_block ] ,
-                { init_state } , { event_def } ;
+                { init_state } , { type_def } , [ inputs_block ] ,
+                [ consts_block ] , [ paths_block ] , [ patterns_block ] ,
+                { event_def } ;
 
 (* The language version the spec is written for, major.minor. No header
    means 1.0. *)

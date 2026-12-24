@@ -1,6 +1,8 @@
 __atomics { Id Text Unused Limit = __int }
 __events { submit }
 
+__init :: App
+
 App = Id * Text
 
 -- Input and constant references do not connect types to the root.
@@ -13,7 +15,5 @@ Trees = [Tree]
 __consts {
   Maximum = Limit(10)
 }
-
-__init :: App
 
 submit .\ SubmitData . _ :: App -> App

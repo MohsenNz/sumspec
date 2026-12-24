@@ -1,6 +1,6 @@
-test/check/error-guard-compare.sumspec:16:1:
+test/check/error-guard-compare.sumspec:18:1:
    |
-16 | Shape = Circle Meters | Square
+18 | Shape = Circle Meters | Square
    | ^
 type Shape is not part of the root state App
 

@@ -1,68 +1,68 @@
-test/check/error-projections.sumspec:19:1:
+test/check/error-projections.sumspec:11:25:
    |
-19 | Status __from core.Core / core.Link
+11 | __init :: App(Page.Home(Status.Up))
+   |                         ^
+projection Status is read from the base's state, so __init doesn't set it; leave it out
+
+test/check/error-projections.sumspec:21:1:
+   |
+21 | Status __from core.Core / core.Link
    | ^
 projection Status has no variant Down; it has every variant of core.Link
 
-test/check/error-projections.sumspec:21:5:
+test/check/error-projections.sumspec:23:5:
    |
-21 |   | Sideways
+23 |   | Sideways
    |     ^
 Sideways is not a variant of core.Link
 
-test/check/error-projections.sumspec:24:37:
+test/check/error-projections.sumspec:26:37:
    |
-24 | Row __from core.Todo = core.Title * core.Link
+26 | Row __from core.Todo = core.Title * core.Link
    |                                     ^
 core.Link is not a part of core.Todo; a projection shows its source's parts, or projections of them
 
-test/check/error-projections.sumspec:25:26:
+test/check/error-projections.sumspec:27:26:
    |
-25 | Wrong __from core.Core = core.Title
+27 | Wrong __from core.Core = core.Title
    |                          ^
 core.Title is not a part of core.Core; a projection shows its source's parts, or projections of them
 
-test/check/error-projections.sumspec:27:14:
+test/check/error-projections.sumspec:29:14:
    |
-27 | Local __from Page = Page
+29 | Local __from Page = Page
    |              ^
 Page is not a type of a base spec; a projection reads a base's state
 
-test/check/error-projections.sumspec:28:16:
+test/check/error-projections.sumspec:30:16:
    |
-28 | NotRoot __from core.Todo = core.Title
+30 | NotRoot __from core.Todo = core.Title
    |                ^
 projection NotRoot isn't inside another projection, so it reads from the base's root; start its path with core.Core
 
-test/check/error-projections.sumspec:29:28:
+test/check/error-projections.sumspec:31:28:
    |
-29 | Missing __from core.Core / core.Title = core.Title
+31 | Missing __from core.Core / core.Title = core.Title
    |                            ^
 core.Title is not a factor of core.Core
 
-test/check/error-projections.sumspec:30:51:
+test/check/error-projections.sumspec:32:51:
    |
-30 | Extra2 __from core.Core / core.Link = Up | Down | Left
+32 | Extra2 __from core.Core / core.Link = Up | Down | Left
    |                                                   ^
 Left is not a variant of core.Link
 
-test/check/error-projections.sumspec:31:1:
+test/check/error-projections.sumspec:33:1:
    |
-31 | Keyed __from core.Core / core.Todos = [Row by core.Title]
+33 | Keyed __from core.Core / core.Todos = [Row by core.Title]
    | ^
 projection Keyed is keyed by core.Title, but core.Todos is keyed by core.TodoId
 
-test/check/error-projections.sumspec:32:42:
+test/check/error-projections.sumspec:34:42:
    |
-32 | Element __from core.Core / core.Todos = [core.Title by core.TodoId]
+34 | Element __from core.Core / core.Todos = [core.Title by core.TodoId]
    |                                          ^
 core.Title is not core.Todo; a projection shows its source's parts, or projections of them
-
-test/check/error-projections.sumspec:34:25:
-   |
-34 | __init :: App(Page.Home(Status.Up))
-   |                         ^
-projection Status is read from the base's state, so __init doesn't set it; leave it out
 
 test/check/error-projections.sumspec:36:41:
    |

@@ -64,6 +64,7 @@ __events {
   logged
 }
 
+__init :: Core(Run.Idle * AircraftLink.Disconnected * LinkSession.Closed * LastDevice.None)
 Core = Missions * Run * AircraftLink * Devices * LinkSession * LastDevice * Logs
 Point = Latitude * Longitude
 Points = [Point]
@@ -157,7 +158,6 @@ __patterns {
   Armed = AircraftLink.Connected(AircraftStatus(ArmState.Armed))
 }
 
-__init :: Core(Run.Idle * AircraftLink.Disconnected * LinkSession.Closed * LastDevice.None)
 addMission
   .\ At, MissionName, Plot
    . at, n          , p

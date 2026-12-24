@@ -1,14 +1,14 @@
-test/check/error-alternatives.sumspec:8:19:
+test/check/error-alternatives.sumspec:6:15:
   |
-8 | Link = On | Off | Lost
-  |                   ^
-warning: Link.Lost is never reached: neither __init nor any transition that can happen puts the app there
-
-test/check/error-alternatives.sumspec:12:15:
-   |
-12 | __init :: App(Page.{Home | Logs} * Link.On)
-   |               ^
+6 | __init :: App(Page.{Home | Logs} * Link.On)
+  |               ^
 the initial state is one state, so it has no alternatives; pick one variant
+
+test/check/error-alternatives.sumspec:10:19:
+   |
+10 | Link = On | Off | Lost
+   |                   ^
+warning: Link.Lost is never reached: neither __init nor any transition that can happen puts the app there
 
 test/check/error-alternatives.sumspec:14:31:
    |

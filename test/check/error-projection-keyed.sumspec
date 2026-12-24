@@ -9,6 +9,8 @@ __imports {
 __atomics { }
 __events { }
 
+__init :: App(Page.List)
+
 App = Page * Bad * core.Core
 
 Page
@@ -29,5 +31,3 @@ WrongFactor __from core.Core / core.Todos[core.TodoId] = core.Link
 -- Inside another projection, even beside its key.
 Holder __from core.Core = core.Link * Inner
 Inner __from core.Core / core.Todos[core.TodoId] = core.Title
-
-__init :: App(Page.List)

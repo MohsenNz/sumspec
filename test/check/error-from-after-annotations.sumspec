@@ -4,7 +4,7 @@ __annotations { @view }
 __atomics { }
 __events { }
 
+__init :: App.A
+
 App = A | B
 View @view status __from core.Core = A | B
-
-__init :: App.A

@@ -8,6 +8,6 @@ __imports {
 __atomics { }
 __events { }
 
-App = left.Left * right.Right
-
 __init :: App
+
+App = left.Left * right.Right

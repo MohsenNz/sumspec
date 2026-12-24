@@ -8,10 +8,10 @@ __imports {
 __atomics { }
 __events { disjoint partial valueOnly inner orGuard }
 
+__init :: App(Mode.On)
+
 App = Mode * core.Core
 Mode = On | Off
-
-__init :: App(Mode.On)
 
 -- stop needs Link.Up; this source picks Link.Down.
 disjoint :: App => Mode.On * core.Core(core.Link.Down) -> Mode.Off  >> core.stop

@@ -7,10 +7,10 @@ __imports {
 __atomics { }
 __events { stopClicked }
 
+__init :: App(Mode.Off)
+
 App = Mode * core.Core
 Mode = On | Off
-
-__init :: App(Mode.Off)
 
 -- Both are on App and can apply to the same state.
 stopClicked :: App(core.Core(core.Link.Up) * Mode.Off) -> App  >> core.stop

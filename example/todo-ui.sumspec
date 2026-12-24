@@ -30,6 +30,8 @@ __events {
   showCompleted
 }
 
+__init :: App(NewTodo.Blank * Filter.All * Editing.None)
+
 App = NewTodo * Filter * Editing * core.Core
 
 NewTodo
@@ -44,8 +46,6 @@ Editing
   | Row (core.TodoId * EditText)
 
 EditText = core.Title
-
-__init :: App(NewTodo.Blank * Filter.All * Editing.None)
 
 startTyping .\ core.Title . t :: NewTodo.Blank -> NewTodo.Typing(t)
 

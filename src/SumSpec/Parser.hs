@@ -223,12 +223,12 @@ checkOrder offset (previous : _) current
       , "__annotations"
       , "__atomics"
       , "__events"
+      , "__init"
       , "type definitions"
       , "__inputs"
       , "__consts"
       , "__paths"
       , "__patterns"
-      , "__init"
       , "event definitions"
       ]
 checkOrder _ _ _ = pure ()

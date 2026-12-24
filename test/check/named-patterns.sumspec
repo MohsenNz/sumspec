@@ -4,6 +4,8 @@
 __atomics { Name = __text  Id }
 __events { rename open close pick reset connect }
 
+__init :: Start
+
 App = Page * Items * Link
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Body
@@ -25,8 +27,6 @@ __patterns {
   Picked(i, s) = App(Items[i](s))
   Online = App(Link.On)
 }
-
-__init :: Start
 
 rename .\ Name . n
   :: InEditor(Doc(Title#t) * Mode.Editing) // not Online

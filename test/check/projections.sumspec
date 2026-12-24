@@ -9,6 +9,8 @@ __imports {
 __atomics { }
 __events { open close stopClicked }
 
+__init :: App(Page.Home)
+
 App = Page * Summary * core.Core
 
 Page
@@ -31,8 +33,6 @@ Done __from core.Completion
 
 -- A product of the root's own factors.
 Summary __from core.Core = core.Link
-
-__init :: App(Page.Home)
 
 open :: App(Page.Home(Status.Up)) -> App(Page.Detail)
 close :: App(Page.Detail) // App(core.Core(core.Link.Up)) -> App(Page.Home)

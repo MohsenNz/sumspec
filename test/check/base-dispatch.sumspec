@@ -4,11 +4,11 @@
 __atomics { Count = __int }
 __events { stop flip charge top }
 
+__init :: Core(Link.Up * Level.Low)
+
 Core = Link * Level * Count
 Link = Up | Down
 Level = Low | High (Full | Partial)
-
-__init :: Core(Link.Up * Level.Low)
 
 -- One source.
 stop :: Link.Up -> Link.Down

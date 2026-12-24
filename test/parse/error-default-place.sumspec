@@ -2,8 +2,8 @@
 __atomics { }
 __events { go }
 
-A = B __default B | C
-
 __init :: A.B
+
+A = B __default B | C
 
 go :: A.B -> A.C

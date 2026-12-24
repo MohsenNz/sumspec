@@ -3,10 +3,10 @@
 __atomics { Id }
 __events { toggle }
 
+__init :: Board(Cells)
+
 Board = Cells
 Cells = [Cell by Id]
 Cell = On | Off
-
-__init :: Board(Cells)
 
 toggle :: Cell.On -> Cell.Off

@@ -2,6 +2,8 @@
 __atomics { Percent = __float  Count = __int }
 __events { drain tight }
 
+__init :: App
+
 App = Percent * Count
 
 __consts {
@@ -9,8 +11,6 @@ __consts {
   Twenty = Percent(20)
   Ten = Percent(10)
 }
-
-__init :: App
 
 drain
   :: App => Percent#c // c <= Low -> Percent'

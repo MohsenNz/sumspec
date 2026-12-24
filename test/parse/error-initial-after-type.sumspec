@@ -1,4 +1,4 @@
 __atomics {}
 __events {}
-__init :: App.Ready
 App = Ready | Done
+__init :: App.Ready

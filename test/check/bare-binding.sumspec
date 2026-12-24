@@ -2,6 +2,8 @@
 __atomics { Int = __int  Text = __text  Reason  TagId }
 __events { retry report nested next pick wide input sum }
 
+__init :: App
+
 App = Attempts * Link * Outer * Tags * Primary * Note * Retries
 Attempts = Int
 Retries = Int
@@ -13,8 +15,6 @@ Tags = [Tag by TagId]
 Primary = Gps
 Gps = NoFix | Fix3D
 Note = Text
-
-__init :: App
 
 -- A newtype: n is an Int, so it sets a part of type Int.
 retry :: App => Attempts(#n) // n < 3 -> Retries(n)

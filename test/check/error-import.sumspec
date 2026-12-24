@@ -10,6 +10,6 @@ __imports {
 __atomics { }
 __events { }
 
-App = A | B
-
 __init :: App
+
+App = A | B

@@ -1,6 +1,6 @@
-test/check/error-init-twice.sumspec:9:1:
+test/check/error-init-twice.sumspec:6:1:
   |
-9 | __init :: App(Mode.On)
+6 | __init :: App(Mode.On)
   | ^
-__init is written twice (first on line 8)
+__init is written twice (first on line 5)
 

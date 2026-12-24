@@ -2,11 +2,11 @@
 __atomics { A }
 __events { t }
 
+__init :: App
+
 App = Missing
 P = A * Gone
 S = X Nope | Y Losts
 Losts = [Lost]
-
-__init :: App
 
 t :: Nowhere -> App

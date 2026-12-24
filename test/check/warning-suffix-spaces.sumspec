@@ -3,11 +3,11 @@
 __atomics { A Id Name Text }
 __events { primed named inArgs afterParens tabbed lineStart fine }
 
+__init :: App
+
 App = A * Holder * Ref
 Holder = Empty | Full Text
 Ref = Id * Name
-
-__init :: App
 
 -- Only primed and lineStart warn, even when a tab precedes a binding
 -- or the same pattern contains bindings written both ways.

@@ -9,13 +9,13 @@ __events {
   nested
 }
 
+__init :: App
 App = Attempts * Link * Outer
 Attempts = Int
 Link = Off | Failed Reason
 Inner = Int
 Outer = Inner
 Tags = [Reason by Int]
-__init :: App
 retry :: App => Attempts(#n) * Link.Failed(#r) -> Attempts(n) * Link.Off
 fail .\ Attempts(#n) . _ :: Link.Off -> Link.Off
 nested :: App(Outer(Inner(#n))) -> App(Outer')

@@ -1,30 +1,30 @@
-test/check/error-input-block.sumspec:5:1:
+test/check/error-input-block.sumspec:7:1:
   |
-5 | Duplicate = Id
+7 | Duplicate = Id
   | ^
 type Duplicate is not part of the root state App
 
-test/check/error-input-block.sumspec:6:1:
+test/check/error-input-block.sumspec:8:1:
   |
-6 | Outside = Id
+8 | Outside = Id
   | ^
 type Outside is not part of the root state App
 
-test/check/error-input-block.sumspec:9:18:
-  |
-9 |   Payload = Id * Missing
-  |                  ^
+test/check/error-input-block.sumspec:11:18:
+   |
+11 |   Payload = Id * Missing
+   |                  ^
 unknown type Missing; declare it in __atomics or define it
 
-test/check/error-input-block.sumspec:10:3:
+test/check/error-input-block.sumspec:12:3:
    |
-10 |   Duplicate = Id
+12 |   Duplicate = Id
    |   ^
-Duplicate is defined twice (first on line 5)
+Duplicate is defined twice (first on line 7)
 
-test/check/error-input-block.sumspec:12:16:
+test/check/error-input-block.sumspec:14:16:
    |
-12 |   Invalid = Id @unknown
+14 |   Invalid = Id @unknown
    |                ^
 @unknown is not listed in __annotations
 

@@ -2,10 +2,10 @@
 __atomics { Text }
 __events {}
 
+__init :: App
+
 App = Self
 Self = Self
 First = Second
 Second = Third
 Third = First
-
-__init :: App

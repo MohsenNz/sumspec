@@ -5,6 +5,8 @@ __version 1.0
 __atomics { Id Cell }
 __events { source target input named }
 
+__init :: App
+
 App = Ids * Grid * Holder * Pair * Choice
 Ids = [Id]
 -- Fine: a list type, and a list of a named list type.
@@ -15,8 +17,6 @@ Holder = Empty | Full Ids
 Pair = [Id] * Cell
 Choice = None | Some [Id]
 Nested = [[Cell]]
-
-__init :: App
 
 -- Errors: a list in a pattern, on either side and in the input.
 source :: Holder.Full([Id]) -> Holder.Empty

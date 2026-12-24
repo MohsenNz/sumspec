@@ -2,6 +2,6 @@
 __atomics { }
 __events { }
 
-Shared = S1 | S2
-
 __init :: Shared
+
+Shared = S1 | S2

@@ -1,6 +1,8 @@
 __atomics { Id }
 __events {}
 
+__init :: App
+
 App = On | Off
 Duplicate = Id
 Outside = Id
@@ -11,5 +13,3 @@ __inputs {
   Wrapper = Outside
   Invalid = Id @unknown
 }
-
-__init :: App

@@ -9,6 +9,8 @@ __imports {
 __atomics { }
 __events { stopClicked startClicked busy }
 
+__init :: App(View.Idle)
+
 App = View * core.Core
 View = Idle | Busy
 
@@ -16,8 +18,6 @@ __patterns {
   -- The layer's own pattern, using one of the base's with an argument.
   Working(m) = App(View.Busy * core.Linked(m))
 }
-
-__init :: App(View.Idle)
 
 -- In a source: core.Ready is a Core, so a factor of App. stop's source is
 -- core.Ready too, so the dispatch is from where it happens.

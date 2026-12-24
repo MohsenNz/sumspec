@@ -7,10 +7,10 @@ __imports {
 __atomics { }
 __events { reset prime write link }
 
+__init :: App(Mode.On * core.Core(core.Link.Down))
+
 App = Mode * core.Core
 Mode = On | Off
-
-__init :: App(Mode.On * core.Core(core.Link.Down))
 
 reset :: App => Mode.On -> Mode.Off * core.Core(core.Link.Down)
 prime :: App => Mode.On -> Mode.Off * core.Core'

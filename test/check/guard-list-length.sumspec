@@ -1,6 +1,8 @@
 __atomics { Id Count = __int }
 __events { remove compare choose }
 
+__init :: App
+
 App = Items * Counts * Wrapped
 Items = [Item by Id]
 Item = Id * Count
@@ -10,8 +12,6 @@ Wrapped = Counts
 __consts {
   One = Count(1)
 }
-
-__init :: App
 
 remove .\ Id . id
   :: App => Items#xs[id]

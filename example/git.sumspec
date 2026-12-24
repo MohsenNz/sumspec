@@ -48,6 +48,9 @@ __events {
   rebaseAbort
 }
 
+-- A repository starts uninitialized, until git init.
+__init :: Repository.Uninitialized
+
 Repository
   = Uninitialized
   | Initialized (Head * Branches * Files * Operation)
@@ -80,9 +83,6 @@ Remaining = [Hash]
 
 -- The original conflict paths, retained until the merge ends.
 Paths = [Path]
-
--- A repository starts uninitialized, until git init.
-__init :: Repository.Uninitialized
 
 init
   :: Repository.Uninitialized -> Repository.Initialized(Head.Unborn * Operation.Idle)

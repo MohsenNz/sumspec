@@ -4,6 +4,8 @@ __version 1.0
 __atomics { Id Other Text }
 __events { notList variant unkeyed wrongKey sumArgs primed named input unknown }
 
+__init :: App
+
 App = Items * Ring * Plain * States
 Items = [Item by Id]
 Item = Name * State
@@ -12,8 +14,6 @@ State = Off | On
 Ring = Open | Points Items
 Plain = [Item]
 States = [State by Id]
-
-__init :: App
 
 -- Item is not a list type.
 notList .\ Id . i :: Item[i](State.Off) -> Item[i](State.On)

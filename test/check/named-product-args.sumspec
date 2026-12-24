@@ -4,6 +4,8 @@
 __atomics { Text = __text  Count = __int }
 __events { draw clear redraw label count reset fill }
 
+__init :: App(Plot.Empty * Tally(Total(0) * Note))
+
 App = Plot * Tally
 
 -- A variant carrying a named product.
@@ -18,8 +20,6 @@ Tally = Counts
 Counts = Total * Note
 Total = Count
 Note = Text
-
-__init :: App(Plot.Empty * Tally(Total(0) * Note))
 
 -- Short in the target, long in the source.
 draw :: App => Plot.Empty -> Plot.Drawn(Edge.Open * Fill.None)

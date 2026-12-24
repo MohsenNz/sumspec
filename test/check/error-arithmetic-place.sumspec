@@ -2,11 +2,11 @@
 __atomics { Int = __int  Meters = __float  Seconds = __float  Text = __text  Opaque }
 __events { source input guard }
 
+__init :: App
+
 App = Attempts * Link
 Attempts = Int
 Link = Off | On
-
-__init :: App
 
 source :: App => Attempts(1 + 1) -> Attempts'
 input .\ Attempts(n + 1) . _ :: App => Link.Off -> Link.On

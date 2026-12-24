@@ -1,12 +1,12 @@
 __atomics { Item }
 __events { add remove absentAfterAdd presentAfterRemove otherKey }
 
+__init :: App(Items([]) * Phase.Start)
+
 App = Items * Phase
 Items = [Item by Key]
 Key = First | Second
 Phase = Start | Added | Removed
-
-__init :: App(Items([]) * Phase.Start)
 
 add .\ Key . k
   :: App => Phase.Start // k == Key.First and not Items[k]

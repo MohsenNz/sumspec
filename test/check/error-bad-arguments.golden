@@ -1,7 +1,7 @@
-test/check/error-bad-arguments.sumspec:8:1:
-  |
-8 | Bs = [B]
-  | ^
+test/check/error-bad-arguments.sumspec:10:1:
+   |
+10 | Bs = [B]
+   | ^
 type Bs is not part of the root state App
 
 test/check/error-bad-arguments.sumspec:13:10:

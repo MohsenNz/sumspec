@@ -3,9 +3,9 @@ __imports { core "../../example/inputs.sumspec" }
 __atomics { Local }
 __events { pick }
 
-App = core.Selection * Local
-
 __init :: App
+
+App = core.Selection * Local
 
 pick
   .\ core.Snapshot . s

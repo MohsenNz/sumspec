@@ -3,13 +3,13 @@
 __atomics { Text = __text }
 __events { target input twice bound unknown notsum dead }
 
+__init :: App(Page.{Home | Logs} * Link.On)
+
 App = Page * Link * Mode * Label
 Page = Home | Logs | Plan
 Link = On | Off | Lost
 Mode = View | Edit (Text)
 Label = Text
-
-__init :: App(Page.{Home | Logs} * Link.On)
 
 target :: App => Page.Home -> Page.{Logs | Plan}
 input .\ Page.{Home | Logs} . _ :: App => Link.On -> Link.Off

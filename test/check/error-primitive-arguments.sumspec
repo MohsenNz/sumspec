@@ -2,8 +2,8 @@
 __atomics { A  Port = __int }
 __events { go }
 
-App = Port * A
-
 __init :: App
+
+App = Port * A
 
 go :: Port(A) -> Port

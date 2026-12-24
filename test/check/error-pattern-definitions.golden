@@ -1,90 +1,90 @@
-test/check/error-pattern-definitions.sumspec:8:15:
-  |
-8 | Page = Home | Editor (Doc * Mode)
-  |               ^
+test/check/error-pattern-definitions.sumspec:10:15:
+   |
+10 | Page = Home | Editor (Doc * Mode)
+   |               ^
 warning: Page.Editor is never reached: neither __init nor any transition that can happen puts the app there
 
-test/check/error-pattern-definitions.sumspec:19:3:
+test/check/error-pattern-definitions.sumspec:21:3:
    |
-19 |   Link = App(Link.On)
+21 |   Link = App(Link.On)
    |   ^
 pattern Link has the name of a type; a pattern's name is new to the spec
 
-test/check/error-pattern-definitions.sumspec:20:3:
+test/check/error-pattern-definitions.sumspec:22:3:
    |
-20 |   Max = App(Link.On)
+22 |   Max = App(Link.On)
    |   ^
 pattern Max has the name of a constant; a pattern's name is new to the spec
 
-test/check/error-pattern-definitions.sumspec:21:8:
+test/check/error-pattern-definitions.sumspec:23:8:
    |
-21 |   P(x, x) = App(x)
+23 |   P(x, x) = App(x)
    |        ^
 parameter x is written twice
 
-test/check/error-pattern-definitions.sumspec:22:8:
+test/check/error-pattern-definitions.sumspec:24:8:
    |
-22 |   Q(x, y) = App(x)
+24 |   Q(x, y) = App(x)
    |        ^
 parameter y is not used in the body of Q
 
-test/check/error-pattern-definitions.sumspec:23:5:
+test/check/error-pattern-definitions.sumspec:25:5:
    |
-23 |   R(x) = App(Page.Editor(Doc#d * z))
+25 |   R(x) = App(Page.Editor(Doc#d * z))
    |     ^
 parameter x is not used in the body of R
 
-test/check/error-pattern-definitions.sumspec:23:30:
+test/check/error-pattern-definitions.sumspec:25:30:
    |
-23 |   R(x) = App(Page.Editor(Doc#d * z))
+25 |   R(x) = App(Page.Editor(Doc#d * z))
    |                              ^
 a pattern's body names no value; name it at the use, as an argument
 
-test/check/error-pattern-definitions.sumspec:23:34:
+test/check/error-pattern-definitions.sumspec:25:34:
    |
-23 |   R(x) = App(Page.Editor(Doc#d * z))
+25 |   R(x) = App(Page.Editor(Doc#d * z))
    |                                  ^
 z is not a parameter of R; a pattern's body uses only its parameters
 
-test/check/error-pattern-definitions.sumspec:24:3:
+test/check/error-pattern-definitions.sumspec:26:3:
    |
-24 |   R = App
+26 |   R = App
    |   ^
-pattern R is defined twice (first on line 23)
+pattern R is defined twice (first on line 25)
 
-test/check/error-pattern-definitions.sumspec:25:36:
+test/check/error-pattern-definitions.sumspec:27:36:
    |
-25 |   V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
+27 |   V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
    |                                    ^
 parameter x stands for a whole argument, not a value inside a computed one
 
-test/check/error-pattern-definitions.sumspec:25:46:
+test/check/error-pattern-definitions.sumspec:27:46:
    |
-25 |   V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
+27 |   V(x) = App(Page.Editor(Doc(Title(x + 1)) * x'))
    |                                              ^
 parameter x stands for a whole argument; write the prime or the name at the use
 
-test/check/error-pattern-definitions.sumspec:26:5:
+test/check/error-pattern-definitions.sumspec:28:5:
    |
-26 |   W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
+28 |   W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
    |     ^
 parameter x is not used in the body of W
 
-test/check/error-pattern-definitions.sumspec:26:37:
+test/check/error-pattern-definitions.sumspec:28:37:
    |
-26 |   W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
+28 |   W(x) = App(Page.Editor(Doc(Title(#t)) * Mode))
    |                                     ^
 a pattern's body names no value; name it at the use, as an argument
 
-test/check/error-pattern-definitions.sumspec:27:3:
+test/check/error-pattern-definitions.sumspec:29:3:
    |
-27 |   S = T
+29 |   S = T
    |   ^
 pattern S uses itself, through T; a pattern may use another, but not in a cycle
 
-test/check/error-pattern-definitions.sumspec:28:3:
+test/check/error-pattern-definitions.sumspec:30:3:
    |
-28 |   T = U(S)
+30 |   T = U(S)
    |   ^
 pattern T uses itself, through S; a pattern may use another, but not in a cycle
 

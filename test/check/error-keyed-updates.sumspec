@@ -4,6 +4,8 @@ __events {
   deletePayload conflict doubleWrite unkeyed newState prime bulk badSource badGuard badInput mixed
 }
 
+__init :: App(Tasks([]) * Stage.Hidden * Raw([]))
+
 App = Tasks * Stage * Raw
 Tasks = [Task by Key]
 Task = Meter * Mode
@@ -13,8 +15,6 @@ Stage = Hidden | Open Tasks
 Raw = [Task]
 OtherKey = Key
 Ref = OtherKey * Key
-
-__init :: App(Tasks([]) * Stage.Hidden * Raw([]))
 
 missing .\ Key . k :: Tasks -> -Tasks[k]
 opposite .\ Key . k :: Tasks[k] -> +Tasks[k]

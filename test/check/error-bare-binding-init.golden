@@ -1,6 +1,6 @@
-test/check/error-bare-binding-init.sumspec:7:21:
+test/check/error-bare-binding-init.sumspec:5:21:
   |
-7 | __init :: Attempts(#n)
+5 | __init :: Attempts(#n)
   |                     ^
 the initial state takes no input, so it names no value; remove #n
 

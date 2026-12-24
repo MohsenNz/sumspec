@@ -1,42 +1,42 @@
-test/check/error-newtype-cycle.sumspec:6:1:
+test/check/error-newtype-cycle.sumspec:8:1:
   |
-6 | Self = Self
+8 | Self = Self
   | ^
 newtype Self refers back to itself: Self = Self
 
-test/check/error-newtype-cycle.sumspec:7:1:
+test/check/error-newtype-cycle.sumspec:9:1:
   |
-7 | First = Second
+9 | First = Second
   | ^
 newtype First refers back to itself: First = Second = Third = First
 
-test/check/error-newtype-cycle.sumspec:7:1:
+test/check/error-newtype-cycle.sumspec:9:1:
   |
-7 | First = Second
+9 | First = Second
   | ^
 type First is not part of the root state App
 
-test/check/error-newtype-cycle.sumspec:8:1:
-  |
-8 | Second = Third
-  | ^
+test/check/error-newtype-cycle.sumspec:10:1:
+   |
+10 | Second = Third
+   | ^
 newtype Second refers back to itself: Second = Third = First = Second
 
-test/check/error-newtype-cycle.sumspec:8:1:
-  |
-8 | Second = Third
-  | ^
+test/check/error-newtype-cycle.sumspec:10:1:
+   |
+10 | Second = Third
+   | ^
 type Second is not part of the root state App
 
-test/check/error-newtype-cycle.sumspec:9:1:
-  |
-9 | Third = First
-  | ^
+test/check/error-newtype-cycle.sumspec:11:1:
+   |
+11 | Third = First
+   | ^
 newtype Third refers back to itself: Third = First = Second = Third
 
-test/check/error-newtype-cycle.sumspec:9:1:
-  |
-9 | Third = First
-  | ^
+test/check/error-newtype-cycle.sumspec:11:1:
+   |
+11 | Third = First
+   | ^
 type Third is not part of the root state App
 

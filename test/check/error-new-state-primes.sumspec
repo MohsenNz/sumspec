@@ -3,6 +3,8 @@
 __atomics { Text Id Counter }
 __events { noVariant otherVariant inFactor deepPath bareSource keeps anyValue sibling element }
 
+__init :: App
+
 App = Page * Screen * Counter * Items
 
 Page = Home | Plan (PMode * Missions)
@@ -23,8 +25,6 @@ Title = Text
 Items = [Mode by Id]
 
 Mode = A Text | B
-
-__init :: App
 
 -- Errors: the source fixes no variant, another variant, a variant inside
 -- a factor, a variant of a deep path, and a variant only as a bare type.

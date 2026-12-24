@@ -1,6 +1,6 @@
-test/parse/error-primitive-payload.sumspec:6:21:
+test/parse/error-primitive-payload.sumspec:8:21:
   |
-6 | Page = Home | Pick (__int)
+8 | Page = Home | Pick (__int)
   |                     ^
 unexpected '_'
 expecting '[' or type or variant name

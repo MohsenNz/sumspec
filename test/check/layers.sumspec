@@ -7,12 +7,12 @@ __imports {
 __atomics { }
 __events { type submit toggleClicked renameClicked clearClicked edit }
 
+__init :: App(Box.Empty * View.List)
+
 App = Box * View * core.Core
 Box = Empty | Typing Draft
 Draft = core.Title
 View = List | Editing (core.TodoId * Draft)
-
-__init :: App(Box.Empty * View.List)
 
 type .\ core.Title . t :: Box.Empty -> Box.Typing(Draft(t))
 

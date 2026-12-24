@@ -1,36 +1,36 @@
-test/check/error-constants-compare.sumspec:7:1:
+test/check/error-constants-compare.sumspec:9:1:
   |
-7 | Other = Off | On
+9 | Other = Off | On
   | ^
 type Other is not part of the root state App
 
-test/check/error-constants-compare.sumspec:10:1:
+test/check/error-constants-compare.sumspec:12:1:
    |
-10 | Shape = Circle Percent | Square
+12 | Shape = Circle Percent | Square
    | ^
 type Shape is not part of the root state App
 
-test/check/error-constants-compare.sumspec:18:16:
+test/check/error-constants-compare.sumspec:20:16:
    |
-18 |   Marker = Tag(1)
+20 |   Marker = Tag(1)
    |                ^
 Tag is an atomic with no base, so 1 doesn't fit it
 
-test/check/error-constants-compare.sumspec:19:9:
+test/check/error-constants-compare.sumspec:21:9:
    |
-19 |   Bad = Missing(1)
+21 |   Bad = Missing(1)
    |         ^
 unknown type Missing; declare it in __atomics or define it
 
-test/check/error-constants-compare.sumspec:20:22:
+test/check/error-constants-compare.sumspec:22:22:
    |
-20 |   BadVariant = Shape.Circle
+22 |   BadVariant = Shape.Circle
    |                      ^
 Shape.Circle has a payload, so it can't be written as a value; test it with a pattern
 
-test/check/error-constants-compare.sumspec:21:20:
+test/check/error-constants-compare.sumspec:23:20:
    |
-21 |   BadProduct = App(1)
+23 |   BadProduct = App(1)
    |                    ^
 App is neither a number, text nor an enumeration, so 1 doesn't fit it
 

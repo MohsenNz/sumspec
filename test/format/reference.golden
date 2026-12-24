@@ -95,6 +95,23 @@ __events {
   proofExpired
 }
 
+-- Rule: see how multi-lines and single-lines are.
+__init
+  :: Central
+      ( Account.Absent
+      * Enrollment.Unissued
+      * Import(Batch.Idle * Pages(0))
+      * Branch
+          ( CatalogSource.Empty
+          * Selection([])
+          * Sequence(0)
+          * Latest.None
+          * Job.Idle
+          * Failures(0)
+          )
+      * Evidence(Catalog.Pending * PricingStatus.Waiting * Replies([]))
+      )
+
 -- Rule: Multiple line product type (it will be force when single-line exceed 85 characters)
 Central
   = Account
@@ -239,23 +256,6 @@ __patterns {
         * PricingStatus.Complete(Outcome.Applied)
         )
 }
-
--- Rule: see how multi-lines and single-lines are.
-__init
-  :: Central
-      ( Account.Absent
-      * Enrollment.Unissued
-      * Import(Batch.Idle * Pages(0))
-      * Branch
-          ( CatalogSource.Empty
-          * Selection([])
-          * Sequence(0)
-          * Latest.None
-          * Job.Idle
-          * Failures(0)
-          )
-      * Evidence(Catalog.Pending * PricingStatus.Waiting * Replies([]))
-      )
 
 -- Rule: valid style for event
 importOperator

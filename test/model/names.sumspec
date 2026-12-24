@@ -12,6 +12,8 @@ __atomics {
 
 __events { go }
 
+__init :: App(Mode.Idle * Charge(100))
+
 App = Mode * Charge
 
 Mode
@@ -29,8 +31,6 @@ Mode = Duplicate
 __consts {
   Low = Charge(15)
 }
-
-__init :: App(Mode.Idle * Charge(100))
 
 go :: App(Mode.Idle) -> App(Mode.Flying.Airborne)
    :: App(Mode.Flying.Airborne) -> App(Mode.Idle)

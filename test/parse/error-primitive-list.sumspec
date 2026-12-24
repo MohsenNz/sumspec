@@ -2,9 +2,9 @@
 __atomics { A }
 __events { go }
 
+__init :: App
+
 App = Many * A
 Many = [__int]
-
-__init :: App
 
 go :: A -> A

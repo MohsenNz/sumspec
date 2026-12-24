@@ -1,14 +1,14 @@
-test/check/error-arithmetic-names.sumspec:8:1:
+test/check/error-arithmetic-names.sumspec:6:24:
   |
-8 | Item = Attempts * Link
-  | ^
-type Item is not part of the root state App
-
-test/check/error-arithmetic-names.sumspec:11:24:
-   |
-11 | __init :: App(Attempts(k + 1) * Link.Off)
-   |                        ^
+6 | __init :: App(Attempts(k + 1) * Link.Off)
+  |                        ^
 the initial state takes no input, so there's no value named k to use
+
+test/check/error-arithmetic-names.sumspec:10:1:
+   |
+10 | Item = Attempts * Link
+   | ^
+type Item is not part of the root state App
 
 test/check/error-arithmetic-names.sumspec:13:40:
    |

@@ -1,6 +1,6 @@
-test/parse/error-default-value.sumspec:5:13:
+test/parse/error-default-value.sumspec:7:13:
   |
-5 | A __default = B | C
+7 | A __default = B | C
   |             ^
 unexpected '='
 expecting default value: a literal, a variant or a constant

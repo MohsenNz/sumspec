@@ -4,21 +4,21 @@ test/check/error-annotations.sumspec:2:34:
   |                                  ^
 @control is listed twice in __annotations
 
-test/check/error-annotations.sumspec:7:21:
+test/check/error-annotations.sumspec:9:21:
   |
-7 | App = Screen * Text @label name
+9 | App = Screen * Text @label name
   |                     ^
 @label is not listed in __annotations
 
-test/check/error-annotations.sumspec:8:8:
-  |
-8 | Screen @default Home
-  |        ^
+test/check/error-annotations.sumspec:10:8:
+   |
+10 | Screen @default Home
+   |        ^
 @default is not listed in __annotations
 
-test/check/error-annotations.sumspec:10:31:
+test/check/error-annotations.sumspec:12:31:
    |
-10 |   | Failed Text @status error @tone red
+12 |   | Failed Text @status error @tone red
    |                               ^
 @tone is not listed in __annotations
 

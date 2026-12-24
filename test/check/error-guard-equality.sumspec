@@ -2,6 +2,8 @@
 __atomics { Id  Name = __text }
 __events { order listorder sumorder variantorder payload unknownvariant types newtype literal bare }
 
+__init :: App
+
 App = Box * Other * Ids * Shape * Wrapped
 Box = Id * Name
 Other = Id * Name
@@ -12,8 +14,6 @@ Wrapped = Box
 __consts {
   Round = Shape.Circle
 }
-
-__init :: App
 
 order .\ Box . a :: App => Box#b // a < b -> Box'
 listorder :: App => Ids#a // a >= a -> Ids'

@@ -1,7 +1,7 @@
-test/check/branches.sumspec:8:8:
-  |
-8 | Page = Home | Plan (Mode * Items)
-  |        ^
+test/check/branches.sumspec:10:8:
+   |
+10 | Page = Home | Plan (Mode * Items)
+   |        ^
 warning: Page.Home is never reached: neither __init nor any transition that can happen puts the app there
 
 test/check/branches.sumspec:27:56:

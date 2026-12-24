@@ -1,12 +1,12 @@
-test/check/error-atomic-and-defined.sumspec:5:1:
+test/check/error-atomic-and-defined.sumspec:7:1:
   |
-5 | Text = A
+7 | Text = A
   | ^
 Text is declared in __atomics and also defined
 
-test/check/error-atomic-and-defined.sumspec:5:1:
+test/check/error-atomic-and-defined.sumspec:7:1:
   |
-5 | Text = A
+7 | Text = A
   | ^
 type Text is not part of the root state App
 

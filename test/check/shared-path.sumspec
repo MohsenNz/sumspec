@@ -3,13 +3,13 @@
 __atomics { Id }
 __events { toggle edit open }
 
+__init :: App(Page.Home)
+
 App = Page
 Page = Home | Plan (Mode * Items)
 Mode = View | Edit
 Items = [Item by Id]
 Item = Done | Todo
-
-__init :: App(Page.Home)
 
 toggle .\ Id . i :: Items[i] => Item.Done -> Item.Todo
             :: Items[i] => Item.Todo -> Item.Done

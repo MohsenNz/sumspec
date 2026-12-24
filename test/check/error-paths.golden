@@ -1,24 +1,24 @@
-test/check/error-paths.sumspec:12:3:
+test/check/error-paths.sumspec:14:3:
    |
-12 |   Link = App / Link
+14 |   Link = App / Link
    |   ^
 path Link has the name of a type; a path's name is new to the spec
 
-test/check/error-paths.sumspec:13:3:
+test/check/error-paths.sumspec:15:3:
    |
-13 |   P = App
+15 |   P = App
    |   ^
 path P has the name of a pattern; a path's name is new to the spec
 
-test/check/error-paths.sumspec:15:3:
+test/check/error-paths.sumspec:17:3:
    |
-15 |   Q = App
+17 |   Q = App
    |   ^
-path Q is defined twice (first on line 14)
+path Q is defined twice (first on line 16)
 
-test/check/error-paths.sumspec:16:3:
+test/check/error-paths.sumspec:18:3:
    |
-16 |   Loop = Loop
+18 |   Loop = Loop
    |   ^
 path Loop uses itself; a path may use another, but not in a cycle
 
@@ -38,7 +38,7 @@ test/check/error-paths.sumspec:28:6:
    |
 28 | c :: Bad => Link.Off -> Link.On
    |      ^
-Elsewhere is not a variant of Page (in path Bad, at 17:20)
+Elsewhere is not a variant of Page (in path Bad, at 19:20)
 
 test/check/error-paths.sumspec:29:6:
    |

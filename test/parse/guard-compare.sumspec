@@ -2,10 +2,10 @@
 __atomics { Percent = __float  Count = __int  Name = __text }
 __events { demo more }
 
+__init :: App
+
 App = Percent * Count * Name * Gps
 Gps = NoFix | Fix3D
-
-__init :: App
 
 demo
   :: App => Percent#c * Count#k * Name#n * Gps#g // c < 1.5 and k >= -2 or n != "a b" and not (g == Gps.Fix3D or Gps.NoFix <= g) and k > 0 -> Percent'

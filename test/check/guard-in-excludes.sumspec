@@ -2,6 +2,8 @@
 __atomics { Id  Percent = __float  Key }
 __events { toggle value constant keyed deep samekey samesource }
 
+__init :: App
+
 App = Ids * Levels * Todos
 Ids = [Id]
 Levels = [Percent]
@@ -12,8 +14,6 @@ Todos = [Todo by Key]
 __consts {
   Low = Percent(15)
 }
-
-__init :: App
 
 toggle .\ Id . i
   :: App => Ids#ids // i in ids -> Ids'

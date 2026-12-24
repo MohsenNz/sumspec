@@ -41,9 +41,9 @@ main =
       , testCase "an error and a warning, with the range of their names" $ do
           diags <-
             diagnosticsOfText
-              "__atomics { }\n__events { go }\n\nApp = A | B\n\n__init :: App.A\n\ngo :: App.A -> App.Nope\n"
+              "__atomics { }\n__events { go }\n\n__init :: App.A\n\nApp = A | B\n\ngo :: App.A -> App.Nope\n"
           map summary diags
-            @?= [ (DiagnosticSeverity_Warning, Range (Position 3 10) (Position 3 11))
+            @?= [ (DiagnosticSeverity_Warning, Range (Position 5 10) (Position 5 11))
                 , (DiagnosticSeverity_Error, Range (Position 7 19) (Position 7 23))
                 ]
       , testCase "the diagnostics follow an edit" $ do
@@ -80,12 +80,12 @@ main =
       , testCase "references to a type" $ do
           (withDecl, withoutDecl) <- withNav $ \doc ->
             (,)
-              <$> getReferences doc (Position 4 13) True
-              <*> getReferences doc (Position 4 13) False
+              <$> getReferences doc (Position 6 13) True
+              <*> getReferences doc (Position 6 13) False
           map (._range) withDecl
-            @?= [range 4 13 16, range 6 0 3, range 8 25 28, range 10 25 28, range 10 37 40]
+            @?= [range 4 25 28, range 6 13 16, range 8 0 3, range 10 25 28, range 10 37 40]
           map (._range) withoutDecl
-            @?= [range 4 13 16, range 8 25 28, range 10 25 28, range 10 37 40]
+            @?= [range 4 25 28, range 6 13 16, range 10 25 28, range 10 37 40]
       , testGroup "document highlight" documentHighlightTests
       , testGroup "rename" renameTests
       , testGroup "hover" hoverTests
@@ -119,13 +119,13 @@ main =
             getSemanticTokens doc
           case tokens of
             InL t ->
-              filter (\(l, c, _, _, _) -> l == 5 || (l == 9 && c >= 26) || l >= 10) (decode t)
-                @?= [ (5, 0, 4, "type", ["declaration"])
-                    , (5, 5, 2, "decorator", [])
-                    , (5, 12, 1, "operator", [])
-                    , (5, 14, 2, "enumMember", ["declaration"])
-                    , (5, 17, 1, "operator", [])
-                    , (5, 19, 3, "enumMember", ["declaration"])
+              filter (\(l, c, _, _, _) -> l == 7 || (l == 9 && c >= 26) || l >= 10) (decode t)
+                @?= [ (7, 0, 4, "type", ["declaration"])
+                    , (7, 5, 2, "decorator", [])
+                    , (7, 12, 1, "operator", [])
+                    , (7, 14, 2, "enumMember", ["declaration"])
+                    , (7, 17, 1, "operator", [])
+                    , (7, 19, 3, "enumMember", ["declaration"])
                     , (9, 26, 7, "decorator", [])
                     , (10, 2, 7, "decorator", [])
                     , (10, 18, 4, "comment", [])
@@ -203,8 +203,8 @@ recoveryTests =
   [ testCase "an error for each broken definition" $ do
       diags <- diagnosticsOfText broken
       map (\d -> (d._severity, d._range._start)) diags
-        @?= [ (Just DiagnosticSeverity_Error, Position 4 9)
-            , (Just DiagnosticSeverity_Error, Position 6 7)
+        @?= [ (Just DiagnosticSeverity_Error, Position 6 9)
+            , (Just DiagnosticSeverity_Error, Position 8 7)
             ]
   , testCase "the outline keeps the definitions that parse" $ do
       symbols <- withServer $ do
@@ -213,16 +213,16 @@ recoveryTests =
         getDocumentSymbols doc
       fmap (map (\d -> (d._name, d._kind))) symbols
         @?= Right
-          [ ("App", SymbolKind_Enum)
+          [ ("__init", SymbolKind_Constructor)
+          , ("App", SymbolKind_Enum)
           , ("Mode", SymbolKind_Enum)
-          , ("__init", SymbolKind_Constructor)
           , ("go", SymbolKind_Event)
           ]
   ]
   where
     broken =
-      "__atomics { }\n__events { go }\n\nApp = A | B\nBroken = | X\nMode = On | Off\n\
-      \Also = = Y\n\n__init :: App.A\n\ngo :: App.A -> App.B\n"
+      "__atomics { }\n__events { go }\n\n__init :: App.A\n\nApp = A | B\nBroken = | X\nMode = On | Off\n\
+      \Also = = Y\n\ngo :: App.A -> App.B\n"
 
 -- | The outline of the drone example.
 outlineTests :: [TestTree]
@@ -234,7 +234,7 @@ outlineTests =
       fmap
         (map (._range) . filter (\d -> d._name `elem` ["Selection", "Snapshot"]))
         symbols
-        @?= Right [Range (Position 11 0) (Position 13 18), range 16 2 29]
+        @?= Right [Range (Position 13 0) (Position 15 18), range 18 2 29]
   , testCase "a symbol for each atomic and definition" $ do
       symbols <- withServer $ do
         doc <- openDoc "example/drone.sumspec" "sumspec"
@@ -267,11 +267,13 @@ outlineTests =
 -- | Go to definition in 'nav', from a use to where it's defined.
 definitionTests :: [TestTree]
 definitionTests =
-  [ testCase "a type" $ definitionOf (Position 4 6) ==> Just (range 5 0 4)
+  [ testCase "a type" $ definitionOf (Position 6 6) ==> Just (range 7 0 4)
+  , testCase "a type referenced by __init" $
+      definitionOf (Position 4 11) ==> Just (range 6 0 3)
   , testCase "a variant in a path" $
-      definitionOf (Position 10 30) ==> Just (range 6 6 10)
+      definitionOf (Position 10 30) ==> Just (range 8 6 10)
   , testCase "an __events entry" $ definitionOf (Position 2 11) ==> Just (range 10 0 4)
-  , testCase "an annotation" $ definitionOf (Position 6 22) ==> Just (range 0 16 24)
+  , testCase "an annotation" $ definitionOf (Position 8 22) ==> Just (range 0 16 24)
   , testCase "a value, to its input binding" $
       definitionOf (Position 10 45) ==> Just (range 10 13 14)
   , testCase "nothing at an operator" $ definitionOf (Position 10 23) ==> Nothing
@@ -284,13 +286,13 @@ definitionTests =
   , testCase "the list of each in xs, to its #xs" $
       keyDefinitionOf (Position 11 46) ==> Just (range 11 16 18)
   , testCase "the list in an insertion" $
-      updateDefinitionOf (Position 6 47) ==> Just (range 3 0 5)
+      updateDefinitionOf (Position 6 47) ==> Just (range 4 0 5)
   , testCase "the key in a deletion" $
       updateDefinitionOf (Position 7 40) ==> Just (range 7 16 17)
   , testCase "a variant in a default" $
-      defaultDefinitionOf (Position 3 18) ==> Just (range 3 25 31)
+      defaultDefinitionOf (Position 4 18) ==> Just (range 4 25 31)
   , testCase "a constant in a default" $
-      defaultDefinitionOf (Position 4 22) ==> Just (range 5 11 16)
+      defaultDefinitionOf (Position 5 22) ==> Just (range 6 11 16)
   ]
   where
     action ==> expected = action >>= (@?= expected)
@@ -304,7 +306,7 @@ definitionTests =
         _ -> Nothing
     updates =
       "__atomics { Key Task }\n__events { add remove }\n\n\
-      \Tasks = [Task by Key]\n__init :: Tasks([])\n\n\
+      \__init :: Tasks([])\nTasks = [Task by Key]\n\n\
       \add .\\ Key . k :: Tasks // not Tasks[k] -> +Tasks[k]\n\
       \remove .\\ Key . k :: Tasks[k] -> -Tasks[k]\n"
     defaultDefinitionOf pos = do
@@ -316,9 +318,9 @@ definitionTests =
         InL (Definition (InL location)) -> Just location._range
         _ -> Nothing
     defaults =
-      "__atomics { Int = __int }\n__events { go }\nApp = About * Zoom\n\
+      "__atomics { Int = __int }\n__events { go }\n__init :: App\nApp = About * Zoom\n\
       \About __default Closed = Closed | Open\nZoom = Int __default Start\n\
-      \__consts { Start = Zoom(4) }\n__init :: App\ngo :: App => About.Closed -> About.Open\n"
+      \__consts { Start = Zoom(4) }\ngo :: App => About.Closed -> About.Open\n"
     keyDefinitionOf pos = do
       result <- withServer $ do
         doc <- createDoc "keys.sumspec" "sumspec" keys
@@ -337,9 +339,9 @@ documentHighlightTests :: [TestTree]
 documentHighlightTests =
   [ testCase "a type highlights its definition and uses from either position" $ do
       (fromUse, fromDefinition) <- withNav $ \doc ->
-        (,) <$> highlightsAt doc (Position 4 13) <*> highlightsAt doc (Position 6 0)
+        (,) <$> highlightsAt doc (Position 6 13) <*> highlightsAt doc (Position 8 0)
       let expected =
-            matches [range 4 13 16, range 6 0 3, range 8 25 28, range 10 25 28, range 10 37 40]
+            matches [range 4 25 28, range 6 13 16, range 8 0 3, range 10 25 28, range 10 37 40]
       fromUse @?= expected
       fromDefinition @?= expected
   , testCase "a value highlights only its own binding and use" $ do
@@ -355,17 +357,17 @@ documentHighlightTests =
       highlights <- withServer $ do
         doc <- openDoc "test/check/named-paths.sumspec" "sumspec"
         highlightsAt doc (Position 22 8)
-      highlights @?= matches [range 14 2 4, range 15 10 12, range 22 8 10, range 24 8 10]
+      highlights @?= matches [range 16 2 4, range 17 10 12, range 22 8 10, range 24 8 10]
   , testCase "an input type highlights both event signatures" $ do
       highlights <- withServer $ do
         doc <- openDoc "example/inputs.sumspec" "sumspec"
-        highlightsAt doc (Position 16 3)
-      highlights @?= matches [range 16 2 10, range 22 5 13, range 27 5 13]
+        highlightsAt doc (Position 18 3)
+      highlights @?= matches [range 18 2 10, range 22 5 13, range 27 5 13]
   , testCase "an imported type highlights uses in the current document" $ do
       highlights <- withServer $ do
         doc <- openDoc "example/todo-ui.sumspec" "sumspec"
-        highlightsAt doc (Position 32 37)
-      highlights @?= matches [range 32 35 44, range 57 21 30, range 68 20 29]
+        highlightsAt doc (Position 34 37)
+      highlights @?= matches [range 34 35 44, range 57 21 30, range 68 20 29]
   , testCase "operators and unresolved names have no highlights" $ do
       atOperator <- withNav $ \doc -> highlightsAt doc (Position 10 23)
       unresolved <- withServer $ do
@@ -388,7 +390,7 @@ documentHighlightTests =
 renamable :: Text
 renamable =
   "__annotations { @a }\n__atomics { Id }\n__events { go }\n\n\
-  \App = Mode\nMode @a = On | Off\n\n__init :: App(Mode.Off)\n\n\
+  \__init :: App(Mode.Off)\n\nApp = Mode\nMode @a = On | Off\n\n\
   \go :: Mode.Off -> Mode.On @a\n"
 
 -- | The text of 'renamable' after renaming the name at this position.
@@ -417,27 +419,27 @@ renameTests =
       text <- renamedTo (Position 9 7) "Kind"
       text
         @?= "__annotations { @a }\n__atomics { Id }\n__events { go }\n\n\
-            \App = Kind\nKind @a = On | Off\n\n__init :: App(Kind.Off)\n\n\
+            \__init :: App(Kind.Off)\n\nApp = Kind\nKind @a = On | Off\n\n\
             \go :: Kind.Off -> Kind.On @a\n"
   , testCase "a variant" $ do
-      text <- renamedTo (Position 5 15) "Idle"
+      text <- renamedTo (Position 7 15) "Idle"
       text
         @?= "__annotations { @a }\n__atomics { Id }\n__events { go }\n\n\
-            \App = Mode\nMode @a = On | Idle\n\n__init :: App(Mode.Idle)\n\n\
+            \__init :: App(Mode.Idle)\n\nApp = Mode\nMode @a = On | Idle\n\n\
             \go :: Mode.Idle -> Mode.On @a\n"
   , testCase "an event" $ do
       text <- renamedTo (Position 9 0) "run"
       text
         @?= "__annotations { @a }\n__atomics { Id }\n__events { run }\n\n\
-            \App = Mode\nMode @a = On | Off\n\n__init :: App(Mode.Off)\n\n\
+            \__init :: App(Mode.Off)\n\nApp = Mode\nMode @a = On | Off\n\n\
             \run :: Mode.Off -> Mode.On @a\n"
   , testCase "an annotation keeps its @, and the new name may have it" $ do
-      expected <- renamedTo (Position 5 6) "b"
-      withAt <- renamedTo (Position 5 6) "@b"
+      expected <- renamedTo (Position 7 6) "b"
+      withAt <- renamedTo (Position 7 6) "@b"
       withAt @?= expected
       expected
         @?= "__annotations { @b }\n__atomics { Id }\n__events { go }\n\n\
-            \App = Mode\nMode @b = On | Off\n\n__init :: App(Mode.Off)\n\n\
+            \__init :: App(Mode.Off)\n\nApp = Mode\nMode @b = On | Off\n\n\
             \go :: Mode.Off -> Mode.On @b\n"
   , testCase "prepareRename gives the name's range" $ do
       result <- withServer $ do
@@ -446,19 +448,19 @@ renameTests =
         reply <-
           request
             SMethod_TextDocumentPrepareRename
-            (PrepareRenameParams doc (Position 4 6) Nothing)
+            (PrepareRenameParams doc (Position 6 6) Nothing)
         pure $ case reply._result of
           Right (InL (PrepareRenameResult (InR (InL (PrepareRenamePlaceholder r p))))) -> Just (r, p)
           _ -> Nothing
-      result @?= Just (range 4 6 10, "Mode")
+      result @?= Just (range 6 6 10, "Mode")
   , testCase "a name that is already defined" $
-      renameRefused (Position 4 6) "App" >>= (@?= Just "The name App is already defined.")
+      renameRefused (Position 6 6) "App" >>= (@?= Just "The name App is already defined.")
   , testCase "a name of the wrong shape" $ do
-      renameRefused (Position 4 6) "mode"
+      renameRefused (Position 6 6) "mode"
         >>= (@?= Just "The name must start with a capital letter.")
       renameRefused (Position 9 0) "Go"
         >>= (@?= Just "The name must start with a small letter.")
-      renameRefused (Position 4 6) "" >>= (@?= Just "The name is empty.")
+      renameRefused (Position 6 6) "" >>= (@?= Just "The name is empty.")
   , testCase "nothing under the cursor" $
       renameRefused (Position 3 0) "X" >>= (@?= Just "There is no name here.")
   ]
@@ -467,14 +469,14 @@ renameTests =
 hoverTests :: [TestTree]
 hoverTests =
   [ testCase "a type, with the comment above it" $
-      hoverAt (Position 9 0) ["App = Mode * Sel", "The whole state."]
+      hoverAt (Position 11 0) ["App = Mode * Sel", "The whole state."]
   , testCase "a variant in a path" $
-      hoverAt (Position 15 19) ["Mode.Off", "Variant of `Mode`"]
+      hoverAt (Position 8 19) ["Mode.Off", "Variant of `Mode`"]
   , testCase "a variant in an inline payload" $
-      hoverAt (Position 10 23) ["Mode.Lit.Dim", "Variant of `Mode.Lit`"]
-  , testCase "a constant" $ hoverAt (Position 13 11) ["Max = Id(3)"]
+      hoverAt (Position 12 23) ["Mode.Lit.Dim", "Variant of `Mode.Lit`"]
+  , testCase "a constant" $ hoverAt (Position 15 11) ["Max = Id(3)"]
   , testCase "an annotation, with its comment" $
-      hoverAt (Position 11 23) ["@control", "the widget that edits a value"]
+      hoverAt (Position 13 23) ["@control", "the widget that edits a value"]
   , testCase "an event, with its comment in __events" $
       hoverAt (Position 17 0) ["pick .\\ Id . i", "1 transition", "Picks an element."]
   , testCase "multiple inputs in hover and navigation" $ do
@@ -540,17 +542,17 @@ layerTests =
       defs <- withServer $ do
         doc <- openDoc "example/todo-ui.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        getDefinitions doc (Position 32 37)
+        getDefinitions doc (Position 34 37)
       case defs of
         InL (Definition (InL (Location uri r))) -> do
           assertBool "in todo-core.sumspec" ("todo-core.sumspec" `T.isSuffixOf` getUri uri)
-          r @?= range 26 0 4
+          r @?= range 29 0 4
         _ -> assertBool "one location" False
   , testCase "a keyed projection's key goes to its base declaration" $ do
       defs <- withServer $ do
         doc <- openDoc "test/check/projection-keyed.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        getDefinitions doc (Position 19 49)
+        getDefinitions doc (Position 21 49)
       case defs of
         InL (Definition (InL (Location uri r))) -> do
           assertBool "in base-todo.sumspec" ("base-todo.sumspec" `T.isSuffixOf` getUri uri)
@@ -564,15 +566,15 @@ layerTests =
       case tokens of
         InL t ->
           filter
-            (\(line, column, _, _, _) -> line == 19 && column >= 43 && column < 54)
+            (\(line, column, _, _, _) -> line == 21 && column >= 43 && column < 54)
             (decode t)
-            @?= [(19, 43, 4, "namespace", []), (19, 48, 6, "type", [])]
+            @?= [(21, 43, 4, "namespace", []), (21, 48, 6, "type", [])]
         InR _ -> assertBool "no tokens" False
   , testCase "a base-state projection key resolves its types and variant" $ do
       defs <- withServer $ do
         doc <- openDoc "test/check/projection-state-key.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        mapM (getDefinitions doc . Position 11) [45, 49, 63]
+        mapM (getDefinitions doc . Position 13) [45, 49, 63]
       mapM_
         ( \(def, expected) -> case def of
             InL (Definition (InL (Location uri r))) -> do
@@ -582,7 +584,7 @@ layerTests =
               r @?= expected
             _ -> assertBool "one location" False
         )
-        (zip defs [range 4 0 3, range 4 13 19, range 0 12 14])
+        (zip defs [range 6 0 3, range 6 13 19, range 0 12 14])
   , testCase "a base-state projection key highlights its types and variant" $ do
       tokens <- withServer $ do
         doc <- openDoc "test/check/projection-state-key.sumspec" "sumspec"
@@ -590,20 +592,20 @@ layerTests =
         getSemanticTokens doc
       case tokens of
         InL t ->
-          filter (\(line, column, _, _, _) -> line == 11 && column >= 40) (decode t)
-            @?= [ (11, 40, 4, "namespace", [])
-                , (11, 45, 3, "type", [])
-                , (11, 49, 6, "enumMember", [])
-                , (11, 56, 1, "operator", [])
-                , (11, 58, 4, "namespace", [])
-                , (11, 63, 2, "type", [])
+          filter (\(line, column, _, _, _) -> line == 13 && column >= 40) (decode t)
+            @?= [ (13, 40, 4, "namespace", [])
+                , (13, 45, 3, "type", [])
+                , (13, 49, 6, "enumMember", [])
+                , (13, 56, 1, "operator", [])
+                , (13, 58, 4, "namespace", [])
+                , (13, 63, 2, "type", [])
                 ]
         InR _ -> assertBool "no tokens" False
   , testCase "projection selectors resolve to their base variants" $ do
       defs <- withServer $ do
         doc <- openDoc "test/check/projection-variant.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        mapM (getDefinitions doc) [Position 7 40, Position 12 51]
+        mapM (getDefinitions doc) [Position 9 40, Position 14 51]
       mapM_
         ( \(def, expected) -> case def of
             InL (Definition (InL (Location uri r))) -> do
@@ -613,7 +615,7 @@ layerTests =
               r @?= expected
             _ -> assertBool "one location" False
         )
-        (zip defs [range 4 19 23, range 8 17 21])
+        (zip defs [range 6 19 23, range 10 17 21])
   , testCase "the definition of a base's pattern, in the base's file" $ do
       defs <- withServer $ do
         doc <- openDoc "test/check/pattern-base.sumspec" "sumspec"
@@ -624,7 +626,7 @@ layerTests =
           assertBool
             "in base-patterns.sumspec"
             ("base-patterns.sumspec" `T.isSuffixOf` getUri uri)
-          r @?= range 15 2 7
+          r @?= range 17 2 7
         _ -> assertBool "one location" False
   , testCase "a base's pattern, qualified, with its expansion" $ do
       result <- withServer $ do
@@ -668,10 +670,10 @@ layerTests =
         getSemanticTokens doc
       case tokens of
         InL t ->
-          filter (\(l, c, _, _, _) -> l == 32 && c >= 33) (decode t)
-            @?= [ (32, 33, 1, "operator", [])
-                , (32, 35, 4, "namespace", [])
-                , (32, 40, 4, "type", [])
+          filter (\(l, c, _, _, _) -> l == 34 && c >= 33) (decode t)
+            @?= [ (34, 33, 1, "operator", [])
+                , (34, 35, 4, "namespace", [])
+                , (34, 40, 4, "type", [])
                 ]
         InR _ -> assertBool "no tokens" False
   ]
@@ -682,9 +684,9 @@ layerTests =
         [ "__imports { core \"todo-core.sumspec\" }"
         , "__atomics { }"
         , "__events { go }"
+        , "__init :: App"
         , "App = Mode * core.Core"
         , "Mode = On | Off"
-        , "__init :: App"
         , "go :: core."
         ]
 
@@ -709,7 +711,7 @@ completionTests =
         ==> ["Alias", "App", "Id", "Max", "Mode", "Sel", "inner", "outer"]
   , testCase "in __events, the events not listed" $
       completeAt
-        "__atomics { }\n__events {\n  \n}\nApp = A | B\n__init :: App.A\ngo :: App.A -> App.B\n"
+        "__atomics { }\n__events {\n  \n}\n__init :: App.A\nApp = A | B\ngo :: App.A -> App.B\n"
         (Position 2 2)
         ==> ["go"]
   , testCase "at the start of a line, keywords and events not yet defined" $
@@ -742,30 +744,30 @@ completionTests =
 -- > 3  __atomics { Id }
 -- > 4  __events {
 -- > 5    pick  -- Picks an element.
--- > 8  -- The whole state.
--- > 9  App = Mode * Sel
--- > 10 Mode = On | Off | Lit (Dim | Bright)
--- > 11 Sel = None | One(Id) @control
--- > 12 Alias = Mode
--- > 13 __consts { Max = Id(3) }
--- > 15 __init :: App(Mode.Off * Sel.None)
+-- > 8  __init :: App(Mode.Off * Sel.None)
+-- > 10 -- The whole state.
+-- > 11 App = Mode * Sel
+-- > 12 Mode = On | Off | Lit (Dim | Bright)
+-- > 13 Sel = None | One(Id) @control
+-- > 14 Alias = Mode
+-- > 15 __consts { Max = Id(3) }
 -- > 17 pick .\ Id . i :: App => Sel.None -> Sel.One(i)
 described :: Text
 described =
   "__annotations {\n  @control  -- the widget that edits a value\n}\n\
   \__atomics { Id }\n__events {\n  pick  -- Picks an element.\n}\n\n\
+  \__init :: App(Mode.Off * Sel.None)\n\n\
   \-- The whole state.\nApp = Mode * Sel\nMode = On | Off | Lit (Dim | Bright)\n\
   \Sel = None | One(Id) @control\nAlias = Mode\n__consts { Max = Id(3) }\n\n\
-  \__init :: App(Mode.Off * Sel.None)\n\n\
   \pick .\\ Id . i :: App => Sel.None -> Sel.One(i)\n"
 
 -- | A named pattern and a use of it, at line 7, column 15.
 patterns :: Text
 patterns =
   "__atomics { Id }\n__events { pick }\n\
+  \__init :: App(Mode.Off * Sel.None)\n\
   \App = Mode * Sel\nMode = On | Off\nSel = None | One(Id)\n\
   \__patterns { Chosen(x) = App(Mode.On * Sel.One(x)) }\n\
-  \__init :: App(Mode.Off * Sel.None)\n\
   \pick .\\ Id . i :: Chosen(i) -> App(Mode.Off)\n"
 
 -- | A small spec for the navigation tests. Positions are zero-based:
@@ -773,16 +775,16 @@ patterns =
 -- > 0  __annotations { @control }
 -- > 1  __atomics { Id }
 -- > 2  __events { pick }
--- > 4  App = Mode * Sel
--- > 5  Mode = On | Off
--- > 6  Sel = None | One(Id) @control
--- > 8  __init :: App(Mode.Off * Sel.None)
+-- > 4  __init :: App(Mode.Off * Sel.None)
+-- > 6  App = Mode * Sel
+-- > 7  Mode = On | Off
+-- > 8  Sel = None | One(Id) @control
 -- > 10 pick .\ Id . i :: App => Sel.None -> Sel.One(i)
 nav :: Text
 nav =
   "__annotations { @control }\n__atomics { Id }\n__events { pick }\n\n\
-  \App = Mode * Sel\nMode = On | Off\nSel = None | One(Id) @control\n\n\
   \__init :: App(Mode.Off * Sel.None)\n\n\
+  \App = Mode * Sel\nMode = On | Off\nSel = None | One(Id) @control\n\n\
   \pick .\\ Id . i :: App => Sel.None -> Sel.One(i)\n"
 
 -- | Element paths over several elements, L[each #x in xs] and
@@ -801,7 +803,7 @@ keys =
 notes :: Text
 notes =
   "__annotations { @a @effect @unless }\n__atomics { Id }\n__events { go }\n\n\
-  \App = Mode\nMode @a x y = On | Off\n\n__init :: App(Mode.Off)\n\n\
+  \__init :: App(Mode.Off)\n\nApp = Mode\nMode @a x y = On | Off\n\n\
   \go :: Mode.Off -> Mode.On @effect show \"a | b\" 3 not x\n\
   \  @unless ( A.B   -- c\n\
   \          * C )\n"

@@ -208,6 +208,10 @@ __events {
   setLogTags
 }
 
+-- A first launch opens on Home, the map on its defaults. core.Core starts
+-- at the core's __init.
+__init :: App(Page.Home)
+
 ------------------------------------------------------------------------------------
 -- The app
 App
@@ -558,10 +562,6 @@ __patterns {
   Form(x) = App(Page.Devices(DevicesPage.Editing(x)))
   DeviceList = App(Page.Devices(DevicesPage.Listing))
 }
-
--- A first launch opens on Home, the map on its defaults. core.Core starts
--- at the core's __init.
-__init :: App(Page.Home)
 
 ------------------------------------------------------------------------------------
 -- Transitions

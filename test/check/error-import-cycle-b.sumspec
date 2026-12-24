@@ -6,7 +6,7 @@ __imports {
 __atomics { }
 __events { }
 
+__init :: App
+
 App = Mode * a.App
 Mode = On | Off
-
-__init :: App

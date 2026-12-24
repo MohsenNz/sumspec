@@ -2,8 +2,8 @@
 __atomics {}
 __events { go }
 
-App = A | B @status done
-
 __init :: App.A
+
+App = A | B @status done
 
 go :: App.A -> App.B

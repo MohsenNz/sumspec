@@ -6,6 +6,8 @@ __events {
   input unnamedTarget unnamedGuard unnamedUse
 }
 
+__init :: App
+
 App = Files * Others * Sizes * Mode
 Files = [FileState by Path]
 Others = [FileState by Path]
@@ -13,8 +15,6 @@ FileState = Unmodified | Staged
 Sizes = [Size]
 Mode = Idle | Busy
 Paths = [Path]
-
-__init :: App
 
 -- Only on the target.
 targetOnly :: Files -> Files[each #p](FileState.Unmodified)

@@ -1,6 +1,8 @@
 __atomics { User Password }
 __events { logIn }
 
+__init :: Session.Idle
+
 Session = Idle | Active
 
 __inputs { Credentials = User * Password }
@@ -9,7 +11,5 @@ __patterns {
   SignedIn = Session.Active
   Login(user) = Credentials(user)
 }
-
-__init :: Session.Idle
 
 logIn .\ Login(User#u) . _ :: Session.Idle -> SignedIn

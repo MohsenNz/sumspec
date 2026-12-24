@@ -1,10 +1,10 @@
 __atomics { Item }
 __events { badSource badGuard badInput badType badFactor extraArgs }
 
+__init :: App(Items([]))
+
 Items = [Item]
 App = Items * Item
-
-__init :: App(Items([]))
 
 badSource :: Items([]) -> Items
 badGuard :: Items // Items([]) -> Items

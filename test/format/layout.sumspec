@@ -9,6 +9,8 @@ __events{ foo bar
 -- group
 baz }
 
+__init::App(Both([]*N(0)))
+
 X=A
 LongOne=B
 
@@ -29,8 +31,6 @@ __paths {
 __patterns {
   Pair(x,y)=Both(x*y)
 }
-
-__init::App(Both([]*N(0)))
 
 foo .\ A . a ::App=>Both(a*N(#n))//n<Limit->Both(a*N(n+1)) >> core.bar(a,n) @tag "a -- b"
 bar .\ A, N . a, n ::App -> App @tag (x  y -- keep

@@ -4,8 +4,8 @@ __imports { }
 __atomics { }
 __events { go }
 
-App = On | Off
-
 __init :: App
+
+App = On | Off
 
 go :: App.On -> App.Off

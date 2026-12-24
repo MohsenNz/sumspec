@@ -8,13 +8,13 @@ __events {
   refresh
 }
 
+__init :: Selection.Empty
 Selection = Empty | Selected Title
 
 __inputs {
   Snapshot = Title * Revision
 }
 
-__init :: Selection.Empty
 select .\ Snapshot(Title#title) . _ :: Selection.Empty -> Selection.Selected(title)
 refresh
   .\ Snapshot(Title#title) . _

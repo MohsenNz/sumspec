@@ -2,6 +2,8 @@
 __atomics { Id  Percent = __float  Key }
 __events { both left list comparison keys variants positive sources }
 
+__init :: App
+
 App = Ids * Others * Levels * Id * Key * Todos
 Ids = [Id]
 Others = [Id]
@@ -9,8 +11,6 @@ Levels = [Percent]
 Todo = Id * Mode
 Mode = On | Off
 Todos = [Todo by Key]
-
-__init :: App
 
 both .\ Id . i
   :: App => Ids#ids // i in ids -> Ids'

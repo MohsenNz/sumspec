@@ -5,14 +5,14 @@
 __atomics { }
 __events { lose land reset toggle fly reach }
 
+__init :: App(Page.Home * Link.On)
+
 App = Page * Link
 Page = Home | Logs | Plan (Flight * Count)
 Flight = Arming | Failed | Flying (FPhase) | Landed (Spot | Field)
 FPhase = Approaching | Holding | Spraying
 Link = On | Off | Lost
 Count = Low | High
-
-__init :: App(Page.Home * Link.On)
 
 lose :: App => Page.{Home | Logs} * Link.On -> Link.Off
 land :: App => Page.Plan(Flight.{Arming | Flying(FPhase.{Approaching | Holding})})

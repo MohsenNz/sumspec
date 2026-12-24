@@ -6,6 +6,8 @@ __version 1.0
 __atomics { Id Text }
 __events { inside noKey keyed above outside keyedInside keyedElement picked }
 
+__init :: App
+
 App = Items * Mode * Keyed
 Items = [Item]
 Item = Id * Name * State
@@ -15,8 +17,6 @@ Mode = Light | Dark
 Keyed = [Entry by Id]
 Entry = Name * Level
 Level = Low | High
-
-__init :: App
 
 -- Warns: a State inside one Item, without saying which.
 inside :: State.Off -> State.On

@@ -3,12 +3,12 @@
 __atomics { Wheel Tyre }
 __events { start finish repair spin }
 
+__init :: App(Stage.Idle)
+
 App = Stage
 Stage = Idle | Running | Done | Broken (Hard Spare | Soft)
 -- Only the unreached Hard variant holds a Spare.
 Spare = Wheel * Tyre
-
-__init :: App(Stage.Idle)
 
 start :: Stage.Idle -> Stage.Running
 -- Running is reached only once start happens; finish can happen then.

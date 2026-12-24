@@ -23,12 +23,12 @@ formatSpec file source = do
   (spec, offsets) <- parseSpecLocated file source
   let
     chunks = slices 0 offsets source
-    (types, rest) = splitDefinitions spec
+    (initialAndTypes, rest) = splitDefinitions spec
     groups = declarationGroups spec
     headers = length chunks - length (specDefinitions spec) - length groups
     kinds =
       replicate headers Nothing
-        <> map Just types
+        <> map Just initialAndTypes
         <> replicate (length groups) Nothing
         <> map Just rest
     formatBlock Nothing chunk

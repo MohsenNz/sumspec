@@ -1,9 +1,9 @@
 __atomics { Int = __int }
 __events { go }
 
-Counter = Int
-
 __init :: Counter(0)
+
+Counter = Int
 
 go :: Counter
   // otherwise -> Counter(1)

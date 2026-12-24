@@ -2,10 +2,10 @@
 __atomics { Percent = __float  Count = __int }
 __events { drain level step fix gap pick }
 
+__init :: App
+
 App = Percent * Count * Gps
 Gps = NoFix | Fix2D | Fix3D | DGPS
-
-__init :: App
 
 drain
   :: App => Percent#c // c < 15 -> Percent'

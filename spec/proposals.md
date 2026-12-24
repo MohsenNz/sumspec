@@ -62,10 +62,10 @@ default; without one it may have any value, silently. The checker would
 warn when that part is a sum with no default, since the app may then
 start in any of its variants:
 
-    Mode = On | Off
     __init :: App(Page.Home)          -- warning: Mode is left out and has
                                       -- no default; give Mode a default
                                       -- or write a variant
+    Mode = On | Off
 
 Only sums are warned about. A product is fine once its factors are, and a
 list or an atomic has no default to give. A part written with a variant,

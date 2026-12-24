@@ -2,12 +2,12 @@
 __atomics { A }
 __events { notVariant onAtomic onProduct throughPayload throughNewtype }
 
+__init :: App
+
 App = Page * A
 Page = Home | Plan Mode
 Mode = Map | Plot
 Alias = Page
-
-__init :: App
 
 notVariant :: Page.Nope -> Page.Home
 onAtomic :: A.X -> A

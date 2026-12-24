@@ -1,6 +1,6 @@
-test/parse/error-constant-empty.sumspec:8:15:
-  |
-8 |   Low = Count()
-  |               ^
+test/parse/error-constant-empty.sumspec:10:15:
+   |
+10 |   Low = Count()
+   |               ^
 unexpected ')'
 expecting '"', '-', or digit

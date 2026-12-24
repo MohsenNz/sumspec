@@ -4,6 +4,8 @@
 __atomics { Name = __text }
 __events { e }
 
+__init :: App(Page.Home * Link.Off)
+
 App = Page * Link
 Page = Home | Editor (Doc * Mode)
 Doc = Title * Mode
@@ -28,7 +30,5 @@ __patterns {
   T = U(S)
   U(x) = App(x)
 }
-
-__init :: App(Page.Home * Link.Off)
 
 e :: App(Link.Off) -> App(Link.On)

@@ -3,6 +3,8 @@
 __atomics { Int = __int  Name = __text  Stamp }
 __events { go }
 
+__init :: App(Mode.On)
+
 App = Mode * Zoom * Label * Pair * Items * At * Level * Other * Course
 
 Mode __default Maybe = On | Off        -- not a variant
@@ -22,7 +24,5 @@ Size = Int __default Large             -- no such constant
 __consts {
   Big = Zoom(100)
 }
-
-__init :: App(Mode.On)
 
 go :: App(Mode.On) -> App(Mode.Off)

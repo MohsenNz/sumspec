@@ -2,9 +2,9 @@
 __atomics { A }
 __events { go }
 
+__init :: App
+
 App = Page * A
 Page = Home | Plan
-
-__init :: App
 
 go :: Page.Home // x >= -> Page.Plan

@@ -1,12 +1,12 @@
 __atomics { Id Text }
 __events { rename }
 
+__init :: App
+
 App = Items
 Items = [Item by Id]
 Item = Empty | Full (Title * Children)
 Title = Text
 Children = [Item]
-
-__init :: App
 
 rename .\ Id, Title . id, t :: Items[id] => Item.Full(Title) -> Item.Full(t)

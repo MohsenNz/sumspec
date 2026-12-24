@@ -1,6 +1,6 @@
-test/check/error-annotations-no-block.sumspec:5:13:
+test/check/error-annotations-no-block.sumspec:7:13:
   |
-5 | App = A | B @status done
+7 | App = A | B @status done
   |             ^
 @status is not listed in __annotations
 

@@ -1,0 +1,5 @@
+test/parse/error-initial-after-type.sumspec:4:1:
+  |
+4 | __init :: App.Ready
+  | ^
+__init must come before type definitions

@@ -8,6 +8,8 @@ __atomics {
 }
 __events { go compare input arg dotted }
 
+__init :: App
+
 App = Percent * Count * Name * Gps * Box
 Box = Percent * Count
 Shape = Circle Percent | Square
@@ -42,8 +44,6 @@ __consts {
   Cycle = Count(1)
   Fine = Count(7)
 }
-
-__init :: App
 
 go :: Fine -> Fine
 compare :: App => Count#k // k > Cycle and Cycle == Fine -> Count'

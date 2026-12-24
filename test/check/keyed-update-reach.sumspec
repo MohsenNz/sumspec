@@ -1,10 +1,10 @@
 __atomics { Key }
 __events { add mutate remove }
 
+__init :: Items([])
+
 Items = [Item by Key]
 Item __default Ready = Ready | Done
-
-__init :: Items([])
 
 add .\ Key . k :: Items // not Items[k] -> +Items[k]
 mutate .\ Key . k :: Items[k](Item.Ready) -> Items[k](Item.Done)

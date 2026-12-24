@@ -1,6 +1,6 @@
-test/check/error-input-pattern-name.sumspec:8:14:
-  |
-8 | __patterns { Payload = App.On }
-  |              ^
+test/check/error-input-pattern-name.sumspec:10:14:
+   |
+10 | __patterns { Payload = App.On }
+   |              ^
 pattern Payload has the name of a type; a pattern's name is new to the spec
 

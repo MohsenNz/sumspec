@@ -1,24 +1,24 @@
-test/check/error-qualified.sumspec:10:26:
+test/check/error-qualified.sumspec:12:26:
    |
-10 | App = Mode * core.Core * other.Thing
+12 | App = Mode * core.Core * other.Thing
    |                          ^
 other isn't imported, so other.Thing is unknown; import the base spec that declares it: __imports { other "file" }
 
-test/check/error-qualified.sumspec:11:17:
+test/check/error-qualified.sumspec:13:17:
    |
-11 | Mode = On | Off core.Missing
+13 | Mode = On | Off core.Missing
    |                 ^
 test/check/base-todo.sumspec declares no type Missing
 
-test/check/error-qualified.sumspec:12:1:
+test/check/error-qualified.sumspec:14:1:
    |
-12 | Note = core.Nothing
+14 | Note = core.Nothing
    | ^
 type Note is not part of the root state App
 
-test/check/error-qualified.sumspec:12:8:
+test/check/error-qualified.sumspec:14:8:
    |
-12 | Note = core.Nothing
+14 | Note = core.Nothing
    |        ^
 test/check/base-todo.sumspec declares no type Nothing
 

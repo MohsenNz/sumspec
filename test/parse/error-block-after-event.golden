@@ -1,5 +1,5 @@
-test/parse/error-block-after-event.sumspec:6:1:
+test/parse/error-block-after-event.sumspec:8:1:
   |
-6 | __consts { Limit = Count(5) }
+8 | __consts { Limit = Count(5) }
   | ^
 __consts must come before event definitions

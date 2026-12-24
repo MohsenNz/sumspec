@@ -2,6 +2,8 @@
 __atomics { Id  Name = __text  Key }
 __events { product list keyed payload variant constant newtype items keyeditems nested }
 
+__init :: App
+
 App = Box * Ids * Todos * Shape * Wrapped * Boxes * Nest * Rows
 Box = Id * Name
 Ids = [Id]
@@ -16,8 +18,6 @@ Rows = [Box by Key]
 __consts {
   Flat = Shape.Square
 }
-
-__init :: App
 
 product .\ Box . a :: App => Box#b // a == b -> Box'
 list .\ Ids . a :: App => Ids#b // a != b -> Ids'

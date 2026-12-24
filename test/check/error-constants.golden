@@ -1,174 +1,174 @@
-test/check/error-constants.sumspec:13:1:
+test/check/error-constants.sumspec:15:1:
    |
-13 | Shape = Circle Percent | Square
+15 | Shape = Circle Percent | Square
    | ^
 type Shape is not part of the root state App
 
-test/check/error-constants.sumspec:16:1:
+test/check/error-constants.sumspec:18:1:
    |
-16 | Alias = Cycle
+18 | Alias = Cycle
    | ^
 type Alias is not part of the root state App
 
-test/check/error-constants.sumspec:16:9:
+test/check/error-constants.sumspec:18:9:
    |
-16 | Alias = Cycle
+18 | Alias = Cycle
    |         ^
 Cycle is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
-test/check/error-constants.sumspec:18:1:
+test/check/error-constants.sumspec:20:1:
    |
-18 | Wrapped = Fine
+20 | Wrapped = Fine
    | ^
 type Wrapped is not part of the root state App
 
-test/check/error-constants.sumspec:18:11:
+test/check/error-constants.sumspec:20:11:
    |
-18 | Wrapped = Fine
+20 | Wrapped = Fine
    |           ^
-Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
-
-test/check/error-constants.sumspec:19:1:
-   |
-19 | Factor = Percent * Fine
-   | ^
-type Factor is not part of the root state App
-
-test/check/error-constants.sumspec:19:20:
-   |
-19 | Factor = Percent * Fine
-   |                    ^
-Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
-
-test/check/error-constants.sumspec:20:1:
-   |
-20 | Payload = Wrap Fine | Other
-   | ^
-type Payload is not part of the root state App
-
-test/check/error-constants.sumspec:20:16:
-   |
-20 | Payload = Wrap Fine | Other
-   |                ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
 test/check/error-constants.sumspec:21:1:
    |
-21 | Boxed = Percent * Cycle
+21 | Factor = Percent * Fine
    | ^
-type Boxed is not part of the root state App
+type Factor is not part of the root state App
 
-test/check/error-constants.sumspec:21:19:
+test/check/error-constants.sumspec:21:20:
    |
-21 | Boxed = Percent * Cycle
-   |                   ^
-Cycle is a constant, not a type; it can only be compared in a guard, or be a value in a target
+21 | Factor = Percent * Fine
+   |                    ^
+Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
+
+test/check/error-constants.sumspec:22:1:
+   |
+22 | Payload = Wrap Fine | Other
+   | ^
+type Payload is not part of the root state App
+
+test/check/error-constants.sumspec:22:16:
+   |
+22 | Payload = Wrap Fine | Other
+   |                ^
+Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
 test/check/error-constants.sumspec:23:1:
    |
-23 | Listed = [Fine]
+23 | Boxed = Percent * Cycle
+   | ^
+type Boxed is not part of the root state App
+
+test/check/error-constants.sumspec:23:19:
+   |
+23 | Boxed = Percent * Cycle
+   |                   ^
+Cycle is a constant, not a type; it can only be compared in a guard, or be a value in a target
+
+test/check/error-constants.sumspec:25:1:
+   |
+25 | Listed = [Fine]
    | ^
 type Listed is not part of the root state App
 
-test/check/error-constants.sumspec:23:11:
+test/check/error-constants.sumspec:25:11:
    |
-23 | Listed = [Fine]
+25 | Listed = [Fine]
    |           ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
-test/check/error-constants.sumspec:24:1:
+test/check/error-constants.sumspec:26:1:
    |
-24 | Keyed = [Count by Fine]
+26 | Keyed = [Count by Fine]
    | ^
 type Keyed is not part of the root state App
 
-test/check/error-constants.sumspec:24:19:
+test/check/error-constants.sumspec:26:19:
    |
-24 | Keyed = [Count by Fine]
+26 | Keyed = [Count by Fine]
    |                   ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
-test/check/error-constants.sumspec:27:19:
+test/check/error-constants.sumspec:29:19:
    |
-27 |   Decimal = Count(1.5)
+29 |   Decimal = Count(1.5)
    |                   ^
 Count is an __int, so 1.5 doesn't fit it
 
-test/check/error-constants.sumspec:28:18:
+test/check/error-constants.sumspec:30:18:
    |
-28 |   Text = Percent("a")
+30 |   Text = Percent("a")
    |                  ^
 Percent is a __float, so "a" doesn't fit it
 
-test/check/error-constants.sumspec:29:17:
+test/check/error-constants.sumspec:31:17:
    |
-29 |   Number = Name(3)
+31 |   Number = Name(3)
    |                 ^
 Name is a __text, so 3 doesn't fit it
 
-test/check/error-constants.sumspec:30:16:
+test/check/error-constants.sumspec:32:16:
    |
-30 |   Opaque = Tag(1)
+32 |   Opaque = Tag(1)
    |                ^
 Tag is an atomic with no base, so 1 doesn't fit it
 
-test/check/error-constants.sumspec:31:14:
+test/check/error-constants.sumspec:33:14:
    |
-31 |   Enum = Gps(1)
+33 |   Enum = Gps(1)
    |              ^
 Gps is an enumeration, so 1 doesn't fit it
 
-test/check/error-constants.sumspec:32:13:
+test/check/error-constants.sumspec:34:13:
    |
-32 |   Unknown = Missing(1)
+34 |   Unknown = Missing(1)
    |             ^
 unknown type Missing; declare it in __atomics or define it
 
-test/check/error-constants.sumspec:33:17:
+test/check/error-constants.sumspec:35:17:
    |
-33 |   Product = Box(1)
+35 |   Product = Box(1)
    |                 ^
 Box is neither a number, text nor an enumeration, so 1 doesn't fit it
 
-test/check/error-constants.sumspec:34:20:
+test/check/error-constants.sumspec:36:20:
    |
-34 |   BadVariant = Gps.Missing
+36 |   BadVariant = Gps.Missing
    |                    ^
 Missing is not a variant of Gps
 
-test/check/error-constants.sumspec:35:26:
+test/check/error-constants.sumspec:37:26:
    |
-35 |   PayloadVariant = Shape.Circle
+37 |   PayloadVariant = Shape.Circle
    |                          ^
 Shape.Circle has a payload, so it can't be written as a value; test it with a pattern
 
-test/check/error-constants.sumspec:36:13:
+test/check/error-constants.sumspec:38:13:
    |
-36 |   NotASum = Count.Zero
+38 |   NotASum = Count.Zero
    |             ^
 a constant variant is written Type.Variant, where Type is a sum; Count is not
 
-test/check/error-constants.sumspec:37:16:
+test/check/error-constants.sumspec:39:16:
    |
-37 |   UnknownSum = Missing.Zero
+39 |   UnknownSum = Missing.Zero
    |                ^
 unknown type Missing; declare it in __atomics or define it
 
-test/check/error-constants.sumspec:39:3:
+test/check/error-constants.sumspec:41:3:
    |
-39 |   Twice = Count(2)
+41 |   Twice = Count(2)
    |   ^
-Twice is defined twice (first on line 38)
+Twice is defined twice (first on line 40)
 
-test/check/error-constants.sumspec:40:3:
+test/check/error-constants.sumspec:42:3:
    |
-40 |   Gps = Count(3)
+42 |   Gps = Count(3)
    |   ^
 Gps is defined as a type and as a constant
 
-test/check/error-constants.sumspec:41:3:
+test/check/error-constants.sumspec:43:3:
    |
-41 |   Taken = Count(4)
+43 |   Taken = Count(4)
    |   ^
 Taken is declared in __atomics and also defined as a constant
 

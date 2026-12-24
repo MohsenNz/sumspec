@@ -7,9 +7,9 @@ __imports {
 __atomics { }
 __events { }
 
+__init :: App(Mode.On)
+
 App = Mode * Copy
 Mode = On | Off
 Copy = core.Core
 Pair = Mode * core.Core
-
-__init :: App(Mode.On)

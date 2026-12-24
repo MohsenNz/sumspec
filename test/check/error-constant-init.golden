@@ -1,6 +1,6 @@
-test/check/error-constant-init.sumspec:9:11:
+test/check/error-constant-init.sumspec:5:11:
   |
-9 | __init :: Fine
+5 | __init :: Fine
   |           ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
