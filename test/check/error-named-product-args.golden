@@ -28,9 +28,9 @@ test/check/error-named-product-args.sumspec:24:23:
    |                       ^
 factor A is written twice
 
-test/check/error-named-product-args.sumspec:26:43:
+test/check/error-named-product-args.sumspec:26:48:
    |
-26 | wrongName Other#o :: Inner(A.On) -> Inner(o)
-   |                                           ^
+26 | wrongName .\ Other . o :: Inner(A.On) -> Inner(o)
+   |                                                ^
 o (of type Other) is not a factor of Mid (A * B)
 

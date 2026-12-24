@@ -1,13 +1,13 @@
-test/check/inputs.sumspec:18:16:
+test/check/inputs.sumspec:18:23:
    |
-18 | rename Name :: Item(Name) -> Item(Name')
-   |                ^
+18 | rename .\ Name . _ :: Item(Name) -> Item(Name')
+   |                       ^
 warning: rename changes one Item of a list, but doesn't say which; to pick it, give Items a key (Items = [Item by Id]) and use an element path, such as Items[id](...), or Items[each](...) for every one that matches
 
-test/check/inputs.sumspec:21:15:
+test/check/inputs.sumspec:21:22:
    |
-21 | select Ref :: State.Off -> State.On
-   |               ^
+21 | select .\ Ref . _ :: State.Off -> State.On
+   |                      ^
 warning: select changes a State inside one Item of a list, but doesn't say which Item; to pick it, give Items a key (Items = [Item by Id]) and use an element path, such as Items[id](...), or Items[each](...) for every one that matches
 
 test/check/inputs.sumspec:22:17:

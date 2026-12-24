@@ -37,7 +37,8 @@ FileState
   | StagedAndModified
   | Conflicted
 
-add Path #p
+add
+  .\ Path . p
   :: Files[p]
   => FileState.{Untracked | Modified | StagedAndModified}
   -> FileState.Staged

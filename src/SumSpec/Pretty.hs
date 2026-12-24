@@ -11,6 +11,7 @@ module SumSpec.Pretty
   , renderAtomic
   , renderPattern
   , renderEventHead
+  , renderInputRows
   , renderGuard
   , renderLiteral
   , renderDefault
@@ -30,7 +31,43 @@ import SumSpec.Syntax
 import SumSpec.Version (renderVersion)
 
 renderEventHead :: Name -> [Pattern] -> Text
-renderEventHead n inputs = T.unwords (nameText n : map renderPattern inputs)
+renderEventHead = eventHeading ""
+
+-- Include the transition text when deciding whether the whole event fits.
+eventHeading :: Text -> Name -> [Pattern] -> Text
+eventHeading body n inputs =
+  nameText n <> case map splitInput inputs of
+    [] -> ""
+    [(p, b)]
+      | let single = ".\\ " <> p <> " . " <> b
+      , T.length single + 2 <= 85 ->
+          if T.any (== '\n') body
+            || T.length (nameText n) + 1 + T.length single + T.length body > 85
+            then "\n  " <> single
+            else " " <> single
+    pairs -> "\n  " <> renderInputRows pairs
+  where
+    splitInput (PatternNamed p b) = (renderPattern p, nameText b)
+    splitInput p = (renderPattern p, "_")
+
+-- Keep matching inputs and names in the same columns. Wrap both rows
+-- at the same comma, leaving continuation columns under the first one.
+renderInputRows :: [(Text, Text)] -> Text
+renderInputRows pairs = ".\\ " <> types <> "\n   . " <> names
+  where
+    (types, names) = rows 5 pairs
+    rows _ [] = ("", "")
+    rows _ [pair] = pair
+    rows col ((p, b) : rest@((q, c) : _)) =
+      let
+        size = max (T.length p) (T.length b)
+        wrap = col + size + 2 + max (T.length q) (T.length c) + 1 > 85
+        (ps, bs) = rows (if wrap then 5 else col + size + 2) rest
+        append x xs
+          | wrap = x <> ",\n     " <> xs
+          | otherwise = T.justifyLeft size ' ' x <> ", " <> xs
+      in
+        (append p ps, append b bs)
 
 renderSpec :: Spec -> Text
 renderSpec (Spec version imports atomics events annotations defs) =
@@ -79,13 +116,14 @@ renderDefinition = \case
       ConstLiteral _ lit -> "(" <> renderLiteral lit <> ")"
       ConstVariant v -> "." <> nameText v
   DefEvent (Event name input transitions) ->
-    heading
-      <> T.intercalate
-        indent
-        (map renderTransition (NE.toList transitions))
+    heading <> body
     where
-      heading = renderEventHead name input <> " "
-      indent = "\n" <> T.replicate (T.length heading) " "
+      signature = eventHeading (" " <> body) name input
+      body = T.intercalate indent (map renderTransition (NE.toList transitions))
+      indent
+        | null input = "\n" <> T.replicate (1 + T.length (nameText name)) " "
+        | otherwise = "\n  "
+      heading = signature <> if T.any (== '\n') signature then indent else " "
       -- One branch goes on the line of its shared paths; several go one
       -- per line, each @=>@ under the @::@.
       renderTransition (Transition paths branches) = case (paths, groupBranches branches) of

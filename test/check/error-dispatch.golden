@@ -4,28 +4,28 @@ test/check/error-dispatch.sumspec:15:36:
    |                                    ^
 core.toggle takes 1 input (core.TodoId); write >> core.toggle(...) with one argument per input
 
-test/check/error-dispatch.sumspec:16:82:
+test/check/error-dispatch.sumspec:16:87:
    |
-16 | extra core.TodoId#id :: App => Mode.On * core.Core(core.Link.Up) -> Mode.Off  >> core.stop(id)
-   |                                                                                  ^
+16 | extra .\ core.TodoId . id :: App => Mode.On * core.Core(core.Link.Up) -> Mode.Off  >> core.stop(id)
+   |                                                                                       ^
 core.stop takes no input; write >> core.stop alone
 
-test/check/error-dispatch.sumspec:17:59:
+test/check/error-dispatch.sumspec:17:64:
    |
-17 | wrong core.Title#t :: Mode.On -> Mode.Off  >> core.toggle(t)
-   |                                                           ^
+17 | wrong .\ core.Title . t :: Mode.On -> Mode.Off  >> core.toggle(t)
+   |                                                                ^
 core.toggle takes a core.TodoId, but this gives a core.Title
 
-test/check/error-dispatch.sumspec:18:64:
+test/check/error-dispatch.sumspec:18:69:
    |
-18 | primed core.TodoId#id :: Mode.On -> Mode.Off  >> core.toggle(id')
-   |                                                                ^
+18 | primed .\ core.TodoId . id :: Mode.On -> Mode.Off  >> core.toggle(id')
+   |                                                                     ^
 the input of a dispatch takes no prime (')
 
-test/check/error-dispatch.sumspec:19:73:
+test/check/error-dispatch.sumspec:19:78:
    |
-19 | named core.TodoId#id :: Mode.On -> Mode.Off  >> core.toggle(core.TodoId#x)
-   |                                                                         ^
+19 | named .\ core.TodoId . id :: Mode.On -> Mode.Off  >> core.toggle(core.TodoId#x)
+   |                                                                              ^
 the input of a dispatch names no value; write a name the transition gives, or a value
 
 test/check/error-dispatch.sumspec:20:48:
@@ -34,9 +34,9 @@ test/check/error-dispatch.sumspec:20:48:
    |                                                ^
 unknown name nobody; name a value with #nobody in the input or on the source side
 
-test/check/error-dispatch.sumspec:21:64:
+test/check/error-dispatch.sumspec:21:69:
    |
-21 | pair core.TodoId#id :: Mode.On -> Mode.Off  >> core.rename(id, id)
-   |                                                                ^
+21 | pair .\ core.TodoId . id :: Mode.On -> Mode.Off  >> core.rename(id, id)
+   |                                                                     ^
 core.rename takes a core.Title, but this gives a core.TodoId
 

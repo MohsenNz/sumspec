@@ -16,22 +16,22 @@ Raw = [Task]
 OtherKey = Key
 Ref = OtherKey * Key
 
-missing Key#k :: Tasks -> -Tasks[k]
-opposite Key#k :: Tasks[k] -> +Tasks[k]
-different Ref(OtherKey(#j) * Key#k) :: Tasks[j] -> -Tasks[k]
-conditional Key#k :: Tasks // not Tasks[k] or Tasks[k] -> +Tasks[k]
-payloadTest Key#k :: Tasks // not Tasks[k](Mode.On) -> +Tasks[k]
-wrongPlace Key#k
+missing .\ Key . k :: Tasks -> -Tasks[k]
+opposite .\ Key . k :: Tasks[k] -> +Tasks[k]
+different .\ Ref(OtherKey(#j) * Key#k) . _ :: Tasks[j] -> -Tasks[k]
+conditional .\ Key . k :: Tasks // not Tasks[k] or Tasks[k] -> +Tasks[k]
+payloadTest .\ Key . k :: Tasks // not Tasks[k](Mode.On) -> +Tasks[k]
+wrongPlace .\ Key . k
   :: App => Stage.Open * Tasks // not Stage.Open(Tasks[k]) -> +Tasks[k]
-wrongKey Meter#k :: Tasks -> +Tasks[k]
-wrongPayload Key#k :: Tasks // not Tasks[k] -> +Tasks[k](Stage.Hidden)
-deletePayload Key#k :: Tasks[k] -> -Tasks[k](Mode.On)
-conflict Key#k :: App => Tasks[k] -> -Tasks[k] * Tasks([])
-doubleWrite Key#k :: App => Tasks[k] -> -Tasks[k] * Tasks[k](Mode.Off)
-unkeyed Key#k :: Raw -> +Raw[k]
-newState Key#k :: Stage.Hidden // not Stage.Open(Tasks[k]) -> Stage.Open(+Tasks[k])
-prime Key#k :: Tasks // not Tasks[k] -> +Tasks[k](Meter')
+wrongKey .\ Meter . k :: Tasks -> +Tasks[k]
+wrongPayload .\ Key . k :: Tasks // not Tasks[k] -> +Tasks[k](Stage.Hidden)
+deletePayload .\ Key . k :: Tasks[k] -> -Tasks[k](Mode.On)
+conflict .\ Key . k :: App => Tasks[k] -> -Tasks[k] * Tasks([])
+doubleWrite .\ Key . k :: App => Tasks[k] -> -Tasks[k] * Tasks[k](Mode.Off)
+unkeyed .\ Key . k :: Raw -> +Raw[k]
+newState .\ Key . k :: Stage.Hidden // not Stage.Open(Tasks[k]) -> Stage.Open(+Tasks[k])
+prime .\ Key . k :: Tasks // not Tasks[k] -> +Tasks[k](Meter')
 bulk :: Tasks -> -Tasks[each #k]
-badSource Key#k :: +Tasks[k] -> Tasks
-badGuard Key#k :: Tasks // -Tasks[k] -> Tasks
-badInput +Tasks[k] :: Tasks -> Tasks
+badSource .\ Key . k :: +Tasks[k] -> Tasks
+badGuard .\ Key . k :: Tasks // -Tasks[k] -> Tasks
+badInput .\ +Tasks[k] . _ :: Tasks -> Tasks

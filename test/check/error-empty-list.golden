@@ -10,10 +10,10 @@ test/check/error-empty-list.sumspec:10:28:
    |                            ^
 an empty list ([]) goes only on the target side or in __init
 
-test/check/error-empty-list.sumspec:11:16:
+test/check/error-empty-list.sumspec:11:19:
    |
-11 | badInput Items([]) :: Items -> Items
-   |                ^
+11 | badInput .\ Items([]) . _ :: Items -> Items
+   |                   ^
 an empty list ([]) goes only on the target side or in __init
 
 test/check/error-empty-list.sumspec:12:28:

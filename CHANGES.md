@@ -10,14 +10,14 @@ release" in `VERSIONING.md`).
 
 ### Language
 
+- Write event inputs as `rename .\ TodoId, Title . id, t`. Give each
+  input a name or `_`. Inside inputs, `#name` binds nested values only.
+  Dispatch them in order with `>> core.rename(id, t)`. Reactions can
+  omit the inputs or repeat the full signature.
+
 - Every defined type must be part of the root state. Atomics may be
   used outside it or left unused. Replace products used only to group
   event inputs with separate inputs.
-
-- Event inputs now follow the event name without a colon. Separate
-  them with whitespace, as in `rename TodoId#id Title#t`.
-  Dispatch them in order with `>> core.rename(id, t)`. Reactions can
-  omit the inputs or repeat the full signature.
 
 - A source can bind a whole keyed list and require a key with `L#xs[k]`.
 - Guards can read the length of a bound list as `xs.len`.
@@ -263,9 +263,9 @@ release" in `VERSIONING.md`).
   nothing there has an old value to change. Write `PMode`, which may
   have any value there, or leave it out.
 - Event inputs: an event may take an input, written once after its
-  name (`toggleTodo TodoId :: ...`). The input is a type pattern, so it
-  can name its parts: `select Ref(Id#i * Name#n) :: ...`.
-- Named values: `P#x` names the value a pattern matches, in the input or
+  name (`toggleTodo .\ TodoId . _ :: ...`). The input is a type pattern, so it
+  can name its parts: `select .\ Ref(Id#i * Name#n) . _ :: ...`.
+- Named values: `P#x` names the value a pattern matches inside an input or
   on the source side, and `x` uses it. On the source side a name is an
   equality guard; on the target side it sets the value.
 - Keyed lists: `[T by K]` is a list whose elements are identified by a
@@ -280,7 +280,7 @@ release" in `VERSIONING.md`).
   one argument headed by its type (`Files[p](FileState.Staged)`). An
   element takes no prime.
 - In a list without a key, an element is picked by comparing a key
-  factor with a named input: `toggleTodo TodoId#id :: Todo(id * ...)`.
+  factor with a named input: `toggleTodo .\ TodoId . id :: Todo(id * ...)`.
 - A list goes only as the whole body of a type definition
   (`Points = [Point]`), so every list has a type name. A list isn't a
   factor, a payload or a pattern, and its element is a type name
@@ -300,9 +300,13 @@ release" in `VERSIONING.md`).
 
 ### Tool
 
+- Put inputs below the event name in multiline definitions.
+- Align multiple event inputs and bindings in separate rows. The language
+  server recognizes whole input bindings in completion and navigation.
+
 - The formatter preserves manual alignment of trailing comments.
 
-- The formatter adds a space before bindings in inputs and patterns, as
+- The formatter adds a space before nested and source bindings, as
   in `Id #id`. Bare bindings such as `Count(#n)` stay compact. The checker
   accepts both `Id#id` and `Id #id` without a spacing warning.
 

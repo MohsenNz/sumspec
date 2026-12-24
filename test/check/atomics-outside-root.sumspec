@@ -5,4 +5,4 @@ __init :: App
 App = Ready | Done
 
 __const Maximum = Limit(10)
-submit Token :: App.Ready -> App.Done
+submit .\ Token . _ :: App.Ready -> App.Done

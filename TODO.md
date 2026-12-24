@@ -7,7 +7,7 @@ Decide on each gap, one at a time, then move it to `proposals.md`:
 - [ ] Where a local transition applies (decided in part; waits for
       derived values in "How updates change values").
 - [x] Event inputs.
-- [x] Separate event inputs with whitespace and omit the colon.
+- [x] Introduce event inputs with `.\` and bind whole values after `.`.
 - [x] Require every defined type to belong to the root state, exempting atomics.
 - [x] Multiple event inputs, positional dispatch arguments and reactions.
 - [x] Event outputs (decided: none; side effects go in annotations on

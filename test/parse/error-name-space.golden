@@ -1,6 +1,6 @@
-test/parse/error-name-space.sumspec:7:5:
+test/parse/error-name-space.sumspec:7:10:
   |
-7 | f A# a :: A -> a
-  |     ^
+7 | f .\ A(B# a) . _ :: A -> a
+  |          ^
 unexpected space
 expecting name right after #

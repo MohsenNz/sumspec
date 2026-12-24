@@ -31,7 +31,7 @@ retries :: App => Link.Failed(#a) -> Link.Failed(a * 2)
 bump :: App => Tries.Counting(#n) * Count(#c) -> Tries.Counting(n + 1) * Count(c * c - Start)
 
 -- An element of a list of numbers.
-score Id#id :: Scores[id](#s) -> Scores[id](s * 2)
+score .\ Id . id :: Scores[id](#s) -> Scores[id](s * 2)
 
 -- A literal and a constant as the value, and a lone constant as a factor.
 connect :: App => Link.Connecting -> Link.Up * Attempts(0) * Count(Start)

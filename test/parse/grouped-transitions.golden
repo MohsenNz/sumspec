@@ -9,7 +9,9 @@ __events {
 
 App = Mode
 Mode = On | Off
-toggle Id#i :: Mode.On -> Mode.Off
-            :: Mode.Off -> Mode.On
+toggle
+  .\ Id . i
+  :: Mode.On -> Mode.Off
+  :: Mode.Off -> Mode.On
 press :: Mode.On -> Mode.Off
       :: Mode.Off -> Mode.On

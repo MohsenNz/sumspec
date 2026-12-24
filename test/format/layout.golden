@@ -41,7 +41,8 @@ __path Shared = Page.Home / Items
 
 __init :: App(Both([] * N(0)))
 
-foo A #a
+foo
+  .\ A . a
   :: App
   => Both(a * N(#n))
   // n < Limit
@@ -49,7 +50,9 @@ foo A #a
   >> core.bar(a, n)
   @tag "a -- b"
 
-bar A #a N #n
+bar
+  .\ A, N
+   . a, n
   :: App
   -> App
   @tag (x  y -- keep

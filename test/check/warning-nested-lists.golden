@@ -1,6 +1,6 @@
-test/check/warning-nested-lists.sumspec:17:20:
+test/check/warning-nested-lists.sumspec:17:25:
    |
-17 | toggle TodoId#t :: Todo(t * Done.No) -> Todo(Done.Yes)
-   |                    ^
+17 | toggle .\ TodoId . t :: Todo(t * Done.No) -> Todo(Done.Yes)
+   |                         ^
 warning: toggle picks a Todo by key, but not the Project it is in; to pick both, give both lists a type name and a key, and use element paths
 

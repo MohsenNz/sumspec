@@ -28,15 +28,15 @@ test/check/error-guards.sumspec:19:39:
    |                                       ^
 Page.Home takes no arguments
 
-test/check/error-guards.sumspec:20:49:
+test/check/error-guards.sumspec:20:54:
    |
-20 | named Id#i :: App => Page.Home // Files[i](Kind#k) -> Page.Plan
-   |                                                 ^
+20 | named .\ Id . i :: App => Page.Home // Files[i](Kind#k) -> Page.Plan
+   |                                                      ^
 a guard binds no value, so #k names nothing; name the value in the input or on the source side
 
-test/check/error-guards.sumspec:21:49:
+test/check/error-guards.sumspec:21:54:
    |
-21 | primed Id#i :: App => Page.Home // Files[i](Kind') -> Page.Plan
-   |                                                 ^
+21 | primed .\ Id . i :: App => Page.Home // Files[i](Kind') -> Page.Plan
+   |                                                      ^
 a prime (') marks a new value, so it can only be on the target side
 

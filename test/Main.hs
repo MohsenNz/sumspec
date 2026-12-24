@@ -172,15 +172,50 @@ formatLayouts =
         "one empty line between indented comment paragraphs"
         "Choice\n  = A\n  -- First\n\n\n  -- Second\n  | B"
         "Choice\n  = A\n  -- First\n\n  -- Second\n  | B"
-    , preserve "expanded event" "login\n  Token #t\n  :: A\n  => B // n < Limit\n  -> C"
     , canonical
-        "space before bindings in event inputs and nested patterns"
-        "e\n  A#a\n  B   #b\n  C#c\n  :: D(E#e * F#f)\n  -> G"
-        "e\n  A #a\n  B #b\n  C #c\n  :: D(E #e * F #f)\n  -> G"
+        "space the binding dot but keep variant and qualifier dots tight"
+        "go .\\ core.State.Ready.x::A -> B"
+        "go .\\ core.State.Ready . x :: A -> B"
+    , canonical
+        "a variant path before the binding row"
+        "go .\\ Id,State.Ready.i,_ :: A -> B"
+        "go\n  .\\ Id, State.Ready\n   . i , _\n  :: A -> B"
+    , canonical "compact one input" "go.\\Id.i::A -> B" "go .\\ Id . i :: A -> B"
+    , canonical
+        "a single binding stays with its input"
+        "go\n  .\\ Id\n   . i\n  :: A -> B"
+        "go\n  .\\ Id . i\n  :: A -> B"
+    , preserve "one-line unnamed input" "f .\\ A . _ :: B -> C"
+    , canonical
+        "move an unnamed input above a split transition"
+        "e .\\ A . _\n  :: B\n  -> C"
+        "e\n  .\\ A . _\n  :: B\n  -> C"
+    , canonical
+        "move an input above a one-line transition"
+        "e .\\ A . a\n  :: B -> C"
+        "e\n  .\\ A . a\n  :: B -> C"
+    , canonical
+        "move an input when only the target starts a new line"
+        "e .\\ A . a :: B\n  -> C"
+        "e\n  .\\ A . a\n  :: B\n  -> C"
+    , preserve
+        "expanded event"
+        "login\n  .\\ Token . t\n  :: A\n  => B // n < Limit\n  -> C"
+    , canonical
+        "align input columns and space nested bindings"
+        "e .\\ A,Long,C . alpha,b,c :: D(E#e * F#f)\n  -> G"
+        "e\n  .\\ A    , Long, C\n   . alpha, b   , c\n  :: D(E #e * F #f)\n  -> G"
+    , canonical
+        "wrap matching input rows at the same comma"
+        "send .\\ AttemptId, CheckoutId, LineSnapshot, Provider, TenderAmount(#amount), ProviderContext . id, owner, snapshot, provider, _, context :: A -> B"
+        "send\n  .\\ AttemptId, CheckoutId, LineSnapshot, Provider, TenderAmount(#amount),\n     ProviderContext\n   . id       , owner     , snapshot    , provider, _,\n     context\n  :: A -> B"
+    , preserve
+        "keep input comments with their rows"
+        "copy\n  .\\ Id, Id  -- pair\n   . old, new  -- names\n  :: A -> B"
     , canonical
         "leave bare bindings and element keys intact"
-        "e core.Id#i :: D(Count(#n) * Items#xs[i] * Rows[each #r]) -> G"
-        "e core.Id #i :: D(Count(#n) * Items #xs[i] * Rows[each #r]) -> G"
+        "e .\\ core.Id . i :: D(Count(#n) * Items#xs[i] * Rows[each #r]) -> G"
+        "e .\\ core.Id . i :: D(Count(#n) * Items #xs[i] * Rows[each #r]) -> G"
     , canonical
         "separate expanded and compact transitions by one blank line"
         "e\n  :: A\n  => B\n  -> C\n  :: D\n  => E\n  -> F\n\n\n  :: G -> H\n  :: I => J -> K"
@@ -225,8 +260,8 @@ formatLayouts =
         "X = A  -- keep\n   -- next\n\n Y = B"
     , canonical
         "annotations and dispatch"
-        "send\n Id#i\n :: Source\n -> Target\n >> core.receive( i )\n @tag   \"a -- b\""
-        "send\n  Id #i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"a -- b\""
+        "send .\\ Id . i\n :: Source\n -> Target\n >> core.receive( i )\n @tag   \"a -- b\""
+        "send\n  .\\ Id . i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"a -- b\""
     , body
         "width-driven nesting"
         "go :: A -> Account.Present(Panel.Disabled * Roles([]) * Direct([]) * Operators([]) * StaffStores([]))"
@@ -253,8 +288,8 @@ formatLayouts =
         "A = X  -- first\n       -- second\n\nB = Y"
     , canonical
         "put each annotation on its own line in long events"
-        "send Id#i :: Source -> Target >> core.receive(i) @tag \"first annotation\" @tag \"second annotation\""
-        "send Id #i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"first annotation\"\n  @tag \"second annotation\""
+        "send .\\ Id . i :: Source -> Target >> core.receive(i) @tag \"first annotation\" @tag \"second annotation\""
+        "send\n  .\\ Id . i\n  :: Source\n  -> Target\n  >> core.receive(i)\n  @tag \"first annotation\"\n  @tag \"second annotation\""
     ]
   where
     preserve name source = canonical name source source
@@ -391,8 +426,8 @@ diagrams =
               , "Items = [Item by Id]"
               , "Item = Status"
               , "Status __default Active = Active | Completed"
-              , "add Id#id :: Items // not Items[id] -> +Items[id]"
-              , "remove Id#id :: Items[id] -> -Items[id]"
+              , "add .\\ Id . id :: Items // not Items[id] -> +Items[id]"
+              , "remove .\\ Id . id :: Items[id] -> -Items[id]"
               ]
         items <- getWorkflow "App/Items[*]/Item/Status" flows
         assertEqual

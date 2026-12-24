@@ -482,12 +482,12 @@ typeTerm = TermName <$> typeName <|> uncurry TermList <$> listTerm
 listTerm :: Parser (TypeTerm, Maybe Name)
 listTerm = brackets ((,) <$> typeTerm <*> optional (keyword "by" *> typeName))
 
--- event_def = ( LOWER | QLOWER ) , { input } , transition , { transition } ;
+-- event_def = ( LOWER | QLOWER ) , [ inputs ] , transition , { transition } ;
 eventDef :: Parser Event
 eventDef =
   Event
     <$> eventDefName
-    <*> many (input <?> "input type")
+    <*> option [] inputs
     <*> ((:|) <$> transition <*> many transition)
 
 -- transition = "::" , ( shared , { "/" , shared } , branch , { branch }
@@ -686,12 +686,32 @@ arguments = do
           "only a name, a literal, a constant or a value in parentheses goes in a "
             <> "computed value, not a type pattern, a naming or a prime"
 
--- input = ( type_pattern | list_update ) , [ NAMING ] | list_binding ;
-input :: Parser Pattern
-input = withNaming beforeKey =<< (listUpdate <|> typePatternWith beforeKey)
+-- inputs = ".\" , input , { "," , input } , "." , binding , { "," , binding } ;
+inputs :: Parser [Pattern]
+inputs = do
+  _ <- symbol ".\\"
+  patterns <- sepBy1 (input <?> "input type") (symbol ",")
+  rest <- getInput
+  when (":" `T.isPrefixOf` rest && not ("::" `T.isPrefixOf` rest)) $
+    fail "separate inputs from bindings with '.'"
+  when ("::" `T.isPrefixOf` rest) $
+    fail "missing input bindings; write '.' followed by a name or '_' for each input"
+  _ <- symbol "."
+  bindings <- sepBy1 (binding <?> "input name or '_'") (symbol ",")
+  unless (length patterns == length bindings) $
+    fail "give exactly one binding per input; use '_' for an unused value"
+  pure (zipWith bindInput patterns bindings)
   where
-    -- Only here can a list type start the next input after A or A#x.
-    beforeKey = notFollowedBy listTerm
+    binding = Nothing <$ symbol "_" <|> Just <$> valueName
+    bindInput p = maybe p (PatternNamed p)
+
+input :: Parser Pattern
+input = do
+  p <- listUpdate <|> typePattern
+  rest <- getInput
+  when ("#" `T.isPrefixOf` rest) $
+    fail "bind the whole input after '.'; use #name only inside an input pattern"
+  pure p
 
 -- pattern = ( list_update | type_pattern | LOWER | literal | "[" , "]" | "(" , arith , ")" ) ,
 --           { "'" } , [ NAMING ] | list_binding ;
@@ -709,7 +729,7 @@ pattern = do
       , PatternName <$> valueName
       ]
   primes <- many (getSourcePos <* symbol "'")
-  withNaming (pure ()) (foldl (flip PatternPrimed) base primes)
+  withNaming (foldl (flip PatternPrimed) base primes)
   where
     exprPattern = \case
       ExprName n -> PatternName n
@@ -761,18 +781,17 @@ joinOps = foldl (\left ((pos, op), right) -> ExprBin op pos left right)
 --                [ "(" , ( NAMING | arguments , { "," , arguments } ) , ")" ]
 --              | "[" , type_term , "]" ;
 typePattern :: Parser Pattern
-typePattern = typePatternWith (pure ())
-
-typePatternWith :: Parser () -> Parser Pattern
-typePatternWith beforeKey =
+typePattern =
   choice
     [ uncurry PatternList <$> listTerm
     , do
         names <- path
         choice
-          [ PatternAlts names <$> (symbol "." *> braces alternatives)
+          -- A dot before a lowercase name or _ starts the input bindings.
+          [ PatternAlts names
+              <$> (try (symbol "." <* lookAhead (char '{')) *> braces alternatives)
           , do
-              key <- optional (beforeKey *> elementKey)
+              key <- optional elementKey
               offset <- getOffset
               groups <- option ([] :| []) argumentGroups
               case (key, groups) of
@@ -831,13 +850,13 @@ elementKey = brackets $ do
     else pure (KeyOne x)
 
 -- A naming after a pattern, including the key test in list_binding.
-withNaming :: Parser () -> Pattern -> Parser Pattern
-withNaming beforeKey p =
+withNaming :: Pattern -> Parser Pattern
+withNaming p =
   optional naming >>= \case
     Nothing -> pure p
     Just name -> case p of
       PatternPath names@(_ :| []) [] -> do
-        key <- optional (beforeKey *> brackets (notFollowedBy (keyword "each") *> valueName))
+        key <- optional (brackets (notFollowedBy (keyword "each") *> valueName))
         pure $ case key of
           Just k -> PatternNaming NameKeyedList (PatternElement names (KeyOne k) []) name
           Nothing -> PatternNamed p name

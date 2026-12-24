@@ -14,8 +14,10 @@ Page = Home | Plan (Mode * Items)
 Mode = View | Edit
 Items = [Item by Id]
 Item = Done | Todo
-toggle Id#i :: Items[i] => Item.Done -> Item.Todo
-            :: Items[i] => Item.Todo -> Item.Done
+toggle
+  .\ Id . i
+  :: Items[i] => Item.Done -> Item.Todo
+  :: Items[i] => Item.Todo -> Item.Done
 edit :: Page.Plan => Mode.View * Items -> Mode.Edit * Items'
 open :: App / Page.Plan => Mode.View -> Mode.Edit
 close :: App / Page.Plan / Items[i] => Item.Done -> Item.Todo

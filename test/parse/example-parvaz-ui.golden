@@ -202,22 +202,32 @@ closeAbout :: App / Page.Home => About.Open -> About.Closed @control button
 retryMap :: Map => TileStatus.Offline -> TileStatus.Loading @control button
 mapReadyEvent :: Map => TileStatus.Loading -> TileStatus.Ready
 mapFailedEvent :: Map => TileStatus.Loading -> TileStatus.Offline
-zoomMap Zoom#z :: Map => Zoom -> z @control map_pinch
+zoomMap .\ Zoom . z :: Map => Zoom -> z @control map_pinch
 locateMe :: Map => DeviceLocation.{Unknown | Denied | Failed | Located} -> DeviceLocation.Locating @control button_icon_f
-locationFoundEvent core.Point#p :: Map => DeviceLocation.Locating -> DeviceLocation.Located(p)
+locationFoundEvent
+  .\ core.Point . p
+  :: Map => DeviceLocation.Locating -> DeviceLocation.Located(p)
 locationDeniedEvent :: Map => DeviceLocation.Locating -> DeviceLocation.Denied
 locationFailedEvent :: Map => DeviceLocation.Locating -> DeviceLocation.Failed
 newPlot :: InPlan(PlanPage.{JustMap | ShowMission(MissionPanel.List)}) -> InPlan(PlanPage.Plot(PlotOrigin.Draft * core.Plot.Empty)) @control button_icon_f
 showMission :: InPlan(PlanPage.JustMap) -> InPlan(PlanPage.ShowMission(MissionPanel.List)) @control button_icon_f
 closeMissionList :: InPlan(PlanPage.ShowMission(MissionPanel.List)) -> InPlan(PlanPage.JustMap) @control button_icon
-savePlot core.At#new core.MissionName#n :: InPlan(PlanPage.Plot(PlotOrigin.Draft * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))#p)) -> Selected(new) >> core.addMission(new, n, p) @control name_prompt
-                                        :: InPlan(PlanPage.Plot(PlotOrigin.Editing(#at) * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))#p)) // App(core.Core(core.Run.Idle * core.Missions[at](core.MissionState.NotStarted))) -> Selected(at) >> core.updatePlot(at, n, p) @control name_prompt
+savePlot
+  .\ core.At, core.MissionName
+   . new    , n
+  :: InPlan(PlanPage.Plot(PlotOrigin.Draft * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))#p)) -> Selected(new) >> core.addMission(new, n, p) @control name_prompt
+  :: InPlan(PlanPage.Plot(PlotOrigin.Editing(#at) * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed))#p)) // App(core.Core(core.Run.Idle * core.Missions[at](core.MissionState.NotStarted))) -> Selected(at) >> core.updatePlot(at, n, p) @control name_prompt
 cancelPlot :: InPlan(PlanPage.Plot(PlotOrigin.Draft)) -> InPlan(PlanPage.JustMap) @control button_icon @requiresConfirmation
            :: InPlan(PlanPage.Plot(PlotOrigin.Editing(#at))) -> Selected(at) @control button_icon @requiresConfirmation
-selectMission core.At#at :: InPlan(PlanPage.ShowMission(MissionPanel.List)) // App(core.Core(core.Missions[at])) -> Selected(at) @control list_row
+selectMission
+  .\ core.At . at
+  :: InPlan(PlanPage.ShowMission(MissionPanel.List)) // App(core.Core(core.Missions[at])) -> Selected(at) @control list_row
 backToList :: InPlan(PlanPage.ShowMission(MissionPanel.Selected)) -> InPlan(PlanPage.ShowMission(MissionPanel.List)) @control button_icon
 editSelectedMission :: App(Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(core.At#at))) * core.Core(core.Missions[at](core.MissionState.NotStarted * core.Plot#p))) -> InPlan(PlanPage.Plot(PlotOrigin.Editing(at) * p)) @control button_icon_f
-copyMission core.At#new core.MissionName#n :: Selected(core.At#at) -> Selected(new) >> core.copyMission(at, new, n) @control name_prompt
+copyMission
+  .\ core.At, core.MissionName
+   . new    , n
+  :: Selected(core.At#at) -> Selected(new) >> core.copyMission(at, new, n) @control name_prompt
 deleteMission :: App(Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(core.At#at))) * core.Core(core.Run.Idle)) -> InPlan(PlanPage.ShowMission(MissionPanel.List)) >> core.deleteMission(at) @control button_icon_f @requiresConfirmation
 startMission :: App => Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(core.At#at))) * Map(TileStatus.{Loading | Ready}) * core.Core(core.Run.Idle * core.Missions[at](core.MissionState.{NotStarted | Stopped}) * core.ReadyToFly) -> Page.Plan(PlanPage.MissionRun) >> core.startMission(at) @control button_icon_f @requiresConfirmation
 resumeMission :: App => Page.Plan(PlanPage.ShowMission(MissionPanel.Selected(core.At#at))) * Map(TileStatus.{Loading | Ready}) * core.Core(core.Run.Idle * core.Missions[at](core.MissionState.Stopped) * core.ReadyToFly) -> Page.Plan(PlanPage.MissionRun) >> core.resumeMission(at) @control button_icon_f @requiresConfirmation
@@ -259,61 +269,107 @@ panMap :: AcCan => MapFollow -> MapFollow.Free @control map_pan
 recenterMap :: AcCan => MapFollow.Free -> MapFollow.Following @control button_icon_f
 switchBatteryFigure :: BatteryFigure.Voltage -> BatteryFigure.Charge @control tile_tap
                     :: BatteryFigure.Charge -> BatteryFigure.Voltage @control tile_tap
-pointAdd core.Point#pt :: Editor
-                       => PlotController.Field(PointType.BoundaryPoint) * core.Plot.Empty * ShapeSelection.Empty -> core.Plot.Drawn * ShapeSelection.Selected(Shape.Boundary) * PointHistory(Undo.Ready * Redo.Empty)
-                       => PlotController.Field * ShapeSelection.Selected -> core.Plot' * PointHistory(Undo.Ready * Redo.Empty)
-                       => PlotController.Field * ShapeSelection.Empty * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed)) // not PlotController.Field(PointType.BoundaryPoint) -> core.Plot.Drawn(core.Markings') * ShapeSelection.Selected(Shape.Marking) * PointHistory(Undo.Ready * Redo.Empty) @control crosshair_add
-pointSelect core.Point#pt :: Editor => PlotController.Field * ShapeSelection.Selected -> ShapeSelection.Selected(PointSelection.Selected(pt)) @control map_point_picker
+pointAdd
+  .\ core.Point . pt
+  :: Editor
+  => PlotController.Field(PointType.BoundaryPoint) * core.Plot.Empty * ShapeSelection.Empty -> core.Plot.Drawn * ShapeSelection.Selected(Shape.Boundary) * PointHistory(Undo.Ready * Redo.Empty)
+  => PlotController.Field * ShapeSelection.Selected -> core.Plot' * PointHistory(Undo.Ready * Redo.Empty)
+  => PlotController.Field * ShapeSelection.Empty * core.Plot.Drawn(core.Boundary(core.Ring.Enclosed)) // not PlotController.Field(PointType.BoundaryPoint) -> core.Plot.Drawn(core.Markings') * ShapeSelection.Selected(Shape.Marking) * PointHistory(Undo.Ready * Redo.Empty) @control crosshair_add
+pointSelect
+  .\ core.Point . pt
+  :: Editor => PlotController.Field * ShapeSelection.Selected -> ShapeSelection.Selected(PointSelection.Selected(pt)) @control map_point_picker
 pointDeselect :: Editor => PlotController.Field * ShapeSelection.Selected(PointSelection.Selected) -> ShapeSelection.Selected(PointSelection.Empty) @control map_point_picker
 pointDelete :: Editor => PlotController.Field * ShapeSelection.Selected(PointSelection.Selected) -> core.Plot' * ShapeSelection' * PointHistory(Undo.Ready * Redo.Empty) @control button
 shapeDelete :: Editor => PlotController.Field * ShapeSelection.Selected(Shape.Marking * PointSelection.Empty) * core.Plot.Drawn -> core.Plot.Drawn(core.Markings') * ShapeSelection.Empty * PointHistory(Undo.Ready * Redo.Empty) @control button
-pointMove core.Point#pt :: Editor => PlotController.Field * ShapeSelection.Selected(PointSelection.Selected) * core.Plot.Drawn -> core.Plot' * PointHistory(Undo.Ready * Redo.Empty) @control map_handle_drag
+pointMove
+  .\ core.Point . pt
+  :: Editor => PlotController.Field * ShapeSelection.Selected(PointSelection.Selected) * core.Plot.Drawn -> core.Plot' * PointHistory(Undo.Ready * Redo.Empty) @control map_handle_drag
 pointEnclose :: Editor
              => PlotController.Field * ShapeSelection.Selected(Shape.Boundary) * core.Plot.Drawn(core.Boundary(core.Ring.Closeable)) -> core.Plot.Drawn(core.Boundary') * PointHistory(Undo.Ready * Redo.Empty)
              => PlotController.Field * ShapeSelection.Selected(Shape.Marking) * core.Plot.Drawn -> core.Plot.Drawn(core.Markings') * ShapeSelection.Empty * PointHistory(Undo.Ready * Redo.Empty) @control button
-setPointType PointType#t :: Editor => PlotController.Field * ShapeSelection // not core.Plot.Drawn(core.Boundary(core.Ring.{Partial | Closeable})) -> PlotController.Field(t) * ShapeSelection' @control drop_down
+setPointType
+  .\ PointType . t
+  :: Editor => PlotController.Field * ShapeSelection // not core.Plot.Drawn(core.Boundary(core.Ring.{Partial | Closeable})) -> PlotController.Field(t) * ShapeSelection' @control drop_down
 setPlotController :: Editor
                   => PlotController.Field // core.Plot.Drawn(core.Boundary(core.Ring.Enclosed)) -> PlotController.Route * ShapeSelection.Selected(Shape.Boundary)
                   => PlotController.Route -> PlotController.Field(PointType.BoundaryPoint) * ShapeSelection.Selected(Shape.Boundary) * CornerPick.Idle * EdgePick.Idle @control segmented
-shapeSelect Shape#s :: Editor => PlotController.Field * core.Plot.Drawn // not core.Plot.Drawn(core.Boundary(core.Ring.{Partial | Closeable})) -> ShapeSelection.Selected(s * PointSelection.Empty) * PlotController.Field(PointType') @control map_shape_picker
+shapeSelect
+  .\ Shape . s
+  :: Editor => PlotController.Field * core.Plot.Drawn // not core.Plot.Drawn(core.Boundary(core.Ring.{Partial | Closeable})) -> ShapeSelection.Selected(s * PointSelection.Empty) * PlotController.Field(PointType') @control map_shape_picker
 shapeDeselect :: Editor => PlotController.Field * ShapeSelection.Selected // not core.Plot.Drawn(core.Boundary(core.Ring.{Partial | Closeable})) and not PlotController.Field(PointType.BoundaryPoint) -> ShapeSelection.Empty @control map_point_picker
 pointUndo :: Editor => PlotController.Field * PointHistory(Undo.Ready) -> core.Plot' * ShapeSelection' * PlotController.Field(PointType') * PointHistory(Undo' * Redo.Ready) @control button
 pointRedo :: Editor => PlotController.Field * PointHistory(Redo.Ready) -> core.Plot' * ShapeSelection' * PlotController.Field(PointType') * PointHistory(Undo.Ready * Redo') @control button
 startCornerPick :: Editor => PlotController.Route * CornerPick.Idle -> CornerPick.Picking * EdgePick.Idle @control button
-startCornerSet core.Point#pt :: Editor => PlotController.Route * CornerPick.Picking * core.Plot.Drawn -> core.Plot.Drawn(core.RouteSettings(core.StartCorner(pt))) * CornerPick.Idle @control map_point_picker
+startCornerSet
+  .\ core.Point . pt
+  :: Editor => PlotController.Route * CornerPick.Picking * core.Plot.Drawn -> core.Plot.Drawn(core.RouteSettings(core.StartCorner(pt))) * CornerPick.Idle @control map_point_picker
 startCornerCancel :: Editor => CornerPick.Picking -> CornerPick.Idle @control button
 edgeMarginPick :: Editor => PlotController.Route * EdgePick.Idle -> CornerPick.Idle * EdgePick.Picking @control button
-edgeSelect core.Edge#e :: Editor => PlotController.Route * EdgePick.{Picking | Selected} -> EdgePick.Selected(e) @control map_edge_picker
-edgeMarginSet core.EdgeInset#i :: Editor => PlotController.Route * EdgePick.Selected * core.Plot.Drawn -> core.Plot.Drawn(core.RouteSettings(core.EdgeMargins')) @control stepper @step 0.5
+edgeSelect
+  .\ core.Edge . e
+  :: Editor => PlotController.Route * EdgePick.{Picking | Selected} -> EdgePick.Selected(e) @control map_edge_picker
+edgeMarginSet
+  .\ core.EdgeInset . i
+  :: Editor => PlotController.Route * EdgePick.Selected * core.Plot.Drawn -> core.Plot.Drawn(core.RouteSettings(core.EdgeMargins')) @control stepper @step 0.5
 edgeMarginReset :: Editor => PlotController.Route * EdgePick.Selected * core.Plot.Drawn -> core.Plot.Drawn(core.RouteSettings(core.EdgeMargins')) @control button
 edgeMarginDone :: Editor => EdgePick.{Picking | Selected} -> EdgePick.Idle @control button
-setRouteSpacing core.RouteSpacing#v :: RouteForm -> Setting(v) @control stepper @step 0.5
-setSprayHeight core.SprayHeight#v :: RouteForm -> Setting(v) @control stepper @step 0.5
-setReturnHeight core.ReturnHeight#v :: RouteForm -> Setting(v) @control stepper @step 1
-setSpraySpeed core.SpraySpeed#v :: RouteForm -> Setting(v) @control stepper @step 0.5
-setDefaultEdgeMargin core.DefaultEdgeMargin#v :: RouteForm -> Setting(v) @control stepper @step 0.5
-setCoverageArea core.CoverageArea#v :: RouteForm -> Setting(v) @control segmented
-setObstacleBoundary core.ObstacleBoundary#v :: RouteForm -> Setting(v) @control stepper @step 0.5
-setSingleSideSpraying core.SingleSideSpraying#v :: RouteForm -> Setting(v) @control toggle
-setCourse core.Course#v :: RouteForm -> Setting(v) @control segmented
+setRouteSpacing
+  .\ core.RouteSpacing . v
+  :: RouteForm -> Setting(v) @control stepper @step 0.5
+setSprayHeight
+  .\ core.SprayHeight . v
+  :: RouteForm -> Setting(v) @control stepper @step 0.5
+setReturnHeight
+  .\ core.ReturnHeight . v
+  :: RouteForm -> Setting(v) @control stepper @step 1
+setSpraySpeed
+  .\ core.SpraySpeed . v
+  :: RouteForm -> Setting(v) @control stepper @step 0.5
+setDefaultEdgeMargin
+  .\ core.DefaultEdgeMargin . v
+  :: RouteForm -> Setting(v) @control stepper @step 0.5
+setCoverageArea
+  .\ core.CoverageArea . v
+  :: RouteForm -> Setting(v) @control segmented
+setObstacleBoundary
+  .\ core.ObstacleBoundary . v
+  :: RouteForm -> Setting(v) @control stepper @step 0.5
+setSingleSideSpraying
+  .\ core.SingleSideSpraying . v
+  :: RouteForm -> Setting(v) @control toggle
+setCourse .\ core.Course . v :: RouteForm -> Setting(v) @control segmented
 addDevice :: DeviceList -> Form(DeviceOrigin.New) @control button_icon_f
-editDevice core.DeviceId#id :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id](core.DeviceName#n * core.LinkSettings.Udp(core.Port#p)))) -> Form(DeviceOrigin.Existing(id) * n * LinkKind.Udp * p) @control button_icon
-                            :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id](core.DeviceName#n * core.LinkSettings.Tcp(core.HostName#h * core.Port#p)))) -> Form(DeviceOrigin.Existing(id) * n * LinkKind.Tcp * Host.Named(h) * p) @control button_icon
-                            :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id](core.DeviceName#n * core.LinkSettings.Serial(core.Baud#b)))) -> Form(DeviceOrigin.Existing(id) * n * LinkKind.Serial * b) @control button_icon
+editDevice
+  .\ core.DeviceId . id
+  :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id](core.DeviceName#n * core.LinkSettings.Udp(core.Port#p)))) -> Form(DeviceOrigin.Existing(id) * n * LinkKind.Udp * p) @control button_icon
+  :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id](core.DeviceName#n * core.LinkSettings.Tcp(core.HostName#h * core.Port#p)))) -> Form(DeviceOrigin.Existing(id) * n * LinkKind.Tcp * Host.Named(h) * p) @control button_icon
+  :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id](core.DeviceName#n * core.LinkSettings.Serial(core.Baud#b)))) -> Form(DeviceOrigin.Existing(id) * n * LinkKind.Serial * b) @control button_icon
 cancelDevice :: App / Page.Devices => DevicesPage.Editing -> DevicesPage.Listing @control button_icon
-setDeviceName core.DeviceName#n :: DeviceEditor => core.DeviceName -> n @control text_field
-setLinkKind LinkKind#k :: DeviceEditor => LinkKind -> k @control segmented
-setHost core.HostName#h :: DeviceEditor => Host -> Host.Named(h) @control text_field
-setPort core.Port#p :: DeviceEditor => core.Port -> p @control text_field
-setBaud core.Baud#b :: DeviceEditor => core.Baud -> b @control text_field
-saveDevice core.DeviceId#now :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Udp * core.Port#p) -> DeviceList >> core.saveDevice(now, n, core.LinkSettings.Udp(p)) @control button
-                             :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Tcp * Host.Named(core.HostName#h) * core.Port#p) -> DeviceList >> core.saveDevice(now, n, core.LinkSettings.Tcp(h * p)) @control button
-                             :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Serial * core.Baud#b) -> DeviceList >> core.saveDevice(now, n, core.LinkSettings.Serial(b)) @control button
-                             :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Udp * core.Port#p) // not Armed -> DeviceList >> core.saveDevice(id, n, core.LinkSettings.Udp(p)) @control button
-                             :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Tcp * Host.Named(core.HostName#h) * core.Port#p) // not Armed -> DeviceList >> core.saveDevice(id, n, core.LinkSettings.Tcp(h * p)) @control button
-                             :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Serial * core.Baud#b) // not Armed -> DeviceList >> core.saveDevice(id, n, core.LinkSettings.Serial(b)) @control button
+setDeviceName
+  .\ core.DeviceName . n
+  :: DeviceEditor => core.DeviceName -> n @control text_field
+setLinkKind .\ LinkKind . k :: DeviceEditor => LinkKind -> k @control segmented
+setHost
+  .\ core.HostName . h
+  :: DeviceEditor => Host -> Host.Named(h) @control text_field
+setPort .\ core.Port . p :: DeviceEditor => core.Port -> p @control text_field
+setBaud .\ core.Baud . b :: DeviceEditor => core.Baud -> b @control text_field
+saveDevice
+  .\ core.DeviceId . now
+  :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Udp * core.Port#p) -> DeviceList >> core.saveDevice(now, n, core.LinkSettings.Udp(p)) @control button
+  :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Tcp * Host.Named(core.HostName#h) * core.Port#p) -> DeviceList >> core.saveDevice(now, n, core.LinkSettings.Tcp(h * p)) @control button
+  :: Form(DeviceOrigin.New * core.DeviceName#n * LinkKind.Serial * core.Baud#b) -> DeviceList >> core.saveDevice(now, n, core.LinkSettings.Serial(b)) @control button
+  :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Udp * core.Port#p) // not Armed -> DeviceList >> core.saveDevice(id, n, core.LinkSettings.Udp(p)) @control button
+  :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Tcp * Host.Named(core.HostName#h) * core.Port#p) // not Armed -> DeviceList >> core.saveDevice(id, n, core.LinkSettings.Tcp(h * p)) @control button
+  :: Form(DeviceOrigin.Existing(#id) * core.DeviceName#n * LinkKind.Serial * core.Baud#b) // not Armed -> DeviceList >> core.saveDevice(id, n, core.LinkSettings.Serial(b)) @control button
 removeDevice :: Form(DeviceOrigin.Existing(#id)) // not Armed -> DeviceList >> core.removeDevice(id) @control button @requiresConfirmation
-selectDevice core.DeviceId#id :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id])) // not Armed -> App >> core.selectDevice(id) @control list_row
+selectDevice
+  .\ core.DeviceId . id
+  :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.Devices[id])) // not Armed -> App >> core.selectDevice(id) @control list_row
 closeLink :: App(Page.Devices(DevicesPage.Listing) * core.Core(core.LinkSession.{Open | Failed})) // not Armed -> App >> core.closeLink @control button
-setLogLevel LogLevelFilter#l :: App / Page.Logs => LogLevelFilter -> l @control segmented
-setLogTags LogTagFilter#t :: App / Page.Logs => LogTagFilter -> t @control multi_select
+setLogLevel
+  .\ LogLevelFilter . l
+  :: App / Page.Logs => LogLevelFilter -> l @control segmented
+setLogTags
+  .\ LogTagFilter . t
+  :: App / Page.Logs => LogTagFilter -> t @control multi_select

@@ -9,10 +9,27 @@ __events {
   collect
   bind
   nested
+  inspect
 }
 
-rename Id#i Name#n :: Items[i] -> Items[i](n)
-copy Id#a Id#b :: App -> App >> core.copy(a, b)
-collect Id [Name] :: App -> App
-bind Id#i [core.Name]#names :: App -> App
-nested Pair(Id#i * Name#n) Items[i] :: App -> App
+rename
+  .\ Id, Name
+   . i , n
+  :: Items[i] -> Items[i](n)
+copy
+  .\ Id, Id
+   . a , b
+  :: App -> App >> core.copy(a, b)
+collect
+  .\ Id, [Name]
+   . _ , _
+  :: App -> App
+bind
+  .\ Id, [core.Name]
+   . i , names
+  :: App -> App
+nested
+  .\ Pair(Id#i * Name#n), Items[i]
+   . _                  , _
+  :: App -> App
+inspect .\ Ref(Id#i * Name#n) . ref :: App -> App

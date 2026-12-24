@@ -12,12 +12,12 @@ Ref = Id * Name
 -- Only primed and lineStart warn, even when a tab precedes a binding
 -- or the same pattern contains bindings written both ways.
 primed :: App -> App(A ')
-named Text #t :: Holder.Empty -> Holder.Full(t)
-inArgs Ref(Id #i * Name#n) :: App -> App
-afterParens Ref(Id#i * Name#n) #r :: App -> App
-tabbed Text	#t :: Holder.Empty -> Holder.Full(t)
+named .\ Text . t :: Holder.Empty -> Holder.Full(t)
+inArgs .\ Ref(Id #i * Name#n) . _ :: App -> App
+afterParens .\ Ref(Id#i * Name#n) . r :: App -> App
+tabbed .\ Text . t :: Holder.Empty -> Holder.Full(t)
 lineStart :: App -> App(A
 ')
 
 -- A prime touching its pattern is fine.
-fine Ref(Id#i * Name#n)#r :: App -> App(A')
+fine .\ Ref(Id#i * Name#n) . r :: App -> App(A')

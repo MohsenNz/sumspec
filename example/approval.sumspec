@@ -18,7 +18,8 @@ Request
   | ChangesRequested
   | Approved Amount
 
-submit Amount #amount
+submit
+  .\ Amount . amount
   :: Request.Draft
   // amount >= 1000
   -> Request.InReview(amount)

@@ -6,6 +6,6 @@ __init :: Items([])
 Items = [Item by Key]
 Item __default Ready = Ready | Done
 
-add Key#k :: Items // not Items[k] -> +Items[k]
-mutate Key#k :: Items[k](Item.Ready) -> Items[k](Item.Done)
-remove Key#k :: Items[k](Item.Ready) -> -Items[k]
+add .\ Key . k :: Items // not Items[k] -> +Items[k]
+mutate .\ Key . k :: Items[k](Item.Ready) -> Items[k](Item.Done)
+remove .\ Key . k :: Items[k](Item.Ready) -> -Items[k]

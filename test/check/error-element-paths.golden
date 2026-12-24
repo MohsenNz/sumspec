@@ -1,79 +1,79 @@
-test/check/error-element-paths.sumspec:19:17:
+test/check/error-element-paths.sumspec:19:22:
    |
-19 | notList Id#i :: Item[i](State.Off) -> Item[i](State.On)
-   |                 ^
-Item is not a list type; [i] picks an element of a keyed list type, such as L = [T by K]
-
-test/check/error-element-paths.sumspec:19:39:
-   |
-19 | notList Id#i :: Item[i](State.Off) -> Item[i](State.On)
-   |                                       ^
-Item is not a list type; [i] picks an element of a keyed list type, such as L = [T by K]
-
-test/check/error-element-paths.sumspec:21:22:
-   |
-21 | variant Id#i :: Ring.Points[i] -> Ring.Points[i]
+19 | notList .\ Id . i :: Item[i](State.Off) -> Item[i](State.On)
    |                      ^
-an element path starts at a list type, not at a variant; write Ring.Points(Items[i](...))
+Item is not a list type; [i] picks an element of a keyed list type, such as L = [T by K]
 
-test/check/error-element-paths.sumspec:21:40:
+test/check/error-element-paths.sumspec:19:44:
    |
-21 | variant Id#i :: Ring.Points[i] -> Ring.Points[i]
-   |                                        ^
-an element path starts at a list type, not at a variant; write Ring.Points(Items[i](...))
+19 | notList .\ Id . i :: Item[i](State.Off) -> Item[i](State.On)
+   |                                            ^
+Item is not a list type; [i] picks an element of a keyed list type, such as L = [T by K]
 
-test/check/error-element-paths.sumspec:23:17:
+test/check/error-element-paths.sumspec:21:27:
    |
-23 | unkeyed Id#i :: Plain[i] -> Plain[i]
-   |                 ^
-Plain has no key, so [i] can't pick an element; declare one, such as Plain = [Item by Id]
-
-test/check/error-element-paths.sumspec:23:29:
-   |
-23 | unkeyed Id#i :: Plain[i] -> Plain[i]
-   |                             ^
-Plain has no key, so [i] can't pick an element; declare one, such as Plain = [Item by Id]
-
-test/check/error-element-paths.sumspec:25:27:
-   |
-25 | wrongKey Other#o :: Items[o] -> Items[o]
+21 | variant .\ Id . i :: Ring.Points[i] -> Ring.Points[i]
    |                           ^
+an element path starts at a list type, not at a variant; write Ring.Points(Items[i](...))
+
+test/check/error-element-paths.sumspec:21:45:
+   |
+21 | variant .\ Id . i :: Ring.Points[i] -> Ring.Points[i]
+   |                                             ^
+an element path starts at a list type, not at a variant; write Ring.Points(Items[i](...))
+
+test/check/error-element-paths.sumspec:23:22:
+   |
+23 | unkeyed .\ Id . i :: Plain[i] -> Plain[i]
+   |                      ^
+Plain has no key, so [i] can't pick an element; declare one, such as Plain = [Item by Id]
+
+test/check/error-element-paths.sumspec:23:34:
+   |
+23 | unkeyed .\ Id . i :: Plain[i] -> Plain[i]
+   |                                  ^
+Plain has no key, so [i] can't pick an element; declare one, such as Plain = [Item by Id]
+
+test/check/error-element-paths.sumspec:25:32:
+   |
+25 | wrongKey .\ Other . o :: Items[o] -> Items[o]
+   |                                ^
 o has type Other, but the key of Items is Id
 
-test/check/error-element-paths.sumspec:25:39:
+test/check/error-element-paths.sumspec:25:44:
    |
-25 | wrongKey Other#o :: Items[o] -> Items[o]
-   |                                       ^
+25 | wrongKey .\ Other . o :: Items[o] -> Items[o]
+   |                                            ^
 o has type Other, but the key of Items is Id
 
-test/check/error-element-paths.sumspec:27:17:
+test/check/error-element-paths.sumspec:27:22:
    |
-27 | sumArgs Id#i :: States[i](State.Off * Name) -> States[i](Off)
-   |                 ^
+27 | sumArgs .\ Id . i :: States[i](State.Off * Name) -> States[i](Off)
+   |                      ^
 an element of States takes one argument, State, but 2 are given
 
-test/check/error-element-paths.sumspec:27:58:
+test/check/error-element-paths.sumspec:27:63:
    |
-27 | sumArgs Id#i :: States[i](State.Off * Name) -> States[i](Off)
-   |                                                          ^
+27 | sumArgs .\ Id . i :: States[i](State.Off * Name) -> States[i](Off)
+   |                                                               ^
 expected State here, not Off
 
-test/check/error-element-paths.sumspec:29:36:
+test/check/error-element-paths.sumspec:29:41:
    |
-29 | primed Id#i :: Items[i] -> Items[i]'
-   |                                    ^
+29 | primed .\ Id . i :: Items[i] -> Items[i]'
+   |                                         ^
 an element takes no prime ('); prime its parts instead, such as Items[x](A')
 
-test/check/error-element-paths.sumspec:31:24:
+test/check/error-element-paths.sumspec:31:29:
    |
-31 | named Id#i :: Items[i]#x -> Items[i]
-   |                        ^
+31 | named .\ Id . i :: Items[i]#x -> Items[i]
+   |                             ^
 an element can't be named yet; name its parts instead
 
-test/check/error-element-paths.sumspec:33:13:
+test/check/error-element-paths.sumspec:33:16:
    |
-33 | input Items[i] :: Items -> Items'
-   |             ^
+33 | input .\ Items[i] . _ :: Items -> Items'
+   |                ^
 an element path goes on the source or target side, not in the input
 
 test/check/error-element-paths.sumspec:35:18:

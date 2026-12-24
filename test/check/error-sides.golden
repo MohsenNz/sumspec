@@ -10,9 +10,9 @@ test/check/error-sides.sumspec:20:37:
    |                                     ^
 the target is a state of Screen, but the source (line 20) is a state of App; both sides of a transition are states of the same type
 
-test/check/error-sides.sumspec:21:62:
+test/check/error-sides.sumspec:21:67:
    |
-21 | elementToElementType TodoId#id :: Todos[id](Mode.Viewing) -> Todo(Mode.Editing)
-   |                                                              ^
+21 | elementToElementType .\ TodoId . id :: Todos[id](Mode.Viewing) -> Todo(Mode.Editing)
+   |                                                                   ^
 the target is a state of Todo, but the source (line 21) is a state of Todos; both sides of a transition are states of the same type
 

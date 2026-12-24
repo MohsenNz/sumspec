@@ -324,7 +324,7 @@ definition, addressed by its path. Today the payload is written inline:
 
 Version impact: additive.
 
-    rename TodoId#id :: Todos[id]#t -> ...
+    rename .\ TodoId . id :: Todos[id]#t -> ...
 
 `L[x]#t` names the element, with the element type (`Todo`), not the
 list type. Not allowed yet.

@@ -198,6 +198,7 @@ declaration isDefinition = [SemanticTokenModifiers_Declaration | isDefinition]
 
 -- | The operators, longest first. A prime marks a new value.
 operator :: String -> Maybe String
+operator ('.' : c : _) | isAsciiUpper c || c == '{' = Nothing
 operator s =
   case filter (`isPrefixOf` s) ops of
     op : _ -> Just op
@@ -205,6 +206,9 @@ operator s =
   where
     ops =
       [ "::"
+      , ".\\"
+      , "."
+      , "_"
       , "->"
       , "=>"
       , "//"

@@ -28,15 +28,15 @@ test/check/error-atomic-and-defined-use.sumspec:14:36:
    |                                    ^
 Mode has no variants, so .On is invalid
 
-test/check/error-atomic-and-defined-use.sumspec:15:28:
+test/check/error-atomic-and-defined-use.sumspec:15:33:
    |
-15 | args Id#i :: App => Ids -> Ids(i)
-   |                            ^
+15 | args .\ Id . i :: App => Ids -> Ids(i)
+   |                                 ^
 Ids takes no arguments
 
-test/check/error-atomic-and-defined-use.sumspec:16:39:
+test/check/error-atomic-and-defined-use.sumspec:16:44:
    |
-16 | member Id#i :: App => Ids#ids // i in ids -> Ids'
-   |                                       ^
+16 | member .\ Id . i :: App => Ids#ids // i in ids -> Ids'
+   |                                            ^
 ids is a Ids, not a list, so nothing can be in it
 

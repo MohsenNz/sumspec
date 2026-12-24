@@ -4,11 +4,11 @@ __events { duplicate source few many wrong grouped }
 __init :: App(Mode.On)
 App = Mode * core.Core
 Mode = On | Off
-duplicate core.Id#x core.Id#x :: Mode.On -> Mode.Off
-source core.Id#a core.Name#n :: Mode.On#n -> Mode.Off
-few core.Id#i :: Mode.On -> Mode.Off >> core.rename(i)
-many core.Id#i core.Name#n :: Mode.On -> Mode.Off >> core.rename(i, n, n)
-wrong core.Name#n core.Id#i :: Mode.On -> Mode.Off >> core.rename(n, i)
-grouped core.Id#i core.Name#n :: Mode.On -> Mode.Off >> core.rename(i * n, n)
-core.rename core.Id#i :: Mode.Off -> Mode.Off
-core.copy core.Id#i core.Name#n :: Mode.On -> Mode.Off
+duplicate .\ core.Id, core.Id . x, x :: Mode.On -> Mode.Off
+source .\ core.Id, core.Name . a, n :: Mode.On#n -> Mode.Off
+few .\ core.Id . i :: Mode.On -> Mode.Off >> core.rename(i)
+many .\ core.Id, core.Name . i, n :: Mode.On -> Mode.Off >> core.rename(i, n, n)
+wrong .\ core.Name, core.Id . n, i :: Mode.On -> Mode.Off >> core.rename(n, i)
+grouped .\ core.Id, core.Name . i, n :: Mode.On -> Mode.Off >> core.rename(i * n, n)
+core.rename .\ core.Id . i :: Mode.Off -> Mode.Off
+core.copy .\ core.Id, core.Name . i, n :: Mode.On -> Mode.Off

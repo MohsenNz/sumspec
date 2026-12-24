@@ -12,4 +12,4 @@ Children = [Tree]
 Fold = Open | Closed
 
 open :: Fold.Closed -> Fold.Open
-close Id#i :: Tree.Node(i * Fold.Open) -> Tree.Node(Fold.Closed)
+close .\ Id . i :: Tree.Node(i * Fold.Open) -> Tree.Node(Fold.Closed)

@@ -106,7 +106,12 @@ lowerName = unqualified <?> "event name"
 -- | The name of an event definition: @LOWER@, or @QLOWER@ for a reaction
 -- to an event of a base spec (@core.clearCompleted@).
 eventDefName :: Parser Name
-eventDefName = lexeme (try (qualified isAsciiLower) <|> rawUnqualified) <?> "event name"
+eventDefName = lexeme (try (qualified isAsciiLower) <|> plain) <?> "event name"
+  where
+    -- The input operator can touch the event name.
+    plain =
+      try
+        (rawIdentifier isAsciiLower <* notFollowedBy (char '.' <* notFollowedBy (char '\\')))
 
 -- | An event named after @>>@: @Right@ an event of a base spec, @QLOWER@
 -- (@core.clearCompleted@), or @Left@ a plain @LOWER@, which the parser

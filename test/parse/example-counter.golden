@@ -19,8 +19,10 @@ clamp :: Counter(#n)
 reset :: Counter(#n)
         // n == 0 -> Counter(15)
         // n > 0 -> Counter(0)
-adjust Int#otherwise :: App
-                     => Mode.Manual * Counter(#n)
-                       // n < otherwise -> Counter(otherwise)
-                       // otherwise -> Counter(n)
-                     => Mode.Automatic * Counter(#n) // n > otherwise -> Counter(otherwise)
+adjust
+  .\ Int . otherwise
+  :: App
+  => Mode.Manual * Counter(#n)
+    // n < otherwise -> Counter(otherwise)
+    // otherwise -> Counter(n)
+  => Mode.Automatic * Counter(#n) // n > otherwise -> Counter(otherwise)

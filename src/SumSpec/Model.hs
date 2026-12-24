@@ -593,11 +593,12 @@ renderModel m =
          )
       <> ["events"]
       <> [ "  "
-             <> renderEventHead n inputs
-             <> (if null inputs then " : " else " :: ")
+             <> signature
+             <> separator inputs signature
              <> count (sum (map (length . transitionBranches) (toList transitions)))
              <> (if listed then "" else ", not listed")
          | EventInfo (Event n inputs transitions) listed <- M.elems (modelEvents m)
+         , let signature = eventHead n inputs
          ]
       <> ["annotations"]
       <> ["  @" <> name | name <- M.keys (modelAnnotations m)]
@@ -620,11 +621,16 @@ renderModel m =
                     , v <- vs
                     ]
                  <> ["base events"]
-                 <> [ "  " <> renderEventHead n inputs
+                 <> [ "  " <> eventHead n inputs
                     | EventInfo (Event n inputs _) _ <- M.elems (modelBaseEvents m)
                     ]
          )
   where
+    separator [] _ = " : "
+    separator _ signature
+      | T.any (== '\n') signature = "\n    :: "
+      | otherwise = " :: "
+    eventHead n inputs = T.replace "\n" "\n  " (renderEventHead n inputs)
     shape = \case
       ShapeAtomic base -> "atomic" <> maybe "" ((" " <>) . primitiveWord) base
       ShapeSum vs -> "sum of " <> T.intercalate ", " (map (nameText . variantName) vs)

@@ -23,4 +23,4 @@ notAFactor :: Inner(Other.X) -> Inner(Other.Y)
 
 twice :: Inner(A.On * A.Off) -> Inner(A.Off)
 
-wrongName Other#o :: Inner(A.On) -> Inner(o)
+wrongName .\ Other . o :: Inner(A.On) -> Inner(o)

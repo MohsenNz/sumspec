@@ -12,7 +12,7 @@ Mode = View | Edit (Text)
 Label = Text
 
 target :: App => Page.Home -> Page.{Logs | Plan}
-input Page.{Home | Logs} :: App => Link.On -> Link.Off
+input .\ Page.{Home | Logs} . _ :: App => Link.On -> Link.Off
 twice :: App => Page.{Home | Logs | Home} -> Page.Plan
 bound :: App => Mode.{Edit(#t) | View} -> Mode.View
 unknown :: App => Page.{Home | Nope} -> Page.Plan

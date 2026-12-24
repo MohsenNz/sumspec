@@ -23,7 +23,7 @@ repeated :: Files[each #p](FileState.Staged) -> Files[each #p](FileState.Unmodif
 -- In a guard.
 inGuard :: App => Mode.Idle // Files[each #p](FileState.Staged) -> Mode.Busy
 -- Together with an each #x in xs: a transition picks several elements once.
-withIn Paths#ps
+withIn .\ Paths . ps
   :: App(Files[each #p](FileState.Staged) * Others[each #q in ps])
   -> App(Files[p](FileState.Unmodified))
 -- Mode is not a list type.
@@ -34,9 +34,9 @@ unkeyed :: Sizes[each #p](#n) -> Sizes[p](n + 1)
 primed :: Files[each #p] -> Files[p]'
 named :: Files[each #p]#f -> Files
 -- p is already the input's name.
-twice Path#p :: Files[each #p] => FileState.Staged -> FileState.Unmodified
+twice .\ Path . p :: Files[each #p] => FileState.Staged -> FileState.Unmodified
 -- Not in the input.
-input Files[each #p] :: Mode.Idle -> Mode.Busy
+input .\ Files[each #p] . _ :: Mode.Idle -> Mode.Busy
 -- Unnamed on the target: name the key on the source side.
 unnamedTarget :: Files -> Files[each](FileState.Unmodified)
 -- Unnamed in a guard.

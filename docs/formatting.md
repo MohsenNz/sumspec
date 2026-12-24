@@ -77,7 +77,26 @@ __init
 
 ## Events and transitions
 
-Use one space before a binding in an event input or pattern, as in
+Keep a single input inline only when the whole event is on one line.
+In a multiline event, put the input and binding on their own line below
+the event name. For multiple inputs, align the
+patterns and their names in two rows. Wrap both rows at the same comma.
+
+```sumspec
+pick .\ Id . id :: Selection.None -> Selection.Some(id)
+
+reset
+  .\ Token . _
+  :: State.On
+  -> State.Off
+
+move
+  .\ Position, Position
+   . from    , to
+  :: Cursor(from) -> Cursor(to)
+```
+
+Use one space before a nested or source pattern binding, as in
 `Id #id` and `Row(Title #title * Status #status)`. Keep `#` attached to
 the name. A bare binding inside parentheses stays compact, as in `Count(#n)`.
 

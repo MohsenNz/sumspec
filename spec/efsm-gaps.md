@@ -46,7 +46,7 @@ Rules:
    named input; without that, which element changes isn't said.
    Decided; see "Keys" under "Named values" in `sumspec.md`:
 
-       toggleTodo TodoId#id :: Todo(id * Completion.Active) -> Todo(Completion.Completed)
+       toggleTodo .\ TodoId . id :: Todo(id * Completion.Active) -> Todo(Completion.Completed)
 
    The checker warns about a transition inside a list element that
    doesn't pick the element. Nested lists, where a key written from
@@ -104,7 +104,7 @@ To decide:
 Proposal, in three parts. No arithmetic: atomics stay opaque, and
 everything is about structure (variants, lists, keys, named values).
 
-**Part A, named values (done).** `P#x` names a value in the input
+**Part A, named values (done).** `P#x` names a value inside an input
 or on the source side; `x` uses it. On the source side a name is an
 equality guard, on the target side it sets the value. Newtypes are
 strict: `EditText(Text#e)` then `Title(e)`.
@@ -189,7 +189,7 @@ device.
 
 To decide:
 
-- Inputs (done): `f X :: A -> B`. The input is written once, after the
+- Inputs (done): `f .\ X . x :: A -> B`. The input is written once, after the
   event's name, as an EFSM event has one parameter list. How the
   target says "this part is set to the input" is part of 3.
 - Outputs (decided: none): a transition does not emit events or

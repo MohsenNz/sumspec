@@ -172,7 +172,7 @@ no arithmetic yet. There are no properties to state.
 | Initial state | `Init` | `action init` | `__init` |
 | Transition | An action: guard `/\` update | An action: guards and an assignment for every variable | `event :: source // guard -> target` |
 | Unchanged state | `UNCHANGED x` | Assigned explicitly | Implicit |
-| Event inputs | `\E x \in S : A(x)` | `nondet x = S.oneOf()` | Event inputs (`label Name#n :: ...`) |
+| Event inputs | `\E x \in S : A(x)` | `nondet x = S.oneOf()` | Event inputs (`label .\ Name . n :: ...`) |
 | Logic | Full set theory and arithmetic | Expressions, maps, sets, folds, lambdas | Patterns, comparisons, membership |
 | Properties | Invariants, temporal logic | Invariants, temporal properties, tests | None |
 | Checking | TLC, Apalache, TLAPS proofs | Simulator, Apalache, tests | Type checker, reachability and overlap warnings |

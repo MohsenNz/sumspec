@@ -24,7 +24,7 @@ drain :: App => Percent#c // c <= LowCharge and Half < c -> Percent'
 
 open :: App => Port#p // p == Mavlink or Neg >= p and p != 80 -> Port'
 
-label Name#n :: App => Name#m // n == Main and m != Main -> Name'
+label .\ Name . n :: App => Name#m // n == Main and m != Main -> Name'
 
 fix :: App => Gps#g // g >= MinFix and not (MinFix == g) -> Gps'
 

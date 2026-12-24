@@ -21,6 +21,6 @@ Nested = [[Cell]]
 -- Errors: a list in a pattern, on either side and in the input.
 source :: Holder.Full([Id]) -> Holder.Empty
 target :: Holder.Empty -> Holder.Full([Id])
-input [Id] :: Holder.Empty -> Holder.Empty
+input .\ [Id] . _ :: Holder.Empty -> Holder.Empty
 -- Fine: the list type, named.
 named :: Holder.Full(Ids#ids) -> Holder.Empty

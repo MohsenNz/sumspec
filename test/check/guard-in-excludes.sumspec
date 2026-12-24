@@ -12,7 +12,7 @@ Mode = On | Off
 Todos = [Todo by Key]
 __const Low = Percent(15)
 
-toggle Id#i
+toggle .\ Id . i
   :: App => Ids#ids // i in ids -> Ids'
   :: App => Ids#ids // not (i in ids) -> Ids'
 
@@ -24,18 +24,18 @@ constant
   :: App => Levels#ls // Low in ls -> Levels'
   :: App => Levels#ls // not (15 in ls) -> Levels'
 
-keyed Key#k
+keyed .\ Key . k
   :: App => Ids // Todos[k] -> Ids'
   :: App => Ids // not Todos[k] -> Ids'
 
-deep Key#k
+deep .\ Key . k
   :: App => Levels#ls // Todos[k] and 1 in ls -> Levels'
   :: App => Levels#ls // not (Todos[k] and 1 in ls) -> Levels'
 
-samekey Key#k
+samekey .\ Key . k
   :: App => Levels // Todos[k](Mode.On) -> Levels'
   :: App => Levels // Todos[k](Mode.Off) -> Levels'
 
-samesource Key#k
+samesource .\ Key . k
   :: Todos[k](Mode.On) -> Todos[k](Mode.Off)
   :: Todos[k](Mode.Off) -> Todos[k](Mode.On)

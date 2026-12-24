@@ -1,13 +1,13 @@
-test/check/error-reaction.sumspec:15:13:
+test/check/error-reaction.sumspec:15:16:
    |
-15 | core.toggle core.Title#t :: Mode.On -> Mode.Off
-   |             ^
+15 | core.toggle .\ core.Title . t :: Mode.On -> Mode.Off
+   |                ^
 expected core.TodoId here for core.toggle, but got core.Title
 
-test/check/error-reaction.sumspec:16:11:
+test/check/error-reaction.sumspec:16:14:
    |
-16 | core.stop core.TodoId#id :: Mode.On -> Mode.Off
-   |           ^
+16 | core.stop .\ core.TodoId . id :: Mode.On -> Mode.Off
+   |              ^
 core.stop takes no input; leave it out
 
 test/check/error-reaction.sumspec:17:39:

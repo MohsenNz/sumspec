@@ -1,6 +1,6 @@
-test/parse/error-element-path-uppercase-key.sumspec:9:17:
+test/parse/error-element-path-uppercase-key.sumspec:9:22:
   |
-9 | f Id#i :: Items[Id](S.A) -> Items[i](S.B)
-  |                 ^
+9 | f .\ Id . i :: Items[Id](S.A) -> Items[i](S.B)
+  |                      ^
 unexpected 'I'
 expecting "each" or value name

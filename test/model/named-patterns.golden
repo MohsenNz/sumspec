@@ -25,7 +25,7 @@ patterns
 events
   close : 1 transition
   open : 1 transition
-  pick Id#i :: 1 transition
-  rename Name#n :: 1 transition
+  pick .\ Id . i :: 1 transition
+  rename .\ Name . n :: 1 transition
 annotations
 root App

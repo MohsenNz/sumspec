@@ -1298,7 +1298,7 @@ startMission :: Page.Plan
 showMission   :: Page.Plan => PMode.JustMap -> PMode.ShowMission.List
     @control button_icon_f
 
-savePlot MissionName
+savePlot .\ MissionName . _
              :: Page.Plan
              => PMode.Plot(PlotOrigin.Draft * Plot.Drawn(Boundary(Ring.Enclosed)))
              -> PMode.ShowMission.Selected * Missions'
@@ -1306,7 +1306,7 @@ savePlot MissionName
                           -- The source names the Boundary's half. An unfinished Marking
                           -- refuses it too, and that half spec cannot say
 
-savePlot MissionName
+savePlot .\ MissionName . _
              :: Page.Plan
              => PMode.Plot(PlotOrigin.Editing * Plot.Drawn(Boundary(Ring.Enclosed)))
              -> PMode.ShowMission.Selected * Missions(Mission')
@@ -1360,7 +1360,7 @@ locationFailedEvent :: DeviceLocation.Locating -> DeviceLocation.Failed
 ------------------------------------------------------------------------------------
 -- PMode.Plot
 
-pointAdd Point
+pointAdd .\ Point . _
   :: PMode.Plot
   => PlotController.Field(PointType.BoundaryPoint)
    * Plot.Empty
@@ -1370,7 +1370,7 @@ pointAdd Point
    * PointHistory(Undo.Ready * Redo.Empty)
   @control crosshair_add -- inside panel
 
-pointAdd Point
+pointAdd .\ Point . _
   :: PMode.Plot
   => PlotController.Field
    * ShapeSelection.Selected
@@ -1378,7 +1378,7 @@ pointAdd Point
    * PointHistory(Undo.Ready * Redo.Empty)
   @control crosshair_add -- inside panel
 
-pointAdd Point
+pointAdd .\ Point . _
   :: PMode.Plot
   => PlotController.Field
    * ShapeSelection.Empty
@@ -1389,7 +1389,7 @@ pointAdd Point
   @unless PlotController.Field(PointType.BoundaryPoint)
   @control crosshair_add -- inside panel
 
-pointSelect Point
+pointSelect .\ Point . _
   :: PMode.Plot
   => PlotController.Field * ShapeSelection.Selected
   -> ShapeSelection.Selected(PointSelection.Selected(Point))
@@ -1401,7 +1401,7 @@ pointDeselect
   -> ShapeSelection.Selected(PointSelection.Empty)
   @control map_point_picker
 
-setPointType PointType
+setPointType .\ PointType . _
   :: PMode.Plot
   => PlotController.Field
   -> PlotController.Field(PointType')
@@ -1435,7 +1435,7 @@ startCornerPick
   -> CornerPick.Picking * EdgePick.Idle
   @control button
 
-startCornerSet Point
+startCornerSet .\ Point . _
   :: PMode.Plot
   => PlotController.Route * CornerPick.Picking * Plot.Drawn
   -> Plot.Drawn(RouteSettings(StartCorner'))
@@ -1454,13 +1454,13 @@ edgeMarginPick
   -> CornerPick.Idle * EdgePick.Picking
   @control button
 
-edgeSelect Edge
+edgeSelect .\ Edge . _
   :: PMode.Plot
   => PlotController.Route * EdgePick(Picking | Selected)
   -> EdgePick.Selected(Edge)
   @control map_edge_picker -- a Boundary edge only; a Marking's is not offered
 
-edgeMarginSet EdgeInset
+edgeMarginSet .\ EdgeInset . _
   :: PMode.Plot
   => PlotController.Route * EdgePick.Selected * Plot.Drawn
   -> Plot.Drawn(RouteSettings(EdgeMargins'))
@@ -1479,7 +1479,7 @@ edgeMarginDone
   -> EdgePick.Idle
   @control button
 
-shapeSelect Shape
+shapeSelect .\ Shape . _
   :: PMode.Plot
   => PlotController.Field * Plot.Drawn
   -> ShapeSelection.Selected(Shape * PointSelection.Empty)
@@ -1570,7 +1570,7 @@ pointRedo
    * PointHistory(Undo.Ready * Redo(Ready | Empty))
   @control button
 
-pointMove Point
+pointMove .\ Point . _
   :: PMode.Plot
   => PlotController.Field * ShapeSelection.Selected(PointSelection.Selected)
   -> Plot.Drawn' * PointHistory(Undo.Ready * Redo.Empty)
@@ -1593,7 +1593,7 @@ armedEvent
   -> MissionFlight.Flying(FPhase.Approaching(RouteEntry.FromBreakPoint))
   @after ArmState Armed
 
-armingFailedEvent FailureReason :: MissionFlight.Arming -> MissionFlight.Failed
+armingFailedEvent .\ FailureReason . _ :: MissionFlight.Arming -> MissionFlight.Failed
 
 retryArming                     :: MissionFlight.Failed -> MissionFlight.Arming
     @unless App(AircraftLink.Connected(Aircraft(AircraftStatus(ArmState.Armed))))
@@ -1764,7 +1764,7 @@ leaveManualAircraft :: Page.Plan => PMode.ManualAircraft -> PMode.JustMap
 addDevice :: Page.Devices.Listing -> Page.Devices.Editing(DeviceForm(DeviceOrigin.New))
   @control button_icon_f
 
-editDevice DeviceId
+editDevice .\ DeviceId . _
   :: Page.Devices.Listing(DeviceList.NonEmpty)
   -> Page.Devices.Editing(DeviceForm(DeviceOrigin.Existing))
   @control button_icon  -- on the row; the form opens as a copy of that device
@@ -1815,7 +1815,7 @@ removeDevice
   -- removing LinkSession's device closes the link: Closed, Disconnected.
   -- Otherwise LinkSession and AircraftLink are untouched
 
-selectDevice DeviceId
+selectDevice .\ DeviceId . _
   :: App
   => Page.Devices.Listing(DeviceList.NonEmpty)
    * LinkSession
@@ -1841,7 +1841,7 @@ closeLink
 ------------------------------------------------------------------------------------
 -- AircraftLink
 
-aircraftConnectedEvent Aircraft
+aircraftConnectedEvent .\ Aircraft . _
   :: App
   => LinkSession.Open
    * AircraftLink.Disconnected
@@ -1852,7 +1852,7 @@ aircraftConnectedEvent Aircraft
   -- device records the Aircraft's SystemId as LastSystemId.Heard; the first
   -- frame arrives with it, so Feed starts Live
 
-linkFailedEvent LinkFailure
+linkFailedEvent .\ LinkFailure . _
   :: App
   => LinkSession.Open
    * AircraftLink.Disconnected
@@ -1861,7 +1861,7 @@ linkFailedEvent LinkFailure
   -- the device refused to open the link; announced on any page, since the
   -- reopen at launch happens before the operator looks for it
 
-homeSetEvent Point
+homeSetEvent .\ Point . _
   :: AircraftLink.Connected
   => Aircraft
   => HomePoint
@@ -1873,7 +1873,7 @@ homeSetEvent Point
 Telemetry         @from Aircraft  -- one frame from the aircraft; the
   = AircraftStatus                -- GroundMeasurements are computed from it
 
-telemetryFrameEvent Telemetry
+telemetryFrameEvent .\ Telemetry . _
   :: AircraftLink.Connected
   => Aircraft
   => Feed.Live(LinkQuality') * AircraftStatus' * BatteryReserve'
@@ -1885,7 +1885,7 @@ telemetryLostEvent
   @after TelemetryAge 3
   @announce
 
-telemetryBackEvent Telemetry
+telemetryBackEvent .\ Telemetry . _
   :: AircraftLink.Connected
   => Aircraft
   => Feed.Stale
@@ -1946,7 +1946,7 @@ linkLossEvent
   @after TelemetryAge 60
   @announce
 
-flownAwayEvent FlownAway
+flownAwayEvent .\ FlownAway . _
   :: Page.Plan
   => Missions(Mission(MissionState(NotStarted | Stopped)))
   -> Missions(Mission')
@@ -1988,13 +1988,13 @@ editSelectedMission
   -> PMode.Plot(PlotOrigin.Editing * Plot')
   @control button_icon_f
 
-copyMission MissionName
+copyMission .\ MissionName . _
   :: Page.Plan
   => PMode.ShowMission.Selected
   -> PMode.ShowMission.Selected(MissionState.NotStarted) * Missions'
   @control name_prompt
 
-selectMission At
+selectMission .\ At . _
   :: PMode.ShowMission.List.NonEmpty -> PMode.ShowMission.Selected(At)
   @control list_row
 

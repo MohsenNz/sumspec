@@ -15,8 +15,8 @@ Selection = None | Some Id
 Ids = [Id]
 Ref = Id * Name
 
-rename Name :: Item(Name) -> Item(Name')
-pick Ids :: Selection.None -> Selection.Some(Id)
+rename .\ Name . _ :: Item(Name) -> Item(Name')
+pick .\ Ids . _ :: Selection.None -> Selection.Some(Id)
 -- Both transitions share the input.
-select Ref :: State.Off -> State.On
+select .\ Ref . _ :: State.Off -> State.On
              :: State.On -> State.Off

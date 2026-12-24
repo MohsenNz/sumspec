@@ -45,6 +45,6 @@ compare :: App => Count#k // k > Cycle and Cycle == Fine -> Count'
 Listed = [Fine]
 Keyed = [Count by Fine]
 
-input Fine :: Count -> Count'
+input .\ Fine . _ :: Count -> Count'
 arg :: App(Fine) -> App(Count')
 dotted :: App => Count#k // k == Fine.Foo -> Count'

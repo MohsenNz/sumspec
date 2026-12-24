@@ -46,9 +46,9 @@ test/check/error-list-places.sumspec:23:40:
    |                                        ^
 a list isn't written in a pattern; give it a type name, such as L = [T], and write the name (L, or L#l to name it)
 
-test/check/error-list-places.sumspec:24:8:
+test/check/error-list-places.sumspec:24:11:
    |
-24 | input [Id] :: Holder.Empty -> Holder.Empty
-   |        ^
+24 | input .\ [Id] . _ :: Holder.Empty -> Holder.Empty
+   |           ^
 a list isn't written in a pattern; give it a type name, such as L = [T], and write the name (L, or L#l to name it)
 

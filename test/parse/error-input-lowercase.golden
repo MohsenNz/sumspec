@@ -1,6 +1,6 @@
-test/parse/error-input-lowercase.sumspec:6:3:
+test/parse/error-input-lowercase.sumspec:6:6:
   |
-6 | f a :: A -> A
-  |   ^^
-unexpected "a "
-expecting "::" or input type
+6 | f .\ a . _ :: A -> A
+  |      ^
+unexpected 'a'
+expecting input type

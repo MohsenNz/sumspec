@@ -186,41 +186,56 @@ patterns
   ReadyToFly : AircraftLink
   SprayingRun(at) : Run
 events
-  addMission At#at MissionName#n Plot#p :: 1 transition
-  aircraftConnectedEvent Aircraft#a :: 1 transition
+  addMission
+    .\ At, MissionName, Plot
+     . at, n          , p
+    :: 1 transition
+  aircraftConnectedEvent .\ Aircraft . a :: 1 transition
   armedEvent : 3 transitions
-  armingFailedEvent FailureReason#r :: 1 transition
+  armingFailedEvent .\ FailureReason . r :: 1 transition
   autoRestoredEvent : 1 transition
   batteryLowEvent : 4 transitions
   cancelArming : 1 transition
   closeLink : 1 transition
-  copyMission At#from At#at MissionName#n :: 1 transition
-  deleteMission At#at :: 1 transition
-  flownAwayDoneEvent At#at :: 1 transition
-  flownAwayToEvent At#at Point :: 1 transition
+  copyMission
+    .\ At  , At, MissionName
+     . from, at, n
+    :: 1 transition
+  deleteMission .\ At . at :: 1 transition
+  flownAwayDoneEvent .\ At . at :: 1 transition
+  flownAwayToEvent
+    .\ At, Point
+     . at, _
+    :: 1 transition
   gpsLostEvent : 2 transitions
   groundMeasuredEvent : 1 transition
   homeReachedEvent : 1 transition
-  homeSetEvent Point#p :: 1 transition
+  homeSetEvent .\ Point . p :: 1 transition
   landedEvent : 1 transition
-  linkFailedEvent LinkFailure#f :: 1 transition
+  linkFailedEvent .\ LinkFailure . f :: 1 transition
   linkLossEvent : 3 transitions
-  logged LogEntry :: 1 transition
+  logged .\ LogEntry . _ :: 1 transition
   manualControlTakenEvent : 4 transitions
   missionCompletedEvent : 1 transition
-  removeDevice DeviceId#id :: 1 transition
-  resumeMission At#at :: 2 transitions
+  removeDevice .\ DeviceId . id :: 1 transition
+  resumeMission .\ At . at :: 2 transitions
   retryArming : 1 transition
   returnToHome : 2 transitions
   routeReachedEvent : 1 transition
-  saveDevice DeviceId#id DeviceName#n LinkSettings#s :: 3 transitions
-  selectDevice DeviceId#id :: 1 transition
-  startMission At#at :: 1 transition
+  saveDevice
+    .\ DeviceId, DeviceName, LinkSettings
+     . id      , n         , s
+    :: 3 transitions
+  selectDevice .\ DeviceId . id :: 1 transition
+  startMission .\ At . at :: 1 transition
   stopMission : 2 transitions
-  telemetryBackEvent AircraftStatus#s :: 1 transition
-  telemetryFrameEvent AircraftStatus#s :: 1 transition
+  telemetryBackEvent .\ AircraftStatus . s :: 1 transition
+  telemetryFrameEvent .\ AircraftStatus . s :: 1 transition
   telemetryLostEvent : 1 transition
-  updatePlot At#at MissionName#n Plot#p :: 1 transition
+  updatePlot
+    .\ At, MissionName, Plot
+     . at, n          , p
+    :: 1 transition
 annotations
   @after
   @range

@@ -8,7 +8,7 @@ module SumSpec.Lsp.Completion
   ( completions
   ) where
 
-import Data.Char (isAlphaNum)
+import Data.Char (isAlphaNum, isAsciiLower)
 import Data.List (nub)
 import Data.Map.Strict qualified as M
 import Data.Maybe (fromMaybe)
@@ -138,11 +138,26 @@ completions source sourceAt spec m (Position line character) =
       | (name, d) <- M.toList (modelPatterns m)
       ]
     -- The values named so far in the definition being written: each
-    -- @#x@ from the line where it starts (in column 1) to the cursor. Read
+    -- binding from the line where it starts (in column 1) to the cursor. Read
     -- from the text, as the definition being written seldom parses.
     values =
       [ item CompletionItemKind_Variable x x (Just "value") Nothing
-      | x <- nub (concatMap namings (reverse (before : current')))
+      | x <- nub (inputNames <> concatMap namings definition)
+      ]
+    definition = reverse (before : current')
+    -- Ignore transition separators and comments, including in a partial head.
+    header = fst (T.breakOn "::" (T.unwords (map (fst . T.breakOn "--") definition)))
+    inputNames =
+      [ name
+      | let (start, inputs) = T.breakOnEnd ".\\" header
+      , not (T.null start)
+      , let (prefix, bindings) = T.breakOnEnd "." inputs
+      , not (T.null prefix)
+      , chunk <- T.splitOn "," bindings
+      , let name = T.strip chunk
+      , Just (first, _) <- [T.uncons name]
+      , isAsciiLower first
+      , T.all isNameChar name
       ]
     current'
       | startsDefinition current = []

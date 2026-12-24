@@ -13,14 +13,14 @@ Completion = Active | Completed
 Link = Up | Down
 __const MaxLength = Count(80)
 
-add Title#t :: Core => Todos -> Todos'
+add .\ Title . t :: Core => Todos -> Todos'
 
-toggle TodoId#id
+toggle .\ TodoId . id
   :: Todos[id]
   => Completion.Active -> Completion.Completed
   => Completion.Completed -> Completion.Active
 
-rename TodoId#id Title#t :: Todos[id] => Title -> t
+rename .\ TodoId, Title . id, t :: Todos[id] => Title -> t
 
 clear :: Core => Link.Up -> Link.Up * Todos'
 

@@ -9,7 +9,7 @@ import Data.List (groupBy, mapAccumL, transpose)
 import Data.Text (Text)
 import Data.Text qualified as T
 import SumSpec.Parser
-import SumSpec.Pretty (renderSpec)
+import SumSpec.Pretty (renderInputRows, renderSpec)
 import SumSpec.Syntax
 import Text.Megaparsec (parse)
 
@@ -84,7 +84,8 @@ nodes declarations source = let (ns, g, _) = scan source in (ns, g)
       | "\"" `T.isPrefixOf` s =
           let (body, r) = T.break (== '"') (T.drop 1 s)
           in  ("\"" <> body <> "\"", T.drop 1 r)
-      | op `elem` ["::", "=>", "->", "//", ">>", "==", "!=", "<=", ">="] = T.splitAt 2 s
+      | op `elem` [".\\", "::", "=>", "->", "//", ">>", "==", "!=", "<=", ">="] =
+          T.splitAt 2 s
       | c == '@' || c == '#' =
           let
             (name, r) = T.span ident (T.drop 1 s)
@@ -203,9 +204,14 @@ data Context = Types | Patterns deriving (Eq)
 
 -- Whether two tokens touch depends on the grammar. In a type, parentheses
 -- introduce a payload. In a pattern they usually apply a constructor.
-separator :: Context -> Text -> Text -> Text
-separator ctx prev k
-  | T.null prev || k `elem` [".", ",", "'"] || prev == "." = ""
+-- A path continues with an uppercase name or a brace. The dot before
+-- an input binding is spaced on both sides. Qualified names and list
+-- lengths are already single tokens.
+separator :: Context -> Text -> Text -> Text -> Text
+separator ctx prev k next
+  | T.null prev = ""
+  | k == "." && binding next || prev == "." && binding k = " "
+  | k `elem` [".", ",", "'"] || prev == "." = ""
   | ctx == Patterns
       && k `elem` ["(", "["]
       && (endsName || prev == "[")
@@ -213,13 +219,14 @@ separator ctx prev k
       ""
   | otherwise = " "
   where
+    binding = maybe False (\(c, _) -> isAsciiLower c || c == '_') . T.uncons
     endsName = maybe False (isAlphaNum . snd) (T.unsnoc prev)
 
 -- Signs before a list update or a negative literal are prefixes.
 parts :: Context -> Row -> [(Text, Node)]
-parts ctx = snd . mapAccumL step ("", False)
+parts ctx ns = snd (mapAccumL step ("", False) (zip ns (drop 1 (map key ns) <> [""])))
   where
-    step (prev, tight) n =
+    step (prev, tight) (n, next) =
       let
         k = key n
         prefix =
@@ -230,6 +237,7 @@ parts ctx = snd . mapAccumL step ("", False)
                      , "|"
                      , ","
                      , "=>"
+                     , ".\\"
                      , "::"
                      , "->"
                      , "//"
@@ -246,7 +254,7 @@ parts ctx = snd . mapAccumL step ("", False)
                      , "-"
                      , "__default"
                      ]
-        sep = if tight then "" else separator ctx prev k
+        sep = if tight then "" else separator ctx prev k next
       in
         ((k, prefix), (sep, n))
 
@@ -495,19 +503,39 @@ alignVariants indent payloads rows
           v {key = T.justifyLeft target ' ' (key v)} : rest
     pad row = row
 
--- Event inputs start with a type path or an update. A dotted component,
--- key, argument group or binding continues the current input.
-inputs :: Row -> [Row]
-inputs [] = []
-inputs (x : xs) = go [x] xs
+-- Bracketed arguments are single nodes, so only commas between
+-- inputs occur at this level.
+inputCells :: Row -> [Row]
+inputCells [] = []
+inputCells ns = let (a, b) = break ((== ",") . key) ns in a : inputCells (drop 1 b)
+
+eventHeading :: Row -> Text
+eventHeading (name : args@(op : rest)) =
+  key name <> breakLine False 2 (T.length (key name)) (gap op) <> rows
   where
-    go acc [] = [reverse acc]
-    go acc@(prev : _) (y : ys)
-      | key prev `elem` [".", "+", "-"]
-          || key y `elem` [".", "(", "["]
-          || "#" `T.isPrefixOf` key y =
-          go (y : acc) ys
-    go acc ys = reverse acc : inputs ys
+    -- Only the last top-level dot separates bindings from input types.
+    (namesRev, suffix) = break ((== ".") . key) (reverse rest)
+    types = reverse (drop 1 suffix)
+    bindings = reverse namesRev
+    bindingRow = take 1 suffix <> bindings
+    cells = inputCells types
+    rows
+      | [_] <- cells
+      , not (any commented rest)
+      , not (any (multiline . pure) types)
+      , T.length compact + 2 <= width =
+          compact
+      | any commented rest || any (not . fits Patterns 5) cells =
+          let top = flow Patterns 2 2 (op : types)
+          in  top
+                <> breakLine False 3 (endColumn ("  " <> top)) (firstGap bindingRow)
+                <> flow Patterns 3 3 bindingRow
+      | otherwise =
+          renderInputRows
+            (zip (map (flat Patterns) cells) (map (flat Patterns) (inputCells bindings)))
+    compact = flat Patterns args
+    commented n = hasComments (gap n) || hasComments (closingGap n) || any commented (inside n)
+eventHeading ns = flat Patterns ns
 
 eventCells :: Row -> Maybe [Text]
 eventCells ns = case break ((== "::") . key) ns of
@@ -516,16 +544,18 @@ eventCells ns = case break ((== "::") . key) ns of
     , all (\x -> key x `notElem` ["::", "->", "=>", "//"]) to ->
         Just
           ( [key name]
-              <> map (flat Patterns) (inputs args)
+              <> [flat Patterns args | not (null args)]
               <> [key op <> " " <> flat Patterns from, key arrow <> " " <> flat Patterns to]
           )
   _ -> Nothing
 
 eventLayout :: Row -> Text
 eventLayout ns
+  | any ((== ",") . key) headRow = renderTransitions
   | _ : _ : _ <- transitions = renderTransitions
   | _ : _ : _ <- filter isBranch body = renderTransitions
   | fits Patterns 0 ns = flat Patterns ns
+  | _ : _ : _ <- headRow = renderTransitions
   | first : rest@(_ : _) <- splitBefore newClause ns
   , any ((== "::") . key) first
   , fits Patterns 0 first
@@ -537,11 +567,7 @@ eventLayout ns
     (headRow, body) = break ((== "::") . key) ns
     transitions = splitBefore ((== "::") . key) body
     isBranch = (== "=>") . key
-    heading = case headRow of
-      name : args
-        | not (fits Patterns 0 headRow) ->
-            key name <> foldMap render (inputs args)
-      _ -> flat Patterns headRow
+    heading = eventHeading headRow
     render r = line 2 r <> flow Patterns 2 2 r
     renderTransitions = renderGroup transition heading transitions
     -- A shared path starts a fresh group. Each branch can wrap independently.

@@ -11,29 +11,29 @@ Task = Meter * Status
 Meter = Num
 Status __default On = On | Off
 
-add Key#k
+add .\ Key . k
   :: App
   => Tasks // not Tasks[k]
   -> +Tasks[k](Meter(-2) * Status.Off) * Meter(2 - 1)
 
-fromGuard Key#k
+fromGuard .\ Key . k
   :: App
   // (not App(HasTask(k)) and App(Meter)) or not App(HasTask(k))
   -> AddTask(k)
 
-copy Key#old Key#k
+copy .\ Key, Key . old, k
   :: Tasks[old](Meter#m) // not Tasks[k]
   -> +Tasks[k](m)
 
-remove Key#k
+remove .\ Key . k
   :: Tasks[k] -> -Tasks[k]
 
-nested Key#b Key#k
+nested .\ Key, Key . b, k
   :: App / Boxes[b]
   => Tasks // not Tasks[k]
   -> +Tasks[k]
 
-otherNested Key#b Key#k
+otherNested .\ Key, Key . b, k
   :: App => Boxes[b] // not Boxes[b](Tasks[k])
   -> Boxes[b](+Tasks[k])
 

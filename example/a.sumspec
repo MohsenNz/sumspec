@@ -133,7 +133,8 @@ Sale       = CheckoutId * LineSnapshot * ReceiptId * BasketTotalPrice
 
 beginLookup :: Lookup -> Lookup.Unread
 
-recordLookup Lookup #result
+recordLookup
+  .\ Lookup . result
   :: Lookup
   // result == Lookup.Invalid
   -> Lookup.Invalid
@@ -148,7 +149,12 @@ recordLookup Lookup #result
 
 -- Native validates the exact item snapshot and total before freezing it.
 freezeBasket
-  QuotedBasket(CheckoutId #checkout * LineSnapshot #lines * BasketTotalPrice(#total))
+  .\ QuotedBasket
+      ( CheckoutId #checkout
+      * LineSnapshot #lines
+      * BasketTotalPrice(#total)
+      )
+   . _
   :: Commerce
   => Basket.Empty
   // total > 0 and not UsedCheckouts[checkout]
@@ -167,12 +173,10 @@ freezeBasket
 -- The tender intent and its provider/API context are durable before dispatch.
 -- Native split-tender admission also rejects a nonzero remainder below 10,000 IRR.
 saveAttempt
-  AttemptId #id
-  CheckoutId #owner
-  LineSnapshot #snapshot
-  Provider #provider
-  TenderAmount(#amount)
-  ProviderContext #context
+  .\ AttemptId, CheckoutId, LineSnapshot, Provider, TenderAmount(#amount),
+     ProviderContext
+   . id       , owner     , snapshot    , provider, _,
+     context
   :: Commerce
   => Basket.Open
       ( CheckoutId #checkout
@@ -199,19 +203,22 @@ saveAttempt
       * AttemptStatus.Saved
       )
 
-dispatchAttempt AttemptId #id
+dispatchAttempt
+  .\ AttemptId . id
   :: Commerce
   => Basket.Open(TenderSlot.Reserved(#reserved)) * Attempts[id](AttemptStatus.Saved)
   // reserved == id
   -> Basket.Open(TenderSlot.InFlight(id)) * Attempts[id](AttemptStatus.Sent)
 
-markUnknown AttemptId #id
+markUnknown
+  .\ AttemptId . id
   :: Commerce
   => Basket.Open(TenderSlot.InFlight(#active)) * Attempts[id](AttemptStatus.Sent)
   // active == id
   -> Basket.Open(TenderSlot.Unresolved(id)) * Attempts[id](AttemptStatus.Unknown)
 
-declineAttempt AttemptId #id
+declineAttempt
+  .\ AttemptId . id
   :: Commerce
   => Basket.Open(TenderSlot.InFlight(#active)) * Attempts[id](AttemptStatus.Sent)
   // active == id
@@ -226,7 +233,9 @@ declineAttempt AttemptId #id
 -- belongs to finalizeSale so restart cannot expose a half-committed sale.
 -- Each contribution must match its own saved amount. Both a
 -- live response and authoritative recovery correlate to the original attempt.
-confirmAttempt AttemptId #id PaidAmount(#paid)
+confirmAttempt
+  .\ AttemptId, PaidAmount(#paid)
+   . id       , _
   :: Commerce
   => Basket.Open(Remaining(#due) * TenderSlot.InFlight(#active))
    * Attempts[id](TenderAmount(#amount) * AttemptStatus.Sent)
@@ -252,7 +261,9 @@ confirmAttempt AttemptId #id PaidAmount(#paid)
 
 -- The operations layer admits this event only with effective staff authority
 -- and externally verified evidence. Original attempt facts remain retained.
-reconcileNoDebit AttemptId #id ReconciliationEvidence #evidence
+reconcileNoDebit
+  .\ AttemptId, ReconciliationEvidence
+   . id       , evidence
   :: Commerce
   => Basket.Open(TenderSlot.Unresolved(#active))
    * Attempts[id](Provider.Sep * AttemptStatus.Unknown)
@@ -267,7 +278,9 @@ reconcileNoDebit AttemptId #id ReconciliationEvidence #evidence
    * Attempts[id](AttemptStatus.NoDebit(evidence))
 
 -- A duplicate or conflicting terminal result cannot credit twice.
-replayResult AttemptId #id PaidAmount(#paid)
+replayResult
+  .\ AttemptId, PaidAmount(#paid)
+   . id       , _
   :: Attempts[id]
   => TenderAmount(#amount) * AttemptStatus.{Confirmed | Declined | NoDebit}
   // paid == amount
@@ -279,13 +292,8 @@ rollbackCompletion :: Basket.Open(TenderSlot.{InFlight | Unresolved}) -> Basket
 -- A final response or verified recovery commits the last contribution,
 -- sale, receipt and source event (including eligible enqueue) together.
 finalizeSale
-  SaleId #sale
-  ReceiptId #receipt
-  EventId #event
-  EventBytes #bytes
-  Outbox #outbox
-  AttemptId #id
-  PaidAmount(#paid)
+  .\ SaleId, ReceiptId, EventId, EventBytes, Outbox, AttemptId, PaidAmount(#paid)
+   . sale  , receipt  , event  , bytes     , outbox, id       , _
   :: Commerce
   => Basket.Open
       ( CheckoutId #checkout
@@ -331,7 +339,8 @@ cancelUnpaid
 
 -- Native admission owns the wallet-test and staff parking eligibility rules.
 -- Parking releases the customer slot and retains the original attempt.
-parkUnpaid AttemptId #id
+parkUnpaid
+  .\ AttemptId . id
   :: Commerce
   => Basket.Open
       ( BasketTotalPrice(#total)
@@ -362,20 +371,24 @@ parkUnpaid AttemptId #id
 
 -- Late evidence remains attached to the original attempt and cannot charge
 -- or reopen the new customer basket in this workflow.
-resolveParkedAttempt AttemptId #id PaidAmount(#paid)
+resolveParkedAttempt
+  .\ AttemptId, PaidAmount(#paid)
+   . id       , _
   :: Attempts[id]
   => TenderAmount(#amount) * AttemptStatus.ParkedUnknown
   // paid == amount
   -> AttemptStatus.LateConfirmed(PaidAmount(paid))
 
-declineParkedAttempt AttemptId #id
+declineParkedAttempt
+  .\ AttemptId . id
   :: Attempts[id]
   => AttemptStatus.{ParkedSaved | ParkedUnknown}
   -> AttemptStatus.Declined
 
 -- Debug admission verifies V2 test snapshots, eligible session state,
 -- confirmed or uncertain exposure, operator evidence and explicit acceptance.
-closeTestCheckout WriteoffEvidence #proof
+closeTestCheckout
+  .\ WriteoffEvidence . proof
   :: Commerce
   => Basket.Open
       ( CheckoutId #checkout

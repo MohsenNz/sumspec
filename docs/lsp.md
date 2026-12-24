@@ -82,7 +82,7 @@ Every name in the spec, with its kind (type, variant, event, annotation,
 constant, value), whether it is the definition, and its target (the
 defining name), or none when it doesn't resolve. Definitions are the
 atomics, type definitions, variants (inline payloads included), event
-definitions, `__annotations` entries, constants and `#x`. An
+definitions, `__annotations` entries, constants, input bindings and `#x`. An
 `__events` entry is a use of the event's definition.
 
 Paths are resolved left to right. The head is a type, a constant when
@@ -98,8 +98,9 @@ sum (`Landed (Spot | Field)`). A newtype (`T = A`) is followed to the
 type it names, a few steps at most. The alternatives of `S.{A | B}` are
 resolved from where `S` is; their arguments are paths of their own.
 
-A value is scoped to one transition. All inputs and the source can
-bind it with `#x`. A use (in the source, guard, target, dispatch, element key
+Whole inputs bind names after `.`. Nested patterns and the source can
+bind names with `#x`. Input names are visible in every transition of the
+event. Source names belong to one transition. A use (in the source, guard, target, dispatch, element key
 `L[x]` or a shared path's key) points at the first binding with the
 same text.
 
@@ -152,7 +153,7 @@ the cursor, and the names come from the model of what parses:
   product;
 - at the start of a line: `__init`, `__annotations`, and the events
   listed but not yet defined;
-- elsewhere: every type and constant, and the `#x` names written so far
+- elsewhere: every type and constant, and input and pattern bindings written so far
   in the definition being typed (read from its text).
 
 Trigger characters are `.` and `@`; the editor filters by the prefix.

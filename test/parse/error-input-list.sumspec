@@ -5,3 +5,14 @@ single : Id#i :: A -> A
 multiple : Id#i, Name#n :: A -> A
 comma Id#i, Name#n :: A -> A
 trailing Id#i, :: A -> A
+
+legacy Id#i :: A -> A
+top .\ Id #i . other :: A -> A
+missing .\ Id :: A -> A
+few .\ Id, Name . i :: A -> A
+many .\ Id . i, n :: A -> A
+empty .\ . _ :: A -> A
+commaType .\ Id, . i :: A -> A
+commaName .\ Id . i, :: A -> A
+bad .\ Id . #i :: A -> A
+colon .\ Id : i :: A -> A

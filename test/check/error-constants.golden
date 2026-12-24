@@ -184,10 +184,10 @@ test/check/error-constants.sumspec:46:19:
    |                   ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
-test/check/error-constants.sumspec:48:7:
+test/check/error-constants.sumspec:48:10:
    |
-48 | input Fine :: Count -> Count'
-   |       ^
+48 | input .\ Fine . _ :: Count -> Count'
+   |          ^
 Fine is a constant, not a type; it can only be compared in a guard, or be a value in a target
 
 test/check/error-constants.sumspec:49:12:
