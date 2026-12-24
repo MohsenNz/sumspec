@@ -50,24 +50,23 @@ eventHeading body n inputs =
     splitInput (PatternNamed p b) = (renderPattern p, nameText b)
     splitInput p = (renderPattern p, "_")
 
--- Keep matching inputs and names in the same columns. Wrap both rows
--- at the same comma, leaving continuation columns under the first one.
+-- Both rows start after five columns of indentation and punctuation.
+-- Once alignment overflows, list the patterns vertically and let the
+-- unpadded bindings use a single line if they fit.
 renderInputRows :: [(Text, Text)] -> Text
-renderInputRows pairs = ".\\ " <> types <> "\n   . " <> names
+renderInputRows pairs
+  | fitsRow types && fitsRow names = render types names
+  | otherwise = render (vertical (map fst pairs)) bindings
   where
-    (types, names) = rows 5 pairs
-    rows _ [] = ("", "")
-    rows _ [pair] = pair
-    rows col ((p, b) : rest@((q, c) : _)) =
-      let
-        size = max (T.length p) (T.length b)
-        wrap = col + size + 2 + max (T.length q) (T.length c) + 1 > 85
-        (ps, bs) = rows (if wrap then 5 else col + size + 2) rest
-        append x xs
-          | wrap = x <> ",\n     " <> xs
-          | otherwise = T.justifyLeft size ' ' x <> ", " <> xs
-      in
-        (append p ps, append b bs)
+    render ps bs = ".\\ " <> ps <> "\n   . " <> bs
+    fitsRow row = 5 + T.length row <= 85
+    aligned select = T.stripEnd (T.intercalate ", " (map (pad select) pairs))
+    pad select pair@(p, b) = T.justifyLeft (max (T.length p) (T.length b)) ' ' (select pair)
+    types = aligned fst
+    names = aligned snd
+    vertical = T.intercalate "\n   , "
+    compact = T.intercalate ", " (map snd pairs)
+    bindings = if fitsRow compact then compact else vertical (map snd pairs)
 
 renderSpec :: Spec -> Text
 renderSpec (Spec version imports atomics events annotations defs) =

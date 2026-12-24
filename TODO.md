@@ -75,6 +75,7 @@ The plan is in `docs/lsp.md`. In order:
 - [x] Code folding in the language server.
 - [ ] Rename across files: a base's name used by the specs that import it.
 - [x] Comment-preserving formatting through `sumspec fmt` and the language server.
+- [x] Wrap long input lists with leading commas and compact bindings.
 - [x] Preserve valid layouts and check formatting in CI for the examples and Parvaz specs.
 - [ ] {Optional, later} A tree-sitter grammar.
 

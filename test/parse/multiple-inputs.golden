@@ -10,6 +10,7 @@ __events {
   bind
   nested
   inspect
+  send
 }
 
 rename
@@ -33,3 +34,12 @@ nested
    . _                  , _
   :: App -> App
 inspect .\ Ref(Id#i * Name#n) . ref :: App -> App
+send
+  .\ AttemptId
+   , CheckoutId
+   , LineSnapshot
+   , Provider
+   , TenderAmount(#amount)
+   , ProviderContext
+   . id, owner, snapshot, provider, _, context
+  :: A -> B

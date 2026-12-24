@@ -526,13 +526,20 @@ eventHeading (name : args@(op : rest)) =
       , T.length compact + 2 <= width =
           compact
       | any commented rest || any (not . fits Patterns 5) cells =
-          let top = flow Patterns 2 2 (op : types)
+          let top = inputRow 2 (op : types)
           in  top
                 <> breakLine False 3 (endColumn ("  " <> top)) (firstGap bindingRow)
-                <> flow Patterns 3 3 bindingRow
+                <> inputRow 3 bindingRow
       | otherwise =
           renderInputRows
             (zip (map (flat Patterns) cells) (map (flat Patterns) (inputCells bindings)))
+    -- Keep comments and expanded constructors attached to their input.
+    inputRow col ns
+      | col + T.length (flat Patterns ns) > width
+      , first : more <- splitBefore ((== ",") . key) ns =
+          flow Patterns 2 col first
+            <> foldMap (\r -> line 3 r <> flow Patterns 2 3 r) more
+      | otherwise = flow Patterns 2 col ns
     compact = flat Patterns args
     commented n = hasComments (gap n) || hasComments (closingGap n) || any commented (inside n)
 eventHeading ns = flat Patterns ns

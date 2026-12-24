@@ -79,8 +79,8 @@ __init
 
 Keep a single input inline only when the whole event is on one line.
 In a multiline event, put the input and binding on their own line below
-the event name. For multiple inputs, align the
-patterns and their names in two rows. Wrap both rows at the same comma.
+the event name. For multiple inputs, align the patterns and their names
+in two rows when both fit within 85 columns.
 
 ```sumspec
 pick .\ Id . id :: Selection.None -> Selection.Some(id)
@@ -94,6 +94,23 @@ move
   .\ Position, Position
    . from    , to
   :: Cursor(from) -> Cursor(to)
+```
+
+If either aligned row exceeds 85 columns, put each input on its own
+line with a leading comma after the first input. Keep the bindings
+together without padding. If they still exceed 85 columns, give each
+binding its own line with the same leading commas.
+
+```sumspec
+saveAttempt
+  .\ AttemptId
+   , CheckoutId
+   , LineSnapshot
+   , Provider
+   , TenderAmount(#amount)
+   , ProviderContext
+   . id, owner, snapshot, provider, _, context
+  :: Commerce -> Commerce
 ```
 
 Use one space before a nested or source pattern binding, as in

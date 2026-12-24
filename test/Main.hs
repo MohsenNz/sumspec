@@ -206,9 +206,24 @@ formatLayouts =
         "e .\\ A,Long,C . alpha,b,c :: D(E#e * F#f)\n  -> G"
         "e\n  .\\ A    , Long, C\n   . alpha, b   , c\n  :: D(E #e * F #f)\n  -> G"
     , canonical
-        "wrap matching input rows at the same comma"
+        "use leading commas for long inputs and compact bindings"
         "send .\\ AttemptId, CheckoutId, LineSnapshot, Provider, TenderAmount(#amount), ProviderContext . id, owner, snapshot, provider, _, context :: A -> B"
-        "send\n  .\\ AttemptId, CheckoutId, LineSnapshot, Provider, TenderAmount(#amount),\n     ProviderContext\n   . id       , owner     , snapshot    , provider, _,\n     context\n  :: A -> B"
+        "send\n  .\\ AttemptId\n   , CheckoutId\n   , LineSnapshot\n   , Provider\n   , TenderAmount(#amount)\n   , ProviderContext\n   . id, owner, snapshot, provider, _, context\n  :: A -> B"
+    , let a = T.replicate 77 "A"
+      in  canonical
+            "aligned inputs fit at exactly 85 columns"
+            ("go .\\ " <> a <> ", B . x, y :: A -> B")
+            ("go\n  .\\ " <> a <> ", B\n   . x" <> T.replicate 76 " " <> ", y\n  :: A -> B")
+    , let a = T.replicate 78 "A"
+      in  canonical
+            "use leading commas at 86 columns"
+            ("go .\\ " <> a <> ", B . x, y :: A -> B")
+            ("go\n  .\\ " <> a <> "\n   , B\n   . x, y\n  :: A -> B")
+    , let x = T.replicate 78 "x"
+      in  canonical
+            "use leading commas for bindings that also overflow"
+            ("go .\\ A, B . " <> x <> ", y :: A -> B")
+            ("go\n  .\\ A\n   , B\n   . " <> x <> "\n   , y\n  :: A -> B")
     , preserve
         "keep input comments with their rows"
         "copy\n  .\\ Id, Id  -- pair\n   . old, new  -- names\n  :: A -> B"

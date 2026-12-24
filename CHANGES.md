@@ -301,8 +301,10 @@ release" in `VERSIONING.md`).
 ### Tool
 
 - Put inputs below the event name in multiline definitions.
-- Align multiple event inputs and bindings in separate rows. The language
-  server recognizes whole input bindings in completion and navigation.
+- Align multiple event inputs and bindings in separate rows. When the rows
+  exceed 85 columns, use leading commas for inputs and keep the bindings
+  on one line if they fit.
+- The language server recognizes whole input bindings in completion and navigation.
 
 - The formatter preserves manual alignment of trailing comments.
 

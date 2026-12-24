@@ -1,5 +1,5 @@
 __atomics { Id Name }
-__events { rename copy collect bind nested inspect }
+__events { rename copy collect bind nested inspect send }
 
 rename
   .\ Id, -- key
@@ -14,3 +14,5 @@ bind .\ Id, [core.Name] . i, names :: App -> App
 nested .\ Pair(Id#i * Name#n), Items[i] . _, _ :: App -> App
 
 inspect .\ Ref(Id#i * Name#n) . ref :: App -> App
+
+send .\ AttemptId, CheckoutId, LineSnapshot, Provider, TenderAmount(#amount), ProviderContext . id, owner, snapshot, provider, _, context :: A -> B

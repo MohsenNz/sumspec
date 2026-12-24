@@ -458,7 +458,8 @@ reference. `select .\ Id, Name . i, n` takes two independent values.
 Line breaks and comments may separate tokens. The canonical form keeps a
 single input inline only in a one-line event. In a multiline event, the input
 and its binding go on a separate line below the name. With several inputs, the event name
-stands alone and the patterns and bindings line up in two rows above `::`.
+stands alone. The patterns and bindings line up in two rows above `::`
+when both fit. Longer lists use [leading commas](../docs/formatting.md#events-and-transitions).
 
 ### Shared path (=>)
 
