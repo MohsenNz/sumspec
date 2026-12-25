@@ -412,7 +412,14 @@ group ctx indent n =
 
 -- Group only consecutive single-line definitions of the same kind.
 -- Headers and multiline definitions each form a group of their own.
-data Kind = TypeDecl | EventDecl | InitDecl | ConstDecl | PatternDecl | PathDecl
+data Kind
+  = TypeDecl
+  | EventDecl
+  | InitDecl
+  | ConstDecl
+  | PatternDecl
+  | PathDecl
+  | GuardDecl
   deriving (Eq)
 
 data Block = Block
@@ -451,6 +458,7 @@ block indent def source = Block body end category cells
           Just DefEvent {} -> Just EventDecl
           Just DefInit {} -> Just InitDecl
           Just DefConst {} -> Just ConstDecl
+          Just DefGuard {} -> Just GuardDecl
           Just DefPattern {} -> Just PatternDecl
           Just DefPath {} -> Just PathDecl
           Nothing -> Nothing
@@ -466,6 +474,12 @@ block indent def source = Block body end category cells
             key name <> line 2 rhs <> flow Patterns 2 2 rhs
         | otherwise -> flat Patterns ns
       Just (DefEvent _) -> eventLayout ns
+      Just DefGuard {}
+        | not (fits Patterns indent ns)
+        , (lhs, eq : rhs) <- break ((== "=") . key) ns
+        , not (hasComments (gap eq))
+        , fits Patterns indent (lhs <> [eq]) ->
+            flat Patterns (lhs <> [eq]) <> line depth rhs <> flow Patterns depth depth rhs
       Just d
         | not (fits Patterns indent ns) ->
             let

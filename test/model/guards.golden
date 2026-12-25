@@ -1,0 +1,20 @@
+types
+  Count : atomic __int
+  Mode : sum of On, Off
+variants
+  Off : Mode
+  On : Mode
+constants
+  Zero : Count
+patterns
+  Enabled : Mode
+guards
+  contains(x, xs) = x in xs
+  empty(xs) = xs.len == 0
+  positive(n) = n > Zero
+  ready() = Enabled
+  same(x, y) = x == y
+  within(n, limit) = positive(n) and n <= limit
+events
+annotations
+root none

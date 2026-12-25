@@ -27,6 +27,7 @@ module SumSpec.Model
   , model
   , modelWith
   , basePatterns
+  , expandDependencies
   , resolveAliases
   , qualifySpec
   , typeShape
@@ -60,11 +61,17 @@ import Data.Text qualified as T
 import SumSpec.Expand
   ( Expansion (..)
   , expandSpec
-  , expandSpecWith
+  , expandWithGuards
+  , guardDefs
   , pathDefs
   , patternDefs
   )
-import SumSpec.Pretty (renderDefaultValue, renderEventHead, renderTypePath)
+import SumSpec.Pretty
+  ( renderDefaultValue
+  , renderDefinition
+  , renderEventHead
+  , renderTypePath
+  )
 import SumSpec.Syntax
 
 data Model = Model
@@ -84,6 +91,7 @@ data Model = Model
   , modelPatterns :: Map Text PatternDef
   -- ^ The named patterns (@__patterns@) of this spec; a base's aren't
   -- visible.
+  , modelGuards :: Map Text GuardDef
   , modelEvents :: Map Text EventInfo
   -- ^ The events defined, whether listed in @__events@ or not.
   , modelAnnotations :: Map Text Name
@@ -183,6 +191,7 @@ modelWith bases spec =
     , modelTypeDefs = M.union (modelTypeDefs own) (M.unions (map modelTypeDefs baseModels))
     , modelTypes = M.union (modelTypes own) (M.unions (map modelTypes baseModels))
     , modelConsts = M.union (modelConsts own) (M.unions (map modelConsts baseModels))
+    , modelGuards = modelGuards own <> guards
     , modelPatterns = M.union (modelPatterns own) patterns
     , modelModules =
         M.fromList
@@ -200,14 +209,17 @@ modelWith bases spec =
     , modelBaseEvents = M.unions (map modelEvents baseModels)
     }
   where
-    own = ownModel (expansionSpec (expandSpecWith patterns spec))
+    own = ownModel (expansionSpec (expandWithGuards patterns guards spec))
     -- A base reads the patterns of its own bases, so each is expanded
     -- with every base's patterns.
     qualified = dependencies bases
+    guards = M.unions (map (guardDefs . snd) qualified)
     patterns = M.unions (map (patternDefs . snd) qualified)
     resolved =
       M.fromList
-        [(q, ownModel (expansionSpec (expandSpecWith patterns b))) | (q, b) <- qualified]
+        [ (q, ownModel (expansionSpec (expandWithGuards patterns guards b)))
+        | (q, b) <- qualified
+        ]
     baseModels = M.elems resolved
 
 -- Prefer direct qualifiers. A cached file has one baseFile even when
@@ -267,6 +279,15 @@ resolveAliases bases spec
 basePatterns :: [Base] -> Map Text PatternDef
 basePatterns = M.unions . map (patternDefs . snd) . dependencies
 
+-- Use the same qualified declarations for checking and diagrams.
+expandDependencies :: [Base] -> Spec -> Expansion
+expandDependencies bases raw =
+  let specs = map snd (dependencies bases)
+  in  expandWithGuards
+        (M.unions (map patternDefs specs))
+        (M.unions (map guardDefs specs))
+        (resolveAliases bases raw)
+
 ownModel :: Spec -> Model
 ownModel spec =
   Model
@@ -285,6 +306,7 @@ ownModel spec =
           ]
     , modelConsts = firsts constName [c | DefConst c <- defs]
     , modelPatterns = patternDefs spec
+    , modelGuards = guardDefs spec
     , modelPaths = pathDefs spec
     , modelEvents =
         firsts
@@ -365,6 +387,7 @@ mapReferences qn spec =
   spec
     { specAtomics = [a {atomicName = qn (atomicName a)} | a <- specAtomics spec]
     , specInputs = fmap (map qualifyType) <$> specInputs spec
+    , specGuards = fmap (map qualifyGuard) <$> specGuards spec
     , specPatterns = fmap (map qualifyPattern) <$> specPatterns spec
     , specPathDefs =
         fmap (map (\d -> d {pathDefBody = fmap headed (pathDefBody d)}))
@@ -386,11 +409,13 @@ mapReferences qn spec =
         (typeExpr body)
         (fmap qualifyStep <$> from)
     qualifyConst (ConstDef n ty v) = ConstDef (qn n) (qn ty) v
+    qualifyGuard (GuardDef n params body) = GuardDef (qn n) params (guard body)
     qualifyPattern (PatternDef n params body) = PatternDef (qn n) params (pat body)
     definition = \case
       DefType t -> DefType (qualifyType t)
       DefConst c -> DefConst (qualifyConst c)
       DefInit k p -> DefInit k (pat p)
+      DefGuard d -> DefGuard (qualifyGuard d)
       DefPattern d -> DefPattern (qualifyPattern d)
       DefPath d -> DefPath d
       DefEvent (Event n input ts) -> DefEvent (Event (qn n) (pat <$> input) (fmap transition ts))
@@ -437,6 +462,7 @@ mapReferences qn spec =
       ExprBin op pos a b -> ExprBin op pos (expr a) (expr b)
       e -> e
     guard = \case
+      GuardCall n args -> GuardCall (qn n) (map operand args)
       GuardPattern p -> GuardPattern (pat p)
       GuardCompare op l r -> GuardCompare op (operand l) (operand r)
       GuardIn l ys -> GuardIn (operand l) ys
@@ -654,6 +680,11 @@ renderModel m =
                  <> [ "  " <> name <> " : " <> T.intercalate " / " (map segment (toList (pathDefBody d)))
                     | (name, d) <- M.toList (modelPaths m)
                     ]
+         )
+      <> ( if M.null (modelGuards m)
+             then []
+             else
+               "guards" : ["  " <> renderDefinition (DefGuard g) | g <- M.elems (modelGuards m)]
          )
       <> ["events"]
       <> [ "  "

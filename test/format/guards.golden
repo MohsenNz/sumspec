@@ -1,0 +1,13 @@
+__module
+
+__atomics {
+}
+
+__guards {
+  -- Empty arguments
+  ready() = Mode.On
+  valid(x, y) = x > 0 and (y == 1 or ready())
+
+  within(value, minimum, maximum) =
+    value >= minimum and value <= maximum
+}

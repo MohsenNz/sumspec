@@ -1,12 +1,12 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Named patterns (@__patterns { P(a, b) = body }@) and named shared paths
+-- | Named guards, named patterns (@__patterns { P(a, b) = body }@) and shared paths
 -- (@__paths { P = A / B.C }@): their rules, and their expansion. Every use of a
 -- pattern is replaced by its body, each parameter by its argument, and
 -- every use of a path, in a transition's shared paths, by its segments,
 -- before the spec is checked; the checker then sees only ordinary
--- patterns and paths.
+-- patterns, predicates and paths.
 --
 -- A name copied from a body keeps its line and column there, and its
 -- position's file name is replaced by a tag for the use it was copied
@@ -17,6 +17,8 @@ module SumSpec.Expand
   , Origin (..)
   , expandSpec
   , expandSpecWith
+  , expandWithGuards
+  , guardDefs
   , expandPatternIn
   , pathDefs
   , patternDefs
@@ -101,7 +103,11 @@ parseTag file = case words <$> stripPrefix "\0use " file of
 
 -- | What a use can expand to: the patterns and the paths that can be used,
 -- each with whether it is in a cycle.
-data Env = Env (Map Text (PatternDef, Bool)) (Map Text (PathDef, Bool))
+data Env
+  = Env
+      (Map Text (PatternDef, Bool))
+      (Map Text (PathDef, Bool))
+      (Map Text (GuardDef, Bool))
 
 data St = St
   { stNext :: Int
@@ -122,14 +128,18 @@ expandSpec = expandSpecWith M.empty
 -- under their qualified names (@core.Ready@). They were checked with
 -- their bases, so they are taken to be free of errors and cycles.
 expandSpecWith :: Map Text PatternDef -> Spec -> Expansion
-expandSpecWith bases spec =
+expandSpecWith bases = expandWithGuards bases M.empty
+
+-- | Expand with the patterns and predicates visible through dependencies.
+expandWithGuards :: Map Text PatternDef -> Map Text GuardDef -> Spec -> Expansion
+expandWithGuards bases guards spec =
   Expansion
     spec {specDefinitions = defs'}
     (defErrors <> reverse (stErrors st))
     (stUses st)
   where
     (defs', st) = runState (mapM (definition env) (specDefinitions spec)) (St 0 M.empty [])
-    (env, defErrors) = prepare bases spec
+    (env, defErrors) = prepare bases guards spec
 
 -- | A pattern with every use of the spec's patterns, and of these patterns
 -- of its bases, in it expanded, for the language server; errors are
@@ -137,14 +147,19 @@ expandSpecWith bases spec =
 expandPatternIn :: Map Text PatternDef -> Spec -> Pattern -> Pattern
 expandPatternIn bases spec p = fst (runState (pat env p) (St 0 M.empty []))
   where
-    env = fst (prepare bases spec)
+    env = fst (prepare bases M.empty spec)
 
 -- | The patterns that can be used, and the errors in their definitions. A
 -- pattern with the name of a type or a constant isn't one: the name is
 -- the type's.
-prepare :: Map Text PatternDef -> Spec -> (Env, [(SourcePos, Text)])
-prepare bases spec = (Env (M.union usable (M.map (,False) bases)) usablePaths, errors <> pathErrors)
+prepare
+  :: Map Text PatternDef -> Map Text GuardDef -> Spec -> (Env, [(SourcePos, Text)])
+prepare bases guards spec =
+  ( Env (M.union usable (M.map (,False) bases)) usablePaths usableGuards
+  , errors <> pathErrors <> guardErrors
+  )
   where
+    (usableGuards, guardErrors) = prepareGuards guards spec
     defs = [d | DefPattern d <- allDefinitions spec]
     taken =
       M.fromList $
@@ -278,10 +293,8 @@ uses = \case
       PatternAlts _ alts -> concatMap altUses alts
       p -> uses p
 
--- | A body names nothing, uses only its parameters, and each of them, a
--- parameter standing for a whole argument or the key of an element path.
-bodyErrors :: PatternDef -> [(SourcePos, Text)]
-bodyErrors (PatternDef name params body) =
+parameterErrors :: Name -> [Name] -> [Name] -> [(SourcePos, Text)]
+parameterErrors name params values =
   [ (namePos p, "parameter " <> nameText p <> " is written twice")
   | (i, p) <- zip [0 :: Int ..] params
   , any ((== nameText p) . nameText) (take i params)
@@ -293,8 +306,14 @@ bodyErrors (PatternDef name params body) =
              <> nameText name
          )
        | p <- params
-       , nameText p `notElem` map nameText (bodyNames body)
+       , nameText p `notElem` map nameText values
        ]
+
+-- | A body names nothing, uses only its parameters, and each of them, a
+-- parameter standing for a whole argument or the key of an element path.
+bodyErrors :: PatternDef -> [(SourcePos, Text)]
+bodyErrors (PatternDef name params body) =
+  parameterErrors name params (bodyNames body)
     <> go True body
   where
     isParam n = nameText n `elem` map nameText params
@@ -418,8 +437,141 @@ branch env (Branch from g to notes d site) =
     <*> traverse (\(Dispatch e args) -> Dispatch e <$> traverse (traverse (pat env)) args) d
     <*> pure site
 
+-- Validate declarations even when unused. Types depend on the caller.
+guardDefs :: Spec -> Map Text GuardDef
+guardDefs spec =
+  M.fromListWith
+    (\_ old -> old)
+    [(nameText (guardDefName d), d) | DefGuard d <- allDefinitions spec]
+
+prepareGuards
+  :: Map Text GuardDef -> Spec -> (Map Text (GuardDef, Bool), [(SourcePos, Text)])
+prepareGuards imported spec = (M.mapWithKey (\k d -> (d, S.member k invalid)) known, errors)
+  where
+    defs = [d | DefGuard d <- allDefinitions spec]
+    known = guardDefs spec <> imported
+    cyclic = cycles (map (nameText . fst) . calls . guardDefBody) known
+    checked = [(guardDefName d, validate d) | d <- defs]
+    invalid = cyclic <> S.fromList [nameText n | (n, es) <- checked, not (null es)]
+    errors =
+      [ (namePos n, "guard " <> nameText n <> " is defined twice")
+      | (i, d) <- zip [0 ..] defs
+      , let n = guardDefName d
+      , any ((== nameText n) . nameText . guardDefName) (take i defs)
+      ]
+        <> [ (namePos n, "guard " <> nameText n <> " uses itself in a cycle")
+           | d <- defs
+           , let n = guardDefName d
+           , S.member (nameText n) cyclic
+           ]
+        <> concatMap snd checked
+    validate (GuardDef n params body) =
+      parameterErrors n params (values body)
+        <> [ (namePos v, nameText v <> " is not a parameter of guard " <> nameText n)
+           | v <- values body
+           , nameText v `notElem` map nameText params
+           ]
+        <> atoms restrictions body
+        <> [ (namePos h, msg)
+           | (h, args) <- calls body
+           , Just msg <- [guardCallError (M.lookup (nameText h) known) h args]
+           ]
+    restrictions (GuardPattern p) = checkPattern p
+    restrictions _ = []
+    checkPattern = \case
+      PatternPath _ args -> concatMap checkPattern args
+      PatternApply _ gs -> concatMap (concatMap checkPattern) gs
+      PatternElement _ k args -> maybe [] binding (keyBinder k) <> concatMap checkPattern args
+      PatternAlts _ ps -> concatMap checkPattern ps
+      PatternListUpdate _ pos _ -> [(pos, "a guard cannot update a list")]
+      PatternNamed _ n -> binding n
+      PatternBound n -> binding n
+      PatternPrimed pos _ -> [(pos, "a guard cannot use a prime")]
+      PatternExpr e -> [(namePos x, "a guard cannot compute a value") | x <- exprNames e]
+      _ -> []
+    binding n = [(namePos n, "a guard cannot bind a value")]
+    calls = atoms $ \case
+      GuardCall h args -> [(h, args)]
+      _ -> []
+    values = atoms $ \case
+      GuardPattern p -> bodyNames p
+      GuardCompare _ a b -> names a <> names b
+      GuardIn a xs -> names a <> [xs]
+      GuardCall _ args -> concatMap names args
+      _ -> []
+    names = \case
+      OperandName n -> [n]
+      OperandLength n -> [n]
+      _ -> []
+    atoms f = \case
+      GuardNot g -> atoms f g
+      GuardAnd gs -> concatMap (atoms f) gs
+      GuardOr gs -> concatMap (atoms f) gs
+      g -> f g
+
+guardCallError :: Maybe GuardDef -> Name -> [Operand] -> Maybe Text
+guardCallError found h args = case found of
+  Nothing -> Just ("unknown guard " <> nameText h)
+  Just d
+    | let k = length (guardDefParams d)
+    , k /= length args ->
+        Just
+          ( "guard "
+              <> nameText h
+              <> " expects "
+              <> T.pack (show k)
+              <> " arguments, got "
+              <> T.pack (show (length args))
+          )
+    | otherwise -> Nothing
+
+-- Copy only the definition's positions. Arguments retain caller positions
+-- and are never substituted a second time.
+instantiate :: Name -> GuardDef -> [Operand] -> M Guard
+instantiate h (GuardDef _ params body) args = do
+  i <- useTag h
+  let
+    mark p = p {sourceName = tag i ("guard " <> nameText h)}
+    nm (Name pos t) = Name (mark pos) t
+    actual n = M.lookup (nameText n) bindings
+    bound n = case actual n of
+      Just (OperandName x) -> pure x
+      _ -> nm n <$ report (nm n) ("parameter " <> nameText n <> " requires a bound name")
+    operand = \case
+      OperandName n -> pure (maybe (OperandName (nm n)) id (actual n))
+      OperandLength n -> OperandLength <$> bound n
+      OperandVariant ns -> pure (OperandVariant (fmap nm ns))
+      OperandLiteral pos v -> pure (OperandLiteral (mark pos) v)
+    go = \case
+      GuardCompare op a b -> GuardCompare op <$> operand a <*> operand b
+      GuardIn a xs -> GuardIn <$> operand a <*> bound xs
+      GuardCall f xs -> GuardCall (nm f) <$> traverse operand xs
+      GuardNot g -> GuardNot <$> go g
+      GuardAnd gs -> GuardAnd <$> traverse go gs
+      GuardOr gs -> GuardOr <$> traverse go gs
+      GuardPattern p -> do
+        let tagged = mapPositions mark p
+        pairs <- traverse argument (bodyNames tagged)
+        let (expanded, errors) = substitute (M.fromList pairs) tagged
+        mapM_ (uncurry report) errors
+        pure (GuardPattern expanded)
+    argument n = do
+      a <- case actual n of
+        Just (OperandVariant ns) -> pure (PatternPath ns [])
+        Just (OperandLiteral pos v) -> pure (PatternExpr (ExprLit pos v))
+        _ -> PatternName <$> bound n
+      pure (nameText n, [a])
+  go body
+  where
+    bindings = M.fromList (zip (map nameText params) args)
+
 guard :: Env -> Guard -> M Guard
-guard env = \case
+guard env@(Env _ _ defs) = \case
+  call@(GuardCall h args)
+    | Just msg <- guardCallError (fst <$> M.lookup (nameText h) defs) h args ->
+        call <$ report h msg
+    | Just (d, False) <- M.lookup (nameText h) defs -> instantiate h d args >>= guard env
+    | otherwise -> pure call
   GuardPattern p -> GuardPattern <$> pat env p
   GuardNot g -> GuardNot <$> guard env g
   GuardAnd gs -> GuardAnd <$> traverse (guard env) gs
@@ -429,7 +581,7 @@ guard env = \case
 -- | A shared path that is a named path stands for its segments, the first
 -- one standing where the name is. A pattern isn't a shared path.
 shared :: Env -> Shared -> M [Shared]
-shared env@(Env pats paths) s@(Shared (h :| rest) key) =
+shared env@(Env pats paths _) s@(Shared (h :| rest) key) =
   case M.lookup (nameText h) paths of
     Just (d, isCyclic)
       | not (null rest) -> [s] <$ report h (afterDot "path" h)
@@ -458,7 +610,7 @@ shared env@(Env pats paths) s@(Shared (h :| rest) key) =
 
 -- | A pattern with every use in it expanded.
 pat :: Env -> Pattern -> M Pattern
-pat env@(Env defs paths) = \case
+pat env@(Env defs paths _) = \case
   p
     | h : _ <- headNames p
     , M.member (nameText h) paths -> do

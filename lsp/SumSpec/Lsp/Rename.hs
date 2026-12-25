@@ -78,6 +78,9 @@ validate :: Kind -> Text -> Either Text ()
 validate kind new = case T.uncons new of
   Nothing -> Left "The name is empty."
   Just (c, cs)
+    | kind == KGuard
+    , new `elem` ["and", "or", "not", "in", "otherwise"] ->
+        Left "That word is reserved in guards."
     | not (first c) -> Left ("The name must start with " <> expected <> " letter.")
     | not (T.all isIdent cs) -> Left "The name has a character a name can't have."
     | otherwise -> Right ()
@@ -101,6 +104,7 @@ sameNamespace a b = case (space a, space b) of
       KType -> Just 0
       KConst -> Just 0
       KPattern -> Just 0
+      KGuard -> Just 3
       KEvent -> Just 1
       KAnnotation -> Just 2
       _ -> Nothing

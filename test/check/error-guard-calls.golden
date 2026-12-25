@@ -1,0 +1,42 @@
+test/check/error-guard-calls.sumspec:8:20:
+  |
+8 | go :: g.Count#n // g.within(n) -> g.Count'
+  |                    ^
+guard g.within expects 2 arguments, got 1
+
+test/check/error-guard-calls.sumspec:9:23:
+  |
+9 | unknown :: g.Count // g.unknown() -> g.Count'
+  |                       ^
+unknown guard g.unknown
+
+test/check/error-guard-calls.sumspec:10:22:
+   |
+10 | length :: g.Count // g.empty(1) -> g.Count'
+   |                      ^
+parameter xs requires a bound name (in guard g.empty, at 11:15)
+
+test/check/error-guard-calls.sumspec:11:22:
+   |
+11 | member :: g.Count // g.contains(1, g.Zero) -> g.Count'
+   |                      ^
+parameter xs requires a bound name (in guard g.contains, at 10:26)
+
+test/check/error-guard-calls.sumspec:12:34:
+   |
+12 | compare :: g.Count // g.positive("bad") -> g.Count'
+   |                                  ^
+g.Zero is a g.Count (an __int), so it can't be compared with the text "bad"
+
+test/check/error-guard-calls.sumspec:13:21:
+   |
+13 | state :: g.Count // g.ready() -> g.Count'
+   |                     ^
+a guard describes the same part of the state as the source, so it starts with g.Count, not g.Mode; to look at a wider part, start the transition with a shared path that holds both, as P => ... (in guard g.ready, at 9:13)
+
+test/check/error-guard-calls.sumspec:14:26:
+   |
+14 | key :: App => g.Count // at(1) -> g.Count'
+   |                          ^
+parameter k is the key of an element path, so its argument is one name (in guard at, at 7:25)
+

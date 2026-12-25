@@ -108,6 +108,9 @@ describe source spec m kind occName' target = case kind of
               entry <- find ((== nameText n) . nameText) (specEvents spec)
               docComment source (namePos entry)
           )
+  KGuard -> do
+    d <- M.lookup (nameText target) (modelGuards m)
+    pure [code (renderDefinition (DefGuard d)), "Named guard."]
   KPattern -> do
     d <- M.lookup (nameText target) (modelPatterns m)
     let params = length (patternDefParams d)
@@ -175,6 +178,7 @@ patternUse spec n = find ((== Just n) . useHead) (concatMap definition (allDefin
       _ -> Nothing
     definition = \case
       DefInit _ p -> pattern p
+      DefGuard d -> guardPatterns (guardDefBody d)
       DefPattern d -> pattern (patternDefBody d)
       DefEvent (Event _ input transitions) ->
         concatMap pattern (toList input)
@@ -237,6 +241,7 @@ eventValues (Event _ input transitions) =
       GuardOr gs -> concatMap guardValues gs
       GuardCompare {} -> []
       GuardIn {} -> []
+      GuardCall {} -> []
 
 -- | The comments written about the definition at this position: the
 -- comment lines just above it, at its indentation, and the comment after

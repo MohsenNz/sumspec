@@ -10,6 +10,10 @@ may break existing specs or change their meaning.
 
 ### Language
 
+- Define reusable predicates in `__guards` after `__patterns`. Call them
+  locally or through `__uses` and `__imports`. Write parentheses for
+  every call, including `ready()`.
+
 - Share types, constants and named patterns in a stateless `__module`.
   Use `__uses { ids "todo-types.sumspec" }` before `__imports`. Applications
   and layers can use the same types under different qualifiers.
@@ -18,8 +22,8 @@ may break existing specs or change their meaning.
   optional blocks. Applications start with `__version`, `__uses`, `__imports`,
   `__annotations`,
   `__atomics`, `__events` and `__init`. Put state type definitions next,
-  followed by `__inputs`, `__consts`, `__paths`, `__patterns` and event
-  definitions. Forward references still work.
+  followed by `__inputs`, `__consts`, `__paths`, `__patterns`, `__guards`
+  and event definitions. Forward references still work.
 
 - **Breaking change** Move `__path` declarations into a single `__paths`
   block and `__const` declarations into a single `__consts` block.
@@ -316,6 +320,10 @@ may break existing specs or change their meaning.
   `@status` and `@effect`.
 
 ### Tool
+
+- Parse, format and check named guards. The language server supports guard
+  completion, hover, navigation, references, symbols and local rename.
+  Diagrams and transition checks use the expanded conditions.
 
 - Parse, format and check modules independently or as dependencies.
   The language server resolves module names for navigation, hover,

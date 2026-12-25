@@ -12,6 +12,8 @@ variants
   Active : Completion
   Completed : Completion
 constants
+guards
+  ids.validTitle(t) = t != ""
 events
   addTodo
     .\ ids.TodoId, Title

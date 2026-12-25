@@ -1,0 +1,14 @@
+__module
+__atomics { }
+__guards {
+  twice(x,x) = x == 0
+  twice(y) = y > 0
+  free(x) = y == 0
+  direct() = direct()
+  loop() = next()
+  next() = loop()
+  bad() = missing()
+  arity() = twice(1)
+  bind() = State(#v)
+  prime() = State(Mode')
+}

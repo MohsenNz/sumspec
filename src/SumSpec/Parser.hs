@@ -123,6 +123,7 @@ spec = do
         , specAnnotations = Nothing
         , specInputs = Nothing
         , specPatterns = Nothing
+        , specGuards = Nothing
         , specPathDefs = Nothing
         , specConsts = Nothing
         , specDefinitions = []
@@ -239,6 +240,7 @@ checkOrder offset (previous : _) current
       , "__consts"
       , "__paths"
       , "__patterns"
+      , "__guards"
       , "event definitions"
       ]
 checkOrder _ _ _ = pure ()
@@ -255,6 +257,7 @@ headerBlock current =
     , group "__inputs" typeDef (\ts -> current {specInputs = Just ts})
     , group "__consts" constDef (\cs -> current {specConsts = Just cs})
     , group "__paths" pathDef (\ps -> current {specPathDefs = Just ps})
+    , hidden (group "__guards" guardDef (\gs -> current {specGuards = Just gs}))
     , group "__patterns" patternDef (\ps -> current {specPatterns = Just ps})
     , hidden $ do
         start <- getOffset
@@ -283,6 +286,7 @@ parseDeclarationBlock = parse $ do
   (opening, entry) <-
     match $
       (keyword "__inputs" *> symbol "{" $> (DefType <$> typeDef))
+        <|> (keyword "__guards" *> symbol "{" $> (DefGuard <$> guardDef))
         <|> (keyword "__patterns" *> symbol "{" $> (DefPattern <$> patternDef))
         <|> (keyword "__paths" *> symbol "{" $> (DefPath <$> pathDef))
         <|> (keyword "__consts" *> symbol "{" $> (DefConst <$> constDef))
@@ -624,6 +628,23 @@ guard = do
       <$> predicate
   pure (offset, pos, condition)
 
+guardDef :: Parser GuardDef
+guardDef = do
+  offset <- getOffset
+  n <- lowerName
+  when (nameText n `elem` ["and", "or", "not", "in", "otherwise"]) $
+    failAt offset (T.unpack (nameText n) <> " is reserved in guards")
+  params <- parens (guardName `sepBy` symbol ",")
+  equals
+  GuardDef n params <$> predicate
+
+-- Look ahead through the opening parenthesis only. In particular,
+-- xs.len and qualified constants remain ordinary comparison operands.
+guardCall :: Parser Guard
+guardCall = do
+  n <- try (eventDefName <* lookAhead (symbol "("))
+  GuardCall n <$> parens (operand `sepBy` symbol ",")
+
 -- predicate = conjunction , { "or" , conjunction } ;
 predicate :: Parser Guard
 predicate = operands GuardOr conjunction "or"
@@ -639,6 +660,7 @@ negation =
   choice
     [ GuardNot <$> (keyword "not" *> negation)
     , parens predicate
+    , hidden guardCall
     , comparisonOrPattern
     ]
 

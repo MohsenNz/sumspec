@@ -1,0 +1,66 @@
+test/check/error-named-guards.sumspec:4:11:
+  |
+4 |   twice(x,x) = x == 0
+  |           ^
+parameter x is written twice
+
+test/check/error-named-guards.sumspec:5:3:
+  |
+5 |   twice(y) = y > 0
+  |   ^
+guard twice is defined twice
+
+test/check/error-named-guards.sumspec:6:8:
+  |
+6 |   free(x) = y == 0
+  |        ^
+parameter x is not used in the body of free
+
+test/check/error-named-guards.sumspec:6:13:
+  |
+6 |   free(x) = y == 0
+  |             ^
+y is not a parameter of guard free
+
+test/check/error-named-guards.sumspec:7:3:
+  |
+7 |   direct() = direct()
+  |   ^
+guard direct uses itself in a cycle
+
+test/check/error-named-guards.sumspec:8:3:
+  |
+8 |   loop() = next()
+  |   ^
+guard loop uses itself in a cycle
+
+test/check/error-named-guards.sumspec:9:3:
+  |
+9 |   next() = loop()
+  |   ^
+guard next uses itself in a cycle
+
+test/check/error-named-guards.sumspec:10:11:
+   |
+10 |   bad() = missing()
+   |           ^
+unknown guard missing
+
+test/check/error-named-guards.sumspec:11:13:
+   |
+11 |   arity() = twice(1)
+   |             ^
+guard twice expects 2 arguments, got 1
+
+test/check/error-named-guards.sumspec:12:19:
+   |
+12 |   bind() = State(#v)
+   |                   ^
+a guard cannot bind a value
+
+test/check/error-named-guards.sumspec:13:23:
+   |
+13 |   prime() = State(Mode')
+   |                       ^
+a guard cannot use a prime
+

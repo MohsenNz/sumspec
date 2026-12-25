@@ -1,0 +1,13 @@
+__module
+__atomics { Count = __int }
+Mode = On | Off
+__consts { Zero = Count(0) }
+__patterns { Enabled = Mode.On }
+__guards {
+  within(n, limit) = positive(n) and n <= limit
+  positive(n) = n > Zero
+  ready() = Enabled
+  contains(x, xs) = x in xs
+  empty(xs) = xs.len == 0
+  same(x, y) = x == y
+}

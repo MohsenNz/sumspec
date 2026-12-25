@@ -22,6 +22,8 @@ variants
   Row : Editing
   Typing : NewTodo
 constants
+guards
+  shared.validTitle(t) = t != ""
 events
   cancelEditing : 1 transition
   clearClicked : 1 transition

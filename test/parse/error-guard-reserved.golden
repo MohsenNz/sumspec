@@ -1,0 +1,5 @@
+test/parse/error-guard-reserved.sumspec:3:12:
+  |
+3 | __guards { otherwise() = Page.Home }
+  |            ^
+otherwise is reserved in guards

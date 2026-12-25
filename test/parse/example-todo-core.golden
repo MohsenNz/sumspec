@@ -28,7 +28,7 @@ ItemsLeft = Count
 addTodo
   .\ ids.TodoId, Title
    . id        , t
-  :: Core => ItemsLeft(#n) // t != "" and not Todos[id] -> +Todos[id](t * Completion.Active) * ItemsLeft(n + 1)
+  :: Core => ItemsLeft(#n) // ids.validTitle(t) and not Todos[id] -> +Todos[id](t * Completion.Active) * ItemsLeft(n + 1)
 toggleTodo
   .\ ids.TodoId . id
   :: Core
@@ -38,6 +38,6 @@ toggleAll :: Core -> Core(Todos' * ItemsLeft')
 rename
   .\ ids.TodoId, Title
    . id        , t
-  :: Todos[id] => Title // t != "" -> t
+  :: Todos[id] => Title // ids.validTitle(t) -> t
 deleteTodo .\ ids.TodoId . id :: Core => Todos[id] -> -Todos[id] * ItemsLeft'
 clearCompleted :: Core => Todos -> -Todos[each](Completion.Completed)

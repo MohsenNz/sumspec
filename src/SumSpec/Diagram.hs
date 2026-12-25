@@ -26,7 +26,7 @@ import Data.Set qualified as S
 import Data.Text (Text)
 import Data.Text qualified as T
 import SumSpec.Check (TransitionView (..), initialPattern, transitionViews)
-import SumSpec.Expand (Expansion (..), Origin (..), expandSpecWith, patternOrigin)
+import SumSpec.Expand (Expansion (..), Origin (..), patternOrigin)
 import SumSpec.Model
 import SumSpec.Pretty (renderGuard, renderKey, renderLiteral, renderPattern)
 import SumSpec.Syntax
@@ -328,7 +328,7 @@ buildDiagram bases raw = case modelRoot env of
     in
       Diagram limitations (map fst projected) events
   where
-    expansion = expandSpecWith (basePatterns bases) (resolveAliases bases raw)
+    expansion = expandDependencies bases raw
     spec = expansionSpec expansion
     env = modelWith bases spec
 

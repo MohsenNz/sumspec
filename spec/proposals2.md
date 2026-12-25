@@ -1,93 +1,124 @@
-# SumSpec: proposed features
+# Transition fragments
 
-Gaps found while auditing the Parvaz specs against `sumspec.md` (2026-11). Each
-names the problem it solves, a sketch of the syntax, and what the checker would gain.
-Ordered by value to the Parvaz specs.
+Named guards are implemented. The other three proposals remain hypothetical.
 
-## 1. Keyed projections using a key from base state (Done)
+## 1. Named guards (`__guards`) (Done)
 
-Implemented in v1. Parvaz's run panel reads mission measurements through
-`core.Missions[core.Run.Active / core.At]`. The projection is absent when
-the key path cannot be read or the list has no matching entry. See
-[Keys from base state](sumspec.md#projections-__from).
+Implemented in v1. See [Named guards](sumspec.md#named-guards-__guards).
 
-## 2. Computed values
+Extract reusable conditions, similar to named patterns.
 
-**Problem.** Values worked out from state (RouteSummary from a Plot, the log through its
-filters, BatteryReserve from BatteryCharge) are neither projections, which don't compute,
-nor written state. Today they live in comments or ad-hoc annotations.
+```sumspec
+__guards {
+  validPayment(active, id, paid, amount) =
+    active == id and paid == amount
 
-**Sketch.**
-
-```
-RouteSummary __computed from core.Plot
-  = RouteLength * SprayLength * EstimatedTime * Passes
-```
-
-**Checker gains.** It treats them like projections: no target writes them, a new state
-leaves them out, their variants count as reached. Their value stays opaque.
-
-## 3. A sum narrowed to some variants, as a type (No)
-
-**Problem.** The old spec wrote `StopReason(Commanded | BatteryLow)` as a payload; the
-rewrite needed a separate `ReturnReason` sum, a second type for the same values.
-
-**Sketch.** Reuse the alternatives syntax as a type:
-
-```
-| Interrupted (StopReason.{Commanded | BatteryLow} * RouteEntry)
-```
-
-A value is a `StopReason`: it compares with one and maps to one target type.
-
-**Checker gains.** A target writing another variant there is an error.
-
-## 4. Annotation arguments the checker reads (No)
-
-**Problem.** Annotation arguments are free text, so `@when` paths broke silently (missing
-`core.`, unclear where they are read from).
-
-**Sketch.** `__annotations` declares an argument's kind:
-
-```
-__annotations {
-  @when <pattern>     -- read where the annotation sits
-  @step <number>
+  partialPayment(active, id, paid, amount, due) =
+    validPayment(active, id, paid, amount) and paid < due
 }
 ```
 
-**Checker gains.** It resolves `<pattern>` arguments like guards and reports typos and
-unknown variants.
+Usage:
 
-## 5. Blocked-with-a-reason guards (No)
-
-**Problem.** The old `@unless` meant "shown, disabled, with a reason"; a guard removes the
-transition instead. Kotlin's Offered / Blocked(reason) / Absent split has no source in the
-spec.
-
-**Sketch.** A second guard kind: the transition doesn't apply, but its control is drawn
-disabled with the named reason:
-
-```
-leaveManualAircraft
-  :: InPlan(PlanPage.ManualAircraft) //? not Armed : AircraftArmed
-  -> InPlan(PlanPage.JustMap)
+```sumspec
+// partialPayment(active, id, paid, amount, due)
+-> ...
 ```
 
-**Checker gains.** Reasons are listed and checked; overlap and dispatch rules read it as a
-guard.
+Useful for sharing business rules across events and modules.
 
-## 6. List literals and element insert/delete (Done)
+## 2. Named targets (`__targets`)
 
-Implemented in v1. `L([])` sets a named list to empty, as `goToLogs`
-does for `LogTagFilter`. `+L[k](...)` inserts an element at an absent
-key, and `-L[k]` deletes an element at a present key. Parvaz uses these
-operations in `addMission`, `copyMission`, `deleteMission`, and
-`removeDevice`.
+Extract reusable state updates.
 
-See the language rules for [empty list values](sumspec.md#empty-list-values)
-and [inserting and deleting elements](sumspec.md#inserting-and-deleting-elements),
-and the [implementation plan](list-updates.md). The language also supports
-[bulk deletion](sumspec.md#bulk-deletion) and
-[reachability for concrete enum keys](sumspec.md#key-tests-and-reachability).
-Parvaz's log capacity is an implementation choice.
+```sumspec
+__targets {
+  ApplyPayment(id, due, paid) =
+    Basket.Open
+      ( Remaining(due - paid)
+      * MaxSplit(due - paid - 10000)
+      * Funding.Partial
+      * TenderSlot.Available
+      )
+    * Attempts[id](AttemptStatus.Confirmed(PaidAmount(paid)))
+}
+```
+
+Usage:
+
+```sumspec
+// paid < due
+-> ApplyPayment(id, due, paid)
+```
+
+Alternatively, we could extend existing `__patterns` to support computed values and multiple factors.
+
+## 3. Multiple sources with a shared guard and target
+
+This directly addresses the duplication in `confirmAttempt` in [a.sumspec](../example/a.sumspec#L239).
+
+```sumspec
+confirmAttempt
+  .\ AttemptId, PaidAmount(#paid)
+   . id       , _
+  :: Commerce
+
+  => Basket.Open(Remaining(#due) * TenderSlot.InFlight(#active))
+   * Attempts[id](TenderAmount(#amount) * AttemptStatus.Sent)
+
+  => Basket.Open(Remaining(#due) * TenderSlot.Unresolved(#active))
+   * Attempts[id](TenderAmount(#amount) * AttemptStatus.Unknown)
+
+  // active == id and paid == amount and paid < due
+  -> Basket.Open
+      ( Remaining(due - paid)
+      * MaxSplit(due - paid - 10000)
+      * Funding.Partial
+      * TenderSlot.Available
+      )
+   * Attempts[id](AttemptStatus.Confirmed(PaidAmount(paid)))
+```
+
+Both sources share the following guard and target. The checker ensures that every value used by the guard and target is bound with compatible types in every source.
+
+This requires no new keywords.
+
+## 4. Named transition rules (`__rules`)
+
+Extract complete source-to-target transformations.
+
+```sumspec
+__rules {
+  Increment = Count(#n) -> Count(n + 1)
+
+  Decrement = Count(#n) // n > 0 -> Count(n - 1)
+
+  Toggle =
+    Enabled -> Disabled
+    Disabled -> Enabled
+}
+```
+
+These could eventually live in modules and be applied explicitly by application events.
+
+This is the most powerful option, but also introduces the most complexity.
+
+## Comparison
+
+| Solution | Reuses | Complexity | Module potential |
+|---|---|---|---|
+| `__guards` | Conditions | Low | High |
+| `__targets` | State updates | Medium | High |
+| Multiple sources | Guard and target within an event | Low | None |
+| `__rules` | Complete transformations | High | High |
+
+## My recommendation
+
+I'd introduce them incrementally:
+
+1. **Multiple sources with a shared guard and target.** Solves an existing problem elegantly.
+2. **Named guards (done).** Makes business rules reusable.
+3. **Extend `__patterns`.** Support computed values and multiple factors, avoiding a separate `__targets` concept.
+4. **Defer `__rules`** until we encounter convincing use cases.
+
+This would give SumSpec considerable expressive power while keeping its fundamental model of types, patterns and transitions small.

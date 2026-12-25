@@ -7,3 +7,7 @@ __module
 __atomics {
   TodoId
 }
+
+__guards {
+  validTitle(t) = t != ""
+}

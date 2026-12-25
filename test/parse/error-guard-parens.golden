@@ -1,0 +1,6 @@
+test/parse/error-guard-parens.sumspec:3:18:
+  |
+3 | __guards { valid = Mode.On }
+  |                  ^
+unexpected '='
+expecting '('

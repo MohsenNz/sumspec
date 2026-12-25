@@ -11,7 +11,7 @@ spec          = [ version_header ] , ( module | application ) ;
 
 module        = "__module" , [ uses_block ] , [ annotations_block ] ,
                 atomics_block , { type_def } , [ consts_block ] ,
-                [ patterns_block ] ;
+                [ patterns_block ] , [ guards_block ] ;
 
 uses_block    = "__uses" , "{" , { import } , "}" ;
 
@@ -19,7 +19,7 @@ application   = [ uses_block ] , [ imports_block ] ,
                 [ annotations_block ] , atomics_block , events_block ,
                 { init_state } , { type_def } , [ inputs_block ] ,
                 [ consts_block ] , [ paths_block ] , [ patterns_block ] ,
-                { event_def } ;
+                [ guards_block ] , { event_def } ;
 
 (* The language version the spec is written for, major.minor. No header
    means 1.0. *)
@@ -241,6 +241,14 @@ dispatch      = DISPATCH , QLOWER ,
    and ends the group. It applies when none of those guards hold.
    "otherwise" is recognized as a fallback only when the next token is
    "->".                                                              *)
+guards_block  = "__guards" , "{" , { guard_def } , "}" ;
+
+guard_def     = LOWER , "(" , [ LOWER , { "," , LOWER } ] , ")" ,
+                "=" , predicate ;
+
+guard_call    = ( LOWER | QLOWER ) , "(" ,
+                [ operand , { "," , operand } ] , ")" ;
+
 guard         = "//" , predicate ;
 fallback      = "//" , "otherwise" ;
 
@@ -250,6 +258,7 @@ conjunction   = negation , { "and" , negation } ;
 
 negation      = "not" , negation
               | "(" , predicate , ")"
+              | guard_call
               | comparison
               | membership
               | type_pattern
@@ -405,7 +414,7 @@ CMP           = "==" | "!=" | "<=" | ">=" | "<" | ">" ;
 DISPATCH      = ">>" ;
 
 (* A qualified name is one token: no space around the ".". The LOWER
-   is a qualifier in __uses or __imports. Only a base has events. *)
+   is a qualifier in __uses or __imports. QLOWER can name a guard in either. *)
 QUPPER        = LOWER , "." , UPPER ;
 QLOWER        = LOWER , "." , LOWER ;
 
@@ -467,7 +476,8 @@ character     = ? any Unicode character ? ;
    pattern begin with the same path and element_key; a parser reads
    them and then decides by whether "/" or "=>" follows. A "/" is never
    followed by another "/": "//" starts a guard. Everywhere else the
-   grammar is LL(1).
+   grammar is LL(1), except that a guard call is distinguished from a
+   value by the opening parenthesis after the name.
 
    Element path: a parser reports a "," in the arguments of an element
    path (L[x](a, b)), which only a named pattern takes.
@@ -477,7 +487,7 @@ character     = ? any Unicode character ? ;
    says so, instead of failing later on syntax it doesn't know.
 
    Not in the grammar (the type checker, src/SumSpec/Check.hs, checks
-   these). Named patterns are expanded first (src/SumSpec/Expand.hs), and
+   these). Named guards and patterns expand first (src/SumSpec/Expand.hs), and
    the rest is checked on the expansion. A transition with shared paths is
    checked as its expanded form, one transition per branch (S => a -> b
    as S(a) -> S(b)). Each guarded branch is also checked as a separate
@@ -516,6 +526,15 @@ character     = ? any Unicode character ? ;
      pattern goes; a pattern's name among shared paths is reported. An
      error in a path's segments is reported at the use, pointing into
      the path. A base's paths aren't visible to a layer;
+   - a guard name is unique among guards. It cannot be not, and, or,
+     in or otherwise. Each parameter is distinct and used. The only
+     lowercase values in a body are its parameters. A call names a
+     declared guard (possibly qualified) and supplies one operand per
+     parameter. Forward references are allowed, cycles are errors.
+     Substitute operands without capture. Where a name is required
+     (a key, a list in membership, or the list in a length), supply a
+     name. Check the expanded predicate in the caller's source context.
+     See "Named guards" in sumspec.md;
    - named patterns (see "Named patterns" in sumspec.md): a pattern's
      name is new to the spec (no type, atomic, constant or other pattern
      has it); its parameters are distinct and each is used in the body;

@@ -187,6 +187,7 @@ classify occ word = case occ of
       KConst -> SemanticTokenTypes_Variable
       KValue -> SemanticTokenTypes_Variable
       KQualifier -> SemanticTokenTypes_Namespace
+      KGuard -> SemanticTokenTypes_Function
       KPattern -> SemanticTokenTypes_Macro
       KPath -> SemanticTokenTypes_Macro
     extra = \case

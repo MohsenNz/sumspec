@@ -32,7 +32,7 @@ import Data.Set (Set)
 import Data.Set qualified as Set
 import Data.Text (Text)
 import Data.Text qualified as T
-import SumSpec.Expand (Expansion (..), Origin (..), expandSpecWith, patternOrigin)
+import SumSpec.Expand (Expansion (..), Origin (..), patternOrigin)
 import SumSpec.Model
   ( Base (..)
   , BaseInfo (..)
@@ -42,12 +42,11 @@ import SumSpec.Model
   , TypeInfo (..)
   , TypeShape (..)
   , VariantInfo (..)
-  , basePatterns
+  , expandDependencies
   , isType
   , modelWith
   , projectionSource
   , projectionStepType
-  , resolveAliases
   , step
   , typeDefault
   , underlying
@@ -133,7 +132,7 @@ checkSpecWith imports file source raw
     -- expanded. An error in a copy of a body is reported at the use,
     -- pointing into the body; a use that couldn't be expanded is reported
     -- once, by the expansion.
-    expansion = expandSpecWith (basePatterns bases) (resolveAliases bases raw)
+    expansion = expandDependencies bases raw
     spec = expansionSpec expansion
     failed = map fst (expansionErrors expansion)
     fromBody e = case patternOrigin expansion (errorPos e) of
@@ -801,6 +800,7 @@ patternClauses = positive
     positive = \case
       GuardPattern p -> [([p], [])]
       GuardCompare {} -> [([], [])]
+      GuardCall {} -> [([], [])]
       GuardIn {} -> [([], [])]
       GuardNot g -> negative g
       GuardAnd gs -> foldr1 both (map positive (NE.toList gs))
@@ -808,6 +808,7 @@ patternClauses = positive
     negative = \case
       GuardPattern p -> [([], [p])]
       GuardCompare {} -> [([], [])]
+      GuardCall {} -> [([], [])]
       GuardIn {} -> [([], [])]
       GuardNot g -> positive g
       GuardAnd gs -> concatMap negative (NE.toList gs)
@@ -1595,7 +1596,7 @@ data Flat
   = Flat Name [Pattern] Pattern Pattern (Maybe Guard) Name (Maybe GuardBranch)
 
 -- | An elaborated branch, with shared paths and source alternatives expanded.
--- The caller supplies the spec after named patterns and paths have expanded.
+-- The caller supplies the spec after named patterns, guards and paths have expanded.
 data TransitionView = TransitionView
   { transitionEvent :: Name
   , transitionSource :: Pattern
@@ -1777,6 +1778,7 @@ expandGuard paths = \case
     [] -> GuardPattern (expand paths (p :| []))
   g@(GuardCompare {}) -> g
   g@(GuardIn {}) -> g
+  g@GuardCall {} -> g
   GuardNot g -> GuardNot (expandGuard paths g)
   GuardAnd gs -> GuardAnd (fmap (expandGuard paths) gs)
   GuardOr gs -> GuardOr (fmap (expandGuard paths) gs)
@@ -2607,6 +2609,7 @@ elaborateEvent env event =
       GuardPattern p -> GuardPattern (NE.head (through base (elaborate env p :| [])))
       g@(GuardCompare {}) -> g
       g@(GuardIn {}) -> g
+      g@GuardCall {} -> g
       GuardNot g -> GuardNot (guard base g)
       GuardAnd gs -> GuardAnd (guard base <$> gs)
       GuardOr gs -> GuardOr (guard base <$> gs)
@@ -3866,6 +3869,7 @@ guardClauses env names = positive
     positive = \case
       GuardPattern p -> [Clause (fixedVariants p) [] [] [(m, True) | m <- keysOf p]]
       GuardCompare op l r -> [Clause Set.empty [] (constraint op l r) []]
+      GuardCall {} -> [Clause Set.empty [] [] []]
       GuardIn l ys -> [Clause Set.empty [] [] (membership True l ys)]
       GuardNot g -> negative g
       GuardAnd gs -> foldr1 bothClauses (map positive (NE.toList gs))
@@ -3879,6 +3883,7 @@ guardClauses env names = positive
         (True, ms@(_ : _)) -> map missing ms
         (_, ms) -> Clause Set.empty [fixedVariants p] [] [] : map missing ms
       GuardCompare op l r -> [Clause Set.empty [] (constraint (negateOp op) l r) []]
+      GuardCall {} -> [Clause Set.empty [] [] []]
       GuardIn l ys -> [Clause Set.empty [] [] (membership False l ys)]
       GuardNot g -> positive g
       GuardAnd gs -> concatMap negative (NE.toList gs)
@@ -4126,6 +4131,7 @@ guardPatterns :: Guard -> [Pattern]
 guardPatterns = \case
   GuardPattern p -> [p]
   GuardCompare {} -> []
+  GuardCall {} -> []
   GuardIn {} -> []
   GuardNot g -> guardPatterns g
   GuardAnd gs -> concatMap guardPatterns (NE.toList gs)
@@ -4135,6 +4141,7 @@ guardComparisons :: Guard -> [(CompareOp, Operand, Operand)]
 guardComparisons = \case
   GuardPattern _ -> []
   GuardCompare op l r -> [(op, l, r)]
+  GuardCall {} -> []
   GuardIn {} -> []
   GuardNot g -> guardComparisons g
   GuardAnd gs -> concatMap guardComparisons (NE.toList gs)
@@ -4144,6 +4151,7 @@ guardMemberships :: Guard -> [(Operand, Name)]
 guardMemberships = \case
   GuardPattern _ -> []
   GuardCompare {} -> []
+  GuardCall {} -> []
   GuardIn l ys -> [(l, ys)]
   GuardNot g -> guardMemberships g
   GuardAnd gs -> concatMap guardMemberships (NE.toList gs)

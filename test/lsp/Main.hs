@@ -421,6 +421,31 @@ renameTests =
         @?= "__annotations { @a }\n__atomics { Id }\n__events { go }\n\n\
             \__init :: App(Kind.Off)\n\nApp = Kind\nKind @a = On | Off\n\n\
             \go :: Kind.Off -> Kind.On @a\n"
+  , testCase "a guard and an event can share a name and rename independently" $ do
+      let source =
+            T.unlines
+              [ "__atomics { Count = __int }"
+              , "__events { go }"
+              , "__init :: Count"
+              , "__guards { go(n) = n > 0 }"
+              , "go :: Count#x // go(x) -> Count'"
+              ]
+      (hover, definition, text) <- withServer $ do
+        doc <- createDoc "guard.sumspec" "sumspec" source
+        _ <- waitForDiagnostics
+        let pos = Position 4 18
+        h <- getHover doc pos
+        d <- getDefinitions doc pos
+        rename doc pos "positive"
+        (h,d,) <$> documentContents doc
+      case hover of
+        Just (Hover (InL (MarkupContent _ description)) _) ->
+          assertBool "guard body" ("go(n) = n > 0" `T.isInfixOf` description)
+        _ -> assertBool "guard hover" False
+      case definition of
+        InL (Definition (InL location)) -> location._range @?= range 3 11 13
+        _ -> assertBool "guard definition" False
+      text @?= T.replace "go(" "positive(" source
   , testCase "a variant" $ do
       text <- renamedTo (Position 7 15) "Idle"
       text
@@ -483,7 +508,7 @@ hoverTests =
       (hover, def) <- withServer $ do
         doc <- openDoc "example/todo-core.sumspec" "sumspec"
         _ <- waitForDiagnostics
-        (,) <$> getHover doc (Position 40 0) <*> getDefinitions doc (Position 45 5)
+        (,) <$> getHover doc (Position 40 0) <*> getDefinitions doc (Position 45 20)
       case hover of
         Just (Hover (InL (MarkupContent _ text)) _) ->
           assertBool
@@ -551,7 +576,7 @@ layerTests =
           <$> getCompletions doc (Position 4 10)
           <*> getDefinitions doc (Position 4 12)
           <*> getHover doc (Position 0 10)
-      map (._label) items @?= ["TodoId"]
+      sort (map (._label) items) @?= ["TodoId", "validTitle"]
       case defs of
         InL (Definition (InL (Location uri r))) -> do
           assertBool "module file" ("todo-types.sumspec" `T.isSuffixOf` getUri uri)
@@ -746,6 +771,7 @@ completionTests =
       completeAt "__atomics { }\n__events { go }\nApp = A | B\ng" (Position 3 1)
         ==> [ "__annotations"
             , "__consts"
+            , "__guards"
             , "__imports"
             , "__init"
             , "__inputs"

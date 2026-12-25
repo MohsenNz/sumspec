@@ -1,0 +1,14 @@
+__uses { g "module-guards.sumspec" }
+__atomics { Id }
+__events { go unknown length member compare state key }
+__init :: App
+App = g.Count * Rows
+Rows = [g.Mode by Id]
+__guards { at(k) = Rows[k] }
+go :: g.Count#n // g.within(n) -> g.Count'
+unknown :: g.Count // g.unknown() -> g.Count'
+length :: g.Count // g.empty(1) -> g.Count'
+member :: g.Count // g.contains(1, g.Zero) -> g.Count'
+compare :: g.Count // g.positive("bad") -> g.Count'
+state :: g.Count // g.ready() -> g.Count'
+key :: App => g.Count // at(1) -> g.Count'

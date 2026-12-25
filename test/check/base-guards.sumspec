@@ -1,0 +1,7 @@
+__uses { g "module-guards.sumspec" }
+__atomics { }
+__events { stop }
+__init :: Core(g.Mode.On)
+Core = g.Mode * g.Count
+__guards { ready() = Core(g.Enabled) }
+stop :: g.Mode.On -> g.Mode.Off

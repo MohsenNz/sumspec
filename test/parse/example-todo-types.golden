@@ -6,3 +6,7 @@ __atomics {
   TodoId
 }
 
+__guards {
+  validTitle(t) = t != ""
+}
+

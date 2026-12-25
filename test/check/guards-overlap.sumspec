@@ -1,0 +1,6 @@
+__atomics { Count = __int }
+__events { change }
+__init :: Count
+__guards { outside(n) = n < 10 or n > 20 }
+change :: Count#n // outside(n) -> Count'
+       :: Count#n // n >= 10 and n <= 20 -> Count'

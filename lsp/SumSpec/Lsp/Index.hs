@@ -49,6 +49,7 @@ data Kind
     KQualifier
   | -- | A named pattern (@__patterns@).
     KPattern
+  | KGuard
   | -- | A named shared path (@__paths@).
     KPath
   deriving stock (Eq, Show)
@@ -122,6 +123,8 @@ definition env = \case
   -- The parameters are the values of the body.
   DefPath (PathDef n body) ->
     define KPath n : concat [fst (path env segment) | segment <- toList body]
+  DefGuard (GuardDef n params body) ->
+    define KGuard n : map (define KValue) params <> guardOcc env params body
   DefPattern (PatternDef n params body) ->
     define KPattern n : map (define KValue) params <> pattern env params body
   DefEvent (Event n input transitions) ->
@@ -217,6 +220,9 @@ transition env inputs (Transition shared branches) =
 
 guardOcc :: Model -> Scope -> Guard -> [Occurrence]
 guardOcc env scope = \case
+  GuardCall n args ->
+    use KGuard n (guardDefName <$> M.lookup (nameText n) (modelGuards env))
+      : concatMap operand args
   GuardPattern p -> pattern env scope p
   GuardCompare _ a b -> operand a <> operand b
   GuardIn a list -> operand a <> [value scope list]
@@ -335,6 +341,7 @@ symbols source spec =
       DefConst c -> symbol SymbolKind_Constant (constName c) (full (constName c) next) Nothing
       DefEvent e -> symbol SymbolKind_Event (eventName e) (full (eventName e) next) Nothing
       DefInit n _ -> symbol SymbolKind_Constructor n (full n next) Nothing
+      DefGuard g -> symbol SymbolKind_Function (guardDefName g) (full (guardDefName g) next) Nothing
       DefPattern p ->
         symbol SymbolKind_Function (patternDefName p) (full (patternDefName p) next) Nothing
       DefPath p ->
@@ -388,5 +395,6 @@ defName = \case
   DefConst c -> constName c
   DefEvent e -> eventName e
   DefInit n _ -> n
+  DefGuard d -> guardDefName d
   DefPattern d -> patternDefName d
   DefPath d -> pathDefName d

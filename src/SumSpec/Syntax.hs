@@ -37,6 +37,7 @@ module SumSpec.Syntax
   , GuardBranch (..)
   , groupBranches
   , Dispatch (..)
+  , GuardDef (..)
   , Guard (..)
   , CompareOp (..)
   , compareWord
@@ -87,6 +88,7 @@ data Spec = Spec
   -- 'Nothing' without the block.
   , specInputs :: Maybe ((SourcePos, SourcePos), [TypeDef])
   -- ^ Block bounds and types of the optional @__inputs@ block.
+  , specGuards :: Maybe ((SourcePos, SourcePos), [GuardDef])
   , specPatterns :: Maybe ((SourcePos, SourcePos), [PatternDef])
   -- ^ Block bounds and definitions of the optional @__patterns@ block.
   , specPathDefs :: Maybe ((SourcePos, SourcePos), [PathDef])
@@ -105,6 +107,7 @@ declarationGroups spec =
     , group "__consts" DefConst <$> specConsts spec
     , group "__paths" DefPath <$> specPathDefs spec
     , group "__patterns" DefPattern <$> specPatterns spec
+    , group "__guards" DefGuard <$> specGuards spec
     ]
   where
     group word wrap (bounds, entries) = (word, bounds, map wrap entries)
@@ -144,6 +147,7 @@ data Definition
     DefConst ConstDef
   | -- | @P(a, b) = body@ in @__patterns@: a named state pattern.
     DefPattern PatternDef
+  | DefGuard GuardDef
   | -- | @P = A / B.C@ in @__paths@: a named shared path.
     DefPath PathDef
   deriving stock (Eq, Show)
@@ -367,6 +371,14 @@ data Dispatch = Dispatch
   }
   deriving stock (Eq, Show)
 
+-- | A reusable predicate. Parameters are checked in the caller's context.
+data GuardDef = GuardDef
+  { guardDefName :: Name
+  , guardDefParams :: [Name]
+  , guardDefBody :: Guard
+  }
+  deriving stock (Eq, Show)
+
 -- | A condition on the current state, built from patterns. An 'And' or an
 -- 'Or' has at least two operands.
 data Guard
@@ -377,6 +389,7 @@ data Guard
     GuardCompare CompareOp Operand Operand
   | -- | @x in ys@: the value @x@ is in the list named @ys@.
     GuardIn Operand Name
+  | GuardCall Name [Operand]
   | GuardNot Guard
   | GuardAnd (NonEmpty Guard)
   | GuardOr (NonEmpty Guard)

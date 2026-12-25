@@ -131,6 +131,14 @@ PaidAmount = Integer
 Sales      = [Sale by SaleId]
 Sale       = CheckoutId * LineSnapshot * ReceiptId * BasketTotalPrice
 
+__guards {
+  validPayment(active, id, paid, amount) =
+    active == id and paid == amount
+
+  partialPayment(active, id, paid, amount, due) =
+    validPayment(active, id, paid, amount) and paid < due
+}
+
 beginLookup :: Lookup -> Lookup.Unread
 
 recordLookup
@@ -242,7 +250,7 @@ confirmAttempt
   :: Commerce
   => Basket.Open(Remaining(#due) * TenderSlot.InFlight(#active))
    * Attempts[id](TenderAmount(#amount) * AttemptStatus.Sent)
-  // active == id and paid == amount and paid < due
+  // partialPayment(active, id, paid, amount, due)
   -> Basket.Open
       ( Remaining(due - paid)
       * MaxSplit(due - paid - 10000)
@@ -253,7 +261,7 @@ confirmAttempt
 
   => Basket.Open(Remaining(#due) * TenderSlot.Unresolved(#active))
    * Attempts[id](TenderAmount(#amount) * AttemptStatus.Unknown)
-  // active == id and paid == amount and paid < due
+  // partialPayment(active, id, paid, amount, due)
   -> Basket.Open
       ( Remaining(due - paid)
       * MaxSplit(due - paid - 10000)
@@ -306,8 +314,7 @@ finalizeSale
       * TenderSlot.InFlight(#active)
       )
    * Attempts[id](TenderAmount(#amount) * AttemptStatus.Sent)
-  // active == id
-     and paid == amount
+  // validPayment(active, id, paid, amount)
      and paid == due
      and not Sales[sale]
      and not Journal[event]
@@ -324,8 +331,7 @@ finalizeSale
       * TenderSlot.Unresolved(#active)
       )
    * Attempts[id](TenderAmount(#amount) * AttemptStatus.Unknown)
-  // active == id
-     and paid == amount
+  // validPayment(active, id, paid, amount)
      and paid == due
      and not Sales[sale]
      and not Journal[event]

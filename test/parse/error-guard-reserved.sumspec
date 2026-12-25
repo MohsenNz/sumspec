@@ -1,0 +1,3 @@
+__module
+__atomics { }
+__guards { otherwise() = Page.Home }

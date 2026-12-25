@@ -24,6 +24,7 @@ declarations share a line.
 | `__consts` | Named constants | No |
 | `__paths` | Named shared paths | No |
 | `__patterns` | Named state patterns | No |
+| `__guards` | Named predicates | No |
 | Event definitions | Transitions and reactions | As needed |
 
 Within each section, choose the order that makes related declarations
@@ -363,6 +364,50 @@ goToAircraft :: App
 a :: App => Page.Home // not Link.Off -> Page.Plan
 b :: App => Page.Home * Link.On -> Page.Plan
 ```
+
+#### Named guards (__guards)
+
+Give a predicate a lowercase name in `__guards` after any `__patterns`
+and before event definitions. Use parentheses even with no arguments.
+A definition gives the predicate directly, without `//`.
+
+```sumspec
+__guards {
+  validPayment(active, id, paid, amount) =
+    active == id and paid == amount
+
+  partialPayment(active, id, paid, amount, due) =
+    validPayment(active, id, paid, amount) and paid < due
+
+  needsAttention() = Connection.Offline or Authentication.Guest
+}
+```
+
+A call is one predicate. For example, `// not needsAttention()` tests
+`not (Connection.Offline or Authentication.Guest)`. The body can use
+any guard predicate, including state patterns, named patterns, comparisons,
+list membership and calls. The fallback `// otherwise` still belongs to
+a group of branches.
+
+- Each guard has a unique name among guards. An event may have the same
+  name. The words `not`, `and`, `or`, `in` and `otherwise` cannot name a guard.
+- Parameters are distinct lowercase value names. Each must occur in the
+  body. Pass every value explicitly. A body cannot bind a value or read
+  a transition's bindings by name. As in other guards, `not`, `and`,
+  `or` and `in` cannot be value names here.
+- Pass one comparison operand per parameter, separated by commas. This
+  includes a bound name, `items.len`, a literal, a constant or a variant.
+  An occurrence that needs a name still requires one. For example, in
+  `hasItem(k) = Items[k]` the argument must be a bound name. The same
+  applies to `xs` in `v in xs` and `xs.len`.
+- Guards may call later definitions. A cycle is an error, even if unused.
+- The checker substitutes arguments and checks the result at each call.
+  The source and its shared paths determine which state a pattern can
+  read. A guard cannot set a value or use a prime. Overlap warnings,
+  dispatch checks and `otherwise` see the same predicate as if written inline.
+- Call a module's guard as `ids.validTitle(t)` or a base's guard as
+  `core.ready()`. Names in the body resolve in the declaring file.
+  Arguments resolve in the calling file. Only direct dependencies are visible.
 
 #### Comparing values
 
@@ -1187,7 +1232,7 @@ __atomics { TodoId }
 
 Write `__module` immediately after the optional version. A module may
 have `__uses` and `__annotations`, then must have `__atomics` (which
-may be empty). Type definitions, `__consts` and `__patterns` follow in
+may be empty). Type definitions, `__consts`, `__patterns` and `__guards` follow in
 that order, each optional. Types may have defaults and annotations.
 The module has no state or behavior of its own. It cannot contain
 `__imports`, `__events`, `__init`, `__inputs`, `__paths`, projections
@@ -1198,8 +1243,8 @@ An application or another module brings in the definitions with `__uses`.
 Each entry pairs a lowercase qualifier with a quoted file path relative
 to the file containing the block. The qualifier must be unique across
 `__uses` and `__imports`. Write it before each type (including atomics),
-constant or named pattern declared in the module, as in `ids.TodoId`,
-`power.Level.Low`, `power.Minimum` or `power.Ready`. Annotation names
+constant, named pattern or guard declared in the module, as in `ids.TodoId`,
+`power.Level.Low`, `power.Minimum`, `power.Ready` or `ids.validTitle(t)`. Annotation names
 remain local to the file declaring them. Each file sees only its direct
 dependencies. To use a dependency of a module, list it in `__uses` too.
 
@@ -1509,7 +1554,7 @@ The checker reports:
 -> state transition
 => a path both sides of a transition share
 /  joins shared paths, the segments in __paths, and the types of a __from path
-,  separates the arguments of a named pattern (__patterns)
+,  separates arguments in named patterns (__patterns) and guards (__guards)
 @  an annotation: metadata for the target
 >> fires an event of a base spec (see "Layered specs")
 ```

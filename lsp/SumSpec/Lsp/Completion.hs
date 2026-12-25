@@ -72,7 +72,7 @@ completions source sourceAt spec m (Position line character) =
     LineStart ->
       [ item CompletionItemKind_Keyword k k Nothing Nothing
       | k <-
-          ["__uses", "__consts", "__patterns", "__annotations"]
+          ["__uses", "__guards", "__consts", "__patterns", "__annotations"]
             <> ( if specModule spec
                    then []
                    else ["__module", "__init", "__paths", "__inputs", "__imports"]
@@ -83,7 +83,7 @@ completions source sourceAt spec m (Position line character) =
            , let name = nameText n
            , name `M.notMember` modelEvents m
            ]
-    Anywhere -> types <> constants <> patterns <> values
+    Anywhere -> types <> constants <> patterns <> values <> guards ""
   where
     sourceLines = T.lines source
     lineNo = fromIntegral line
@@ -95,28 +95,41 @@ completions source sourceAt spec m (Position line character) =
     qualify = \case
       q : t : rest | Just _ <- M.lookup q (modelImports m <> modelModules m) -> (q <> "." <> t) : rest
       p -> p
-    qualified q =
-      [ item kind local local detail (doc n)
-      | (name, kind, detail, n) <-
-          [ ( nameText (typeInfoName t)
-            , typeKind (typeInfoShape t)
-            , Just (shapeWord (typeInfoShape t))
-            , typeInfoName t
-            )
-          | t <- M.elems (modelTypes m)
-          ]
-            <> [ (name, CompletionItemKind_Constant, Just (nameText (constType c)), constName c)
-               | (name, c) <- M.toList (modelConsts m)
-               ]
-            <> [ (name, CompletionItemKind_Event, Just "event", eventName (eventInfo e))
-               | (name, e) <- M.toList (modelBaseEvents m)
-               ]
-            <> [ (name, CompletionItemKind_Function, Just "pattern", patternDefName d)
-               | (name, d) <- M.toList (modelPatterns m)
-               ]
-      , Just local <- [T.stripPrefix (q <> ".") name]
-      , not (T.any (== '.') local)
+    guards prefix =
+      [ item
+          CompletionItemKind_Function
+          label
+          (if null params then label <> "()" else label)
+          (Just ("guard (" <> T.intercalate ", " (map nameText params) <> ")"))
+          (doc (guardDefName d))
+      | (name, d) <- M.toList (modelGuards m)
+      , visible name
+      , Just label <- [T.stripPrefix prefix name]
+      , let params = guardDefParams d
       ]
+    qualified q =
+      guards (q <> ".")
+        <> [ item kind local local detail (doc n)
+           | (name, kind, detail, n) <-
+               [ ( nameText (typeInfoName t)
+                 , typeKind (typeInfoShape t)
+                 , Just (shapeWord (typeInfoShape t))
+                 , typeInfoName t
+                 )
+               | t <- M.elems (modelTypes m)
+               ]
+                 <> [ (name, CompletionItemKind_Constant, Just (nameText (constType c)), constName c)
+                    | (name, c) <- M.toList (modelConsts m)
+                    ]
+                 <> [ (name, CompletionItemKind_Event, Just "event", eventName (eventInfo e))
+                    | (name, e) <- M.toList (modelBaseEvents m)
+                    ]
+                 <> [ (name, CompletionItemKind_Function, Just "pattern", patternDefName d)
+                    | (name, d) <- M.toList (modelPatterns m)
+                    ]
+           , Just local <- [T.stripPrefix (q <> ".") name]
+           , not (T.any (== '.') local)
+           ]
     members here =
       [ item
           CompletionItemKind_EnumMember

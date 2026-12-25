@@ -185,6 +185,12 @@ renderDefinition = \case
       <> T.intercalate " / " (map renderPath (NE.toList body))
     where
       renderPath = T.intercalate "." . map nameText . NE.toList
+  DefGuard (GuardDef name params body) ->
+    nameText name
+      <> "("
+      <> T.intercalate ", " (map nameText params)
+      <> ") = "
+      <> renderGuard body
   DefPattern (PatternDef name params body) ->
     nameText name
       <> (if null params then "" else "(" <> T.intercalate ", " (map nameText params) <> ")")
@@ -234,6 +240,7 @@ renderGuard = \case
       guard -> renderNegated guard
     renderNegated = \case
       GuardNot inner -> "not " <> renderNegated inner
+      GuardCall n args -> nameText n <> "(" <> T.intercalate ", " (map renderOperand args) <> ")"
       GuardPattern p -> renderPattern p
       GuardCompare op l r -> renderOperand l <> " " <> compareWord op <> " " <> renderOperand r
       GuardIn l ys -> renderOperand l <> " in " <> nameText ys

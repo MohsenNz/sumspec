@@ -1,0 +1,16 @@
+__uses { g "module-guards.sumspec" }
+__atomics { Id }
+__events { run check set }
+__init :: App(g.Mode.On)
+App = g.Mode * g.Count * Counts * Rows
+Counts = [g.Count]
+Rows = [g.Count by Id]
+__guards {
+  run() = g.ready() or not g.Mode.Off
+  present(k) = Rows[k]
+  check(xs) = g.contains(g.Zero, xs) or g.empty(xs)
+}
+run :: App => g.Count#n // run() and g.within(n, 10) -> g.Count'
+                        // otherwise -> g.Count'
+check :: App => Counts#xs // check(xs) and g.same(xs.len, 0) -> Counts'
+set .\ Id . i :: App => g.Mode#m // present(i) and g.same(m, g.Mode.On) -> g.Mode.Off

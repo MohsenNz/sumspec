@@ -107,6 +107,8 @@ update before any code:
 - [x] Layered specs (core and UI): `__imports`, qualified names, events
       that dispatch base events (`>>`) or react to them (see "Layered
       specs" in `spec/sumspec.md`).
+- [x] Named guards (`__guards`), including parameterless predicates,
+      module and base imports, diagnostics and editor support.
 - [x] Stateless modules (`__module` and `__uses`), shared type identity,
       qualified constants and patterns, and editor support.
 - [ ] Layered specs, more: occurrences and the "never dispatched"

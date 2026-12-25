@@ -69,6 +69,7 @@ main = do
       , formatCLI
       , generatedLayouts
       , sectionOrderTests
+      , guardEquivalence
       , testGroup "format width" [formatWidth n | n <- [84 .. 86]]
       , testGroup "parse" [golden parseOnce c | c <- parseCases]
       , testGroup "round trip" [golden parseTwice c | c <- parseCases]
@@ -77,6 +78,34 @@ main = do
       , testGroup "model agrees with the checker" [agreement file | (file, _) <- checkCases]
       , diagrams
       ]
+
+-- Compare the normalized conditions as well as the diagnostics. In
+-- particular the fallback negates the entire expanded disjunction.
+guardEquivalence :: TestTree
+guardEquivalence = testCase "named and inline guards have the same branches and warnings" $ do
+  let run condition = do
+        let source =
+              T.unlines
+                [ "__atomics { Count = __int }"
+                , "__events { step }"
+                , "__init :: Count"
+                , "__guards { outside(n) = n < 10 or n > 20 }"
+                , "step :: Count#x // not " <> condition <> " -> Count'"
+                , "                // otherwise -> Count'"
+                , "     :: Count#x // x == 15 -> Count'"
+                ]
+        case parseSpec "guards" source of
+          Left err -> assertFailure (renderParseError err)
+          Right spec -> do
+            let
+              problems = checkSpec "guards" source spec
+              expanded = expansionSpec (expandSpec spec)
+              views = transitionViews (model expanded) expanded
+            assertBool "one overlap warning" (not (hasErrors problems) && length problems == 1)
+            pure (map errorMessage problems, map (fmap renderGuard . transitionCondition) views)
+  inline <- run "(x < 10 or x > 20)"
+  named <- run "outside(x)"
+  assertEqual "expanded conditions and diagnostics" inline named
 
 formatCLI :: TestTree
 formatCLI = testCase "fmt prints, checks and writes only valid syntax" $ do
@@ -146,6 +175,7 @@ sectionOrderTests =
       , ("__consts", "{ Home = Page.Home }")
       , ("__paths", "{ Root = App }")
       , ("__patterns", "{ Start = App(Page.Home) }")
+      , ("__guards", "{ ready() = App(Page.Home) }")
       , ("go", ":: Root => Page.Home -> Page.Detail")
       ]
     checkOrder valid parts =
@@ -531,6 +561,7 @@ specPaths spec = concatMap definition (allDefinitions (expansionSpec (expandSpec
     definition = \case
       DefType _ -> []
       DefPattern _ -> []
+      DefGuard _ -> []
       DefPath _ -> []
       DefConst (ConstDef _ ty value) -> case value of
         ConstVariant v -> [ty :| [v]]
@@ -562,6 +593,7 @@ specPaths spec = concatMap definition (allDefinitions (expansionSpec (expandSpec
       GuardPattern p -> pattern p
       GuardCompare _ a b -> concatMap operand [a, b]
       GuardIn a _ -> operand a
+      GuardCall _ args -> concatMap operand args
       GuardNot g -> guardPaths g
       GuardAnd gs -> concatMap guardPaths gs
       GuardOr gs -> concatMap guardPaths gs

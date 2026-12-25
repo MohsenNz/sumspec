@@ -1,0 +1,6 @@
+__imports { core "base-guards.sumspec" }
+__atomics { Id }
+__events { click }
+__init :: App
+App = Id * core.Core
+click :: App => Id // core.ready() -> Id >> core.stop

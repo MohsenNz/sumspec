@@ -2,6 +2,8 @@ types
   TodoId : atomic
 variants
 constants
+guards
+  validTitle(t) = t != ""
 events
 annotations
 root none
