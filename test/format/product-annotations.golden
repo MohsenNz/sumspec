@@ -1,0 +1,44 @@
+__atomics {
+}
+
+__events {
+}
+
+App @layout column
+  = SetupView
+  * Customer      @when AdminView.Hidden @when Policy.Ready  -- valid
+  * ScanFeedback  @when Customer.Shopping
+  * Sheet         @when AdminView.Hidden
+                  @when Policy.Ready  -- still valid
+  * AdminView
+  * RuntimeStatus @when Sheet.Status
+  * Cart
+
+Nested
+  = Open
+      ( A      @first
+               @second @third
+      * Longer @other
+      * EvenLongerField
+      )
+  | Closed
+
+Compact = A @first * Longer @other
+
+Single
+  = A @first
+      @second
+  * Longer
+
+Wrapped
+  = A      @first "this annotation fits on its own line"
+           @second "also fits on its own line"
+  * Longer @other
+
+Overflow
+  = A @label "this annotation fits beside A but cannot fit beside the longer field"
+  * MuchLongerField @other
+
+Comment
+  = A @first  -- this comment would exceed the width if the annotations were aligned
+  * MuchLongerField @other

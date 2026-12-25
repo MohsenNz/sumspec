@@ -9,7 +9,7 @@ Choice
   | B Other @b
 
 Pair
-  = One @a
+  = One     @a
   * Another @b
 
 Short = A @a | Long @b

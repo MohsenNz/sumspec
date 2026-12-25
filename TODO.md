@@ -84,6 +84,7 @@ The plan is in `docs/lsp.md`. In order:
 - [x] Preserve compact annotation lists and align multiline annotations.
 - [x] Align inline guards in adjacent one-line events.
 - [x] Align annotations on simple sum variants.
+- [x] Align annotations across multiline product fields.
 - [x] Align arrows in groups of one-line transitions and guards.
 - [x] Wrap long input lists with leading commas and compact bindings.
 - [x] Preserve valid layouts and check formatting in CI for the examples and Parvaz specs.

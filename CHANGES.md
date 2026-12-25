@@ -325,6 +325,10 @@ may break existing specs or change their meaning.
 
 ### Tool
 
+- The formatter aligns annotations across multiline product fields and
+  lines up continuation annotations under the first `@` when they fit
+  within 85 columns.
+
 - Align `//` alongside `::` and `->` in adjacent one-line events.
   Guarded groups allow alignment padding through column 86.
 

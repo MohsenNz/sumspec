@@ -400,15 +400,16 @@ group ctx indent n =
   key n <> content <> boundary indent (closingGap n) <> close (key n)
   where
     rawRows = splitBefore (\x -> key x `elem` ["*", "|"]) (inside n)
-    rows = case ctx of
-      Patterns -> rawRows
-      Types -> alignVariants indent (nestedPayloads (inside n)) (closingGap n) rawRows
+    rows = zip rawRows $ case ctx of
+      Patterns -> zipWith (flow ctx indent) columns rawRows
+      Types -> typeRows indent columns (nestedPayloads (inside n)) (closingGap n) rawRows
+    columns = (indent + 2) : repeat indent
     content = case rows of
       [] -> ""
-      r : rs ->
+      (r, body) : rs ->
         (if hasComments (firstGap r) then line (indent + 2) r else " ")
-          <> flow ctx indent (indent + 2) r
-          <> foldMap (\xs -> line indent xs <> flow ctx indent indent xs) rs
+          <> body
+          <> foldMap (\(xs, text) -> line indent xs <> text) rs
 
 -- Group only consecutive single-line definitions of the same kind.
 -- Headers and multiline definitions each form a group of their own.
@@ -581,7 +582,7 @@ typeLayout indent t end ns
       let body = flat Types owner
       in  renderAnnotations Types indent (indent + T.length body) body notes
   | otherwise =
-      foldl render (flow Types indent indent lhs) (alignVariants depth payloads end rows)
+      foldl render (flow Types indent indent lhs) (zip rows bodies)
   where
     (lhs, rhs) = break ((== "=") . key) ns
     rows = splitBefore (\n -> key n `elem` ["|", "*"]) rhs
@@ -589,8 +590,52 @@ typeLayout indent t end ns
       TypeSum vs -> [nameText name | Variant name (Just _) _ <- vs]
       _ -> []
     depth = indent + 2
-    render acc r =
-      acc <> breakLine False depth (endColumn acc) (firstGap r) <> flow Types depth depth r
+    bodies = typeRows depth (repeat depth) payloads end rows
+    render acc (r, body) =
+      acc <> breakLine False depth (endColumn acc) (firstGap r) <> body
+
+-- A nested expression starts after "( " on its first row. Later rows
+-- start at the operator, just like every row of a top-level definition.
+typeRows :: Int -> [Int] -> [Text] -> Gap -> [Row] -> [Text]
+typeRows indent columns payloads end rows
+  | any (any ((== "*") . key)) rows
+  , _ : _ : _ <- annotated
+  , all (\(lhs, notes) -> fits Types 0 lhs && all (fits Types 0 . pure) notes) cells
+  , and (zipWith3 fitsRow columns aligned gaps) =
+      aligned
+  | otherwise =
+      zipWith (flow Types indent) columns (alignVariants indent payloads end rows)
+  where
+    cells = map (break annotation) rows
+    annotated =
+      [col + T.length (flat Types lhs) | (col, (lhs, _ : _)) <- zip columns cells]
+    column = maximum annotated + 1
+    gaps = map firstGap (drop 1 rows) <> [end]
+    aligned = zipWith render columns cells
+    render col (lhs, notes) = body <> snd (foldl append (bodyEnd, "") groups)
+      where
+        body = flat Types lhs
+        bodyEnd = col + T.length body
+        -- Apply ordinary wrapping before alignment so a second format
+        -- pass sees the same annotation lines.
+        original = splitBefore (startsLine . gap) notes
+        groups
+          | all (fits Types (bodyEnd + 1)) original = original
+          | otherwise = map pure notes
+        append (prev, acc) ns =
+          let
+            before
+              | T.null acc && not (startsLine (firstGap ns)) = spaces (column - prev)
+              | otherwise = breakLine False column prev (firstGap ns)
+            text = flat Types ns
+          in
+            (column + T.length text, acc <> before <> text)
+    fitsRow col body g =
+      let
+        text = spaces col <> body
+        suffix = T.takeWhile (/= '\n') (breakLine False indent (endColumn text) g)
+      in
+        all ((<= width) . T.length) (T.lines (text <> suffix))
 
 alignVariants :: Int -> [Text] -> Gap -> [Row] -> [Row]
 alignVariants indent payloads end rows

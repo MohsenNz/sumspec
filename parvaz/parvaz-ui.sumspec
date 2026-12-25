@@ -254,9 +254,9 @@ Battery __from core.AircraftStatus / core.Battery @view tile  -- toned by Batter
   = core.BatteryCharge
 
 HomeIndicators __from core.AircraftStatus
-  = core.GPSFix @view status_tile
+  = core.GPSFix     @view status_tile
   * core.Satellites @view tile
-  * core.ArmState @view status_tile
+  * core.ArmState   @view status_tile
 
 ------------------------------------------------------------------------------------
 -- The log page
@@ -297,7 +297,7 @@ DeviceForm
   = DeviceOrigin
   * core.DeviceName
   * LinkKind
-  * Host @when LinkKind.Tcp
+  * Host      @when LinkKind.Tcp
   * core.Port @when LinkKind.{Udp | Tcp}
   * core.Baud @when LinkKind.Serial
 
@@ -485,19 +485,19 @@ AircraftPanel __from core.Core / core.AircraftLink
       )
 
 AircraftIndicators __from core.AircraftStatus
-  = core.ArmState @view status_tile
+  = core.ArmState   @view status_tile
   * core.FlightMode @view status_tile
-  * core.GPSFix @view status_tile
+  * core.GPSFix     @view status_tile
 
 AircraftGauges __from core.AircraftStatus
-  = core.Satellites @view tile  -- SAT
-  * core.SprayFlow @view tile  -- FLOW
-  * core.Altitude @view tile  -- ALT
+  = core.Satellites     @view tile  -- SAT
+  * core.SprayFlow      @view tile  -- FLOW
+  * core.Altitude       @view tile  -- ALT
   * core.RangefinderAlt @view tile  -- RNG
-  * core.OffsetAlt @view tile  -- OFS
-  * core.Speed @view tile  -- SPD
-  * core.Heading @view tile  -- HDG
-  * core.Battery @view tile  -- BATT, the figure BatteryFigure picks
+  * core.OffsetAlt      @view tile  -- OFS
+  * core.Speed          @view tile  -- SPD
+  * core.Heading        @view tile  -- HDG
+  * core.Battery        @view tile  -- BATT, the figure BatteryFigure picks
 
 HomeMarker __from core.Aircraft @region canvas @when HomePoint.Known = core.HomePoint
 
