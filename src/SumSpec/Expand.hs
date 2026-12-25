@@ -430,7 +430,7 @@ transition env (Transition paths branches) =
 branch :: Env -> Branch -> M Branch
 branch env (Branch from g to notes d site) =
   Branch
-    <$> traverse (pat env) from
+    <$> traverse (traverse (pat env)) from
     <*> traverse (guard env) g
     <*> traverse (pat env) to
     <*> pure notes

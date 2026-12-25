@@ -558,22 +558,27 @@ transition = do
   _ <- symbol "::"
   paths <- option [] (try (sepBy1 shared slash <* lookAhead (symbol "=>")))
   case paths of
-    [] -> Transition [] <$> branchRest one
+    [] -> Transition [] <$> branchRest (pure <$> one) one
     _ -> Transition paths . sconcat <$> ((:|) <$> branch <*> many branch)
   where
     one = (:| []) <$> pattern
 
--- branch = "=>" , arguments , ( shared_target | shared_guard_branch ,
+-- branch = "=>" , arguments , { "=>" , arguments } , ( shared_target | shared_guard_branch ,
 --                               { shared_guard_branch } , [ fallback , shared_target ] ) ;
 branch :: Parser (NonEmpty Branch)
-branch = symbol "=>" *> branchRest arguments
+branch = symbol "=>" *> branchRest sources arguments
+  where
+    sources = (:|) <$> arguments <*> many (symbol "=>" *> arguments)
 
 -- A branch after its "=>", or a transition without shared paths, whose
 -- sides are read by the given parser.
-branchRest :: Parser (NonEmpty Pattern) -> Parser (NonEmpty Branch)
-branchRest side = do
+branchRest
+  :: Parser (NonEmpty (NonEmpty Pattern))
+  -> Parser (NonEmpty Pattern)
+  -> Parser (NonEmpty Branch)
+branchRest sources side = do
   groupPos <- getSourcePos
-  from <- side
+  from <- sources
   let
     target g site = do
       to <- symbol "->" *> side

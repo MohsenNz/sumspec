@@ -1,0 +1,6 @@
+test/check/error-shared-sources.sumspec:10:21:
+   |
+10 |    => State.Failed(#n)
+   |                     ^
+shared binding n has type Failure but the first source binds it as Retry
+

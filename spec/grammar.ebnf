@@ -193,16 +193,17 @@ event_def     = ( LOWER | QLOWER ) , [ inputs ] ,
 
 (* A transition may start with shared paths, joined by "/": the path
    both sides share, written once. Then come its branches, each starting
-   with "=>"; each branch is one transition under the shared paths. Each
+   with "=>". Consecutive sources share the following ending. Each
    side of a branch is what goes in the parentheses after the innermost
    shared path, so it may be several factors:
      unstage .\ Path . p :: Files[p] => FileState.Staged -> FileState.Modified
        means  Files[p](FileState.Staged) -> Files[p](FileState.Modified)
      X / Y => A * B -> C   means   X(Y(A * B)) -> X(Y(C))
+     X => A => C -> D      means   X(A) -> X(D)  and  X(C) -> X(D)
      X => A -> B => C -> D means   X(A) -> X(B)  and  X(C) -> X(D)
    A shared path and a pattern start alike (path, element_key); the
    "/" or "=>" after it tells them apart.                               *)
-(* Annotations after the target belong to that transition (one branch):
+(* Annotations apply to every transition using that target:
      goToPlan :: Page.Home -> Page.Plan @control button
      landed :: Page.Plan => PMode.Flying -> PMode.JustMap
             @effect notify "Mission saved"                              *)
@@ -210,7 +211,8 @@ transition    = "::" , ( shared , { "/" , shared } , branch , { branch }
                        | pattern , ( target | guard_branch ,
                                      { guard_branch } , [ fallback , target ] ) ) ;
 
-branch        = "=>" , arguments , ( shared_target | shared_guard_branch ,
+branch        = "=>" , arguments , { "=>" , arguments } ,
+                                   ( shared_target | shared_guard_branch ,
                                      { shared_guard_branch } ,
                                      [ fallback , shared_target ] ) ;
 
@@ -489,9 +491,11 @@ character     = ? any Unicode character ? ;
    Not in the grammar (the type checker, src/SumSpec/Check.hs, checks
    these). Named guards and patterns expand first (src/SumSpec/Expand.hs), and
    the rest is checked on the expansion. A transition with shared paths is
-   checked as its expanded form, one transition per branch (S => a -> b
-   as S(a) -> S(b)). Each guarded branch is also checked as a separate
-   transition with the same source. The fallback guard is the negation
+   checked as its expanded form, one transition per source and target
+   pair (S => a -> b as S(a) -> S(b)). Each name read in a shared guard,
+   target or dispatch must be bound with the same resolved type in every
+   source, keeping distinct newtypes separate. Other bindings are local
+   to each source. For each source the fallback guard is the negation
    of the disjunction of the explicit guards. A problem in shared syntax
    is reported once:
    - projections (see "Projections" in sumspec.md): a projection is in a

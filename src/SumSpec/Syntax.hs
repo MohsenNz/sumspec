@@ -320,16 +320,15 @@ data Transition = Transition
   { transitionShared :: [Shared]
   -- ^ The paths written once after @::@, outermost first.
   , transitionBranches :: NonEmpty Branch
-  -- ^ One branch per transition. Branches on a guard share a source
-  -- within one @=>@ branch or one plain transition.
+  -- ^ One branch per target. Guarded targets may share their sources.
   }
   deriving stock (Eq, Show)
 
--- | One transition under the shared paths of a 'Transition'.
+-- | One ending under the shared paths of a 'Transition'.
 data Branch = Branch
-  { branchFrom :: NonEmpty Pattern
-  -- ^ The source. Without a shared path it is one pattern; after one,
-  -- it is the arguments of the innermost shared path.
+  { branchSources :: NonEmpty (NonEmpty Pattern)
+  -- ^ One argument list per consecutive @=>@. A plain transition
+  -- has a single source containing a single pattern.
   , branchGuard :: Maybe Guard
   -- ^ The condition after @//@, before @->@: the transition applies only
   -- while it holds.

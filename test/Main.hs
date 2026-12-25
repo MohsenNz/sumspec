@@ -70,6 +70,7 @@ main = do
       , generatedLayouts
       , sectionOrderTests
       , guardEquivalence
+      , sharedSourceEquivalence
       , testGroup "format width" [formatWidth n | n <- [84 .. 86]]
       , testGroup "parse" [golden parseOnce c | c <- parseCases]
       , testGroup "round trip" [golden parseTwice c | c <- parseCases]
@@ -78,6 +79,45 @@ main = do
       , testGroup "model agrees with the checker" [agreement file | (file, _) <- checkCases]
       , diagrams
       ]
+
+sharedSourceEquivalence :: TestTree
+sharedSourceEquivalence = testCase "shared sources expand in source order with independent fallbacks" $ do
+  let
+    ending = " // n > 0 -> State.Done * Total(n + 1) // otherwise -> State.Pending"
+    first = " => State.Pending(#n)"
+    second = " => State.Failed(#n)"
+    run between = do
+      let source =
+            T.unlines
+              [ "__atomics { Count = __int }"
+              , "__events { go }"
+              , "__init :: App"
+              , "App = State * Total"
+              , "Total = Count"
+              , "State = Pending Count | Failed Count | Done"
+              , "go :: App" <> first <> between <> second <> ending
+              , "   => State.Pending(#n) // n > 1 -> State.Done"
+              ]
+      case parseSpec "sources" source of
+        Left err -> assertFailure (renderParseError err)
+        Right spec -> do
+          let
+            problems = checkSpec "sources" source spec
+            expanded = expansionSpec (expandSpec spec)
+            views = transitionViews (model expanded) expanded
+            describe v =
+              ( renderPattern (transitionSource v)
+              , renderPattern (transitionTarget v)
+              , renderGuard <$> transitionCondition v
+              , transitionFallback v
+              , transitionBindings v
+              )
+          assertBool "only warnings" (not (hasErrors problems) && not (null problems))
+          assertEqual "branch count" 5 (length views)
+          pure (map errorMessage problems, map describe views)
+  repeated <- run ending
+  grouped <- run ""
+  assertEqual "expanded branches and warnings" repeated grouped
 
 -- Compare the normalized conditions as well as the diagnostics. In
 -- particular the fallback negates the entire expanded disjunction.
@@ -571,7 +611,7 @@ specPaths spec = concatMap definition (allDefinitions (expansionSpec (expandSpec
         concatMap pattern (toList input)
           <> concat
             [ [q | Shared q _ <- shared]
-                <> concatMap pattern (toList from <> toList to)
+                <> concatMap pattern (concatMap toList from <> toList to)
                 <> maybe [] guardPaths guard
             | Transition shared branches <- toList transitions
             , Branch from guard to _ _ _ <- toList branches

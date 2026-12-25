@@ -1,0 +1,6 @@
+test/check/error-shared-missing.sumspec:10:26:
+   |
+10 |    -> State.Done * Total(n + 1)
+   |                          ^
+unknown name n; name a value with #n in the input or on the source side
+

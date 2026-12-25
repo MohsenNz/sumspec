@@ -10,6 +10,10 @@ may break existing specs or change their meaning.
 
 ### Language
 
+- Share a target or a group of guarded targets across consecutive sources
+  under a shared path (`:: App => A => B -> C`). Names used in the shared
+  ending must have the same type in every source.
+
 - Define reusable predicates in `__guards` after `__patterns`. Call them
   locally or through `__uses` and `__imports`. Write parentheses for
   every call, including `ready()`.
@@ -320,6 +324,12 @@ may break existing specs or change their meaning.
   `@status` and `@effect`.
 
 ### Tool
+
+- The Haskell AST replaces `branchFrom` with `branchSources`. Iterate
+  over its nonempty list of sources when reading a branch. Wrap the old
+  argument list in a singleton when constructing a single-source branch.
+- Go to definition on a value shared by several sources shows all its
+  bindings. References and rename include each binding and the shared uses.
 
 - Parse, format and check named guards. The language server supports guard
   completion, hover, navigation, references, symbols and local rename.

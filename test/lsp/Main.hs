@@ -421,6 +421,31 @@ renameTests =
         @?= "__annotations { @a }\n__atomics { Id }\n__events { go }\n\n\
             \__init :: App(Kind.Off)\n\nApp = Kind\nKind @a = On | Off\n\n\
             \go :: Kind.Off -> Kind.On @a\n"
+  , testCase "shared ending links both source binders and their uses" $ do
+      let source =
+            T.unlines
+              [ "__atomics { Count = __int }"
+              , "__events { go }"
+              , "__init :: App"
+              , "App = State * Total"
+              , "Total = Count"
+              , "State = A Count | B Count"
+              , "go :: App"
+              , "=> State.A(#x)"
+              , "=> State.B(#x)"
+              , "// x > 0 -> Total(x + 1)"
+              ]
+      (defs, refs, text) <- withServer $ do
+        doc <- createDoc "shared.sumspec" "sumspec" source
+        defs <- getDefinitions doc (Position 9 3)
+        refs <- getReferences doc (Position 8 12) True
+        rename doc (Position 9 3) "amount"
+        (defs,refs,) <$> documentContents doc
+      case defs of
+        InL (Definition (InR locations)) -> map (._range) locations @?= [range 7 12 13, range 8 12 13]
+        _ -> assertBool "both definitions" False
+      map (._range) refs @?= [range 7 12 13, range 8 12 13, range 9 3 4, range 9 18 19]
+      text @?= T.replace "x" "amount" source
   , testCase "a guard and an event can share a name and rename independently" $ do
       let source =
             T.unlines

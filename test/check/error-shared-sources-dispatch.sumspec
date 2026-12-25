@@ -1,0 +1,9 @@
+__imports { core "base-dispatch.sumspec" }
+__atomics {}
+__events { go }
+__init :: App
+App = Mode * core.Core
+Mode = On | Off
+go :: App => Mode.On * core.Core(core.Link.Up)
+          => Mode.Off * core.Core(core.Link.Down)
+          -> Mode.Off >> core.stop

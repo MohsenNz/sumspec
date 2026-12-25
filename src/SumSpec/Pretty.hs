@@ -144,7 +144,8 @@ renderDefinition = \case
       renderTransition (Transition paths branches) = case (paths, groupBranches branches) of
         ([], bs :| _) -> ":: " <> renderBranch bs
         (_, (b :| []) :| [])
-          | Nothing <- branchGroup b ->
+          | Nothing <- branchGroup b
+          , _ :| [] <- branchSources b ->
               ":: " <> shared <> " => " <> renderBranch (pure b)
         (_, groups) ->
           ":: "
@@ -153,7 +154,7 @@ renderDefinition = \case
         where
           shared = T.intercalate " / " (map renderShared paths)
       renderBranch bs@(first :| _) =
-        renderSide (branchFrom first) <> case branchGroup first of
+        T.intercalate (indent <> "=> ") (map renderSide (NE.toList (branchSources first))) <> case branchGroup first of
           Nothing -> maybe "" ((" // " <>) . renderGuard) (branchGuard first) <> renderTarget first
           Just _ -> foldMap renderArm bs
         where

@@ -101,6 +101,7 @@ update before any code:
 - [x] Alternatives in a pattern (`Page.{Home | Logs}`).
 - [x] Branches on a shared path (`:: App => A -> B => C -> D`), with `/`
       chaining shared paths.
+- [x] Consecutive sources sharing a target or guard group (`=> A => B -> C`).
 - [x] Branches on a guard, with an optional `// otherwise` fallback.
 - [x] Annotations (`__annotations`), also on transitions: names
       checked, arguments opaque.

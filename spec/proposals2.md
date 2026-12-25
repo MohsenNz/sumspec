@@ -1,38 +1,13 @@
 # Transition fragments
 
-Named guards are implemented. The other three proposals remain hypothetical.
+## 2. Multiple factors and computed values in `__patterns`
 
-## 1. Named guards (`__guards`) (Done)
-
-Implemented in v1. See [Named guards](sumspec.md#named-guards-__guards).
-
-Extract reusable conditions, similar to named patterns.
+Let a named pattern join several factors with `*` at the top level and
+use parameters in computed values. For example, a payment updates both
+the basket and the corresponding attempt.
 
 ```sumspec
-__guards {
-  validPayment(active, id, paid, amount) =
-    active == id and paid == amount
-
-  partialPayment(active, id, paid, amount, due) =
-    validPayment(active, id, paid, amount) and paid < due
-}
-```
-
-Usage:
-
-```sumspec
-// partialPayment(active, id, paid, amount, due)
--> ...
-```
-
-Useful for sharing business rules across events and modules.
-
-## 2. Named targets (`__targets`)
-
-Extract reusable state updates.
-
-```sumspec
-__targets {
+__patterns {
   ApplyPayment(id, due, paid) =
     Basket.Open
       ( Remaining(due - paid)
@@ -44,44 +19,28 @@ __targets {
 }
 ```
 
-Usage:
+In `confirmAttempt`, the event binds `id` and `paid`, and the source binds
+`due`. The target can then use all three.
 
 ```sumspec
-// paid < due
+// partialPayment(active, id, paid, amount, due)
 -> ApplyPayment(id, due, paid)
 ```
 
-Alternatively, we could extend existing `__patterns` to support computed values and multiple factors.
+As with an element key (`Attempts[id]`), a parameter used in a computation
+(`due - paid`) takes a single value name as its argument. The pattern body
+introduces no bindings.
+
+The checker still validates the expansion where it appears. For example,
+`ApplyPayment(id, due, paid)` is valid in a target but fails in a source
+because it computes values. A pattern such as
+`Ready = Funding.Partial * TenderSlot.Available` can appear on either side
+where both factors are in scope.
 
 ## 3. Multiple sources with a shared guard and target
 
-This directly addresses the duplication in `confirmAttempt` in [a.sumspec](../example/a.sumspec#L239).
-
-```sumspec
-confirmAttempt
-  .\ AttemptId, PaidAmount(#paid)
-   . id       , _
-  :: Commerce
-
-  => Basket.Open(Remaining(#due) * TenderSlot.InFlight(#active))
-   * Attempts[id](TenderAmount(#amount) * AttemptStatus.Sent)
-
-  => Basket.Open(Remaining(#due) * TenderSlot.Unresolved(#active))
-   * Attempts[id](TenderAmount(#amount) * AttemptStatus.Unknown)
-
-  // active == id and paid == amount and paid < due
-  -> Basket.Open
-      ( Remaining(due - paid)
-      * MaxSplit(due - paid - 10000)
-      * Funding.Partial
-      * TenderSlot.Available
-      )
-   * Attempts[id](AttemptStatus.Confirmed(PaidAmount(paid)))
-```
-
-Both sources share the following guard and target. The checker ensures that every value used by the guard and target is bound with compatible types in every source.
-
-This requires no new keywords.
+Implemented in [Several sources with one ending](sumspec.md#several-sources-with-one-ending).
+See `confirmAttempt` in [a.sumspec](../example/a.sumspec#L247).
 
 ## 4. Named transition rules (`__rules`)
 
@@ -108,7 +67,7 @@ This is the most powerful option, but also introduces the most complexity.
 | Solution | Reuses | Complexity | Module potential |
 |---|---|---|---|
 | `__guards` | Conditions | Low | High |
-| `__targets` | State updates | Medium | High |
+| Extended `__patterns` | Groups of state factors and computed updates | Medium | High |
 | Multiple sources | Guard and target within an event | Low | None |
 | `__rules` | Complete transformations | High | High |
 
@@ -116,9 +75,9 @@ This is the most powerful option, but also introduces the most complexity.
 
 I'd introduce them incrementally:
 
-1. **Multiple sources with a shared guard and target.** Solves an existing problem elegantly.
+1. **Multiple sources with a shared guard and target (done).** Reuses an ending within an event.
 2. **Named guards (done).** Makes business rules reusable.
-3. **Extend `__patterns`.** Support computed values and multiple factors, avoiding a separate `__targets` concept.
+3. **Extend `__patterns`.** Let events share updates using the same expansion rules as other named patterns.
 4. **Defer `__rules`** until we encounter convincing use cases.
 
 This would give SumSpec considerable expressive power while keeping its fundamental model of types, patterns and transitions small.

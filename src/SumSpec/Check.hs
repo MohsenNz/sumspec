@@ -182,6 +182,7 @@ checkSpecWith imports file source raw
         , checkDefaults env typeDefs
         , checkEvents env spec events
         , concatMap checkWrittenKeys events
+        , concatMap (checkSharedBindings env) events
         , checkTransitions env transitions
         , checkGuards env transitions
         , checkListPlaces typeDefs (map snd inits) transitions
@@ -1639,7 +1640,13 @@ flatten (Event n input transitions) =
       )
       site
   | Transition paths branches <- NE.toList transitions
-  , Branch from guard to _ _ site <- NE.toList branches
+  , arms <- NE.toList (groupBranches branches)
+  , from <- NE.toList (branchSources (NE.head arms))
+  , Branch _ guard to _ _ written <- NE.toList arms
+  , -- A fallback excludes its own source's explicit arms only.
+  let site = case branchSources (NE.head arms) of
+        _ :| [] -> written
+        _ -> (\g -> g {guardGroupPos = namePos (patternHead (NE.head from))}) <$> written
   , (source, picked) <- expandSide from
   ]
   where
@@ -1784,7 +1791,7 @@ expandGuard paths = \case
   GuardOr gs -> GuardOr (fmap (expandGuard paths) gs)
 
 -- | A side of a transition as one pattern: its shared paths put back
--- around it (@S1 => S2 => a * b@ is @S1(S2(a * b))@).
+-- around it (@S1 / S2 => a * b@ is @S1(S2(a * b))@).
 expand :: [Shared] -> NonEmpty Pattern -> Pattern
 expand paths side = case reverse paths of
   [] -> NE.head side
@@ -1833,6 +1840,53 @@ checkEvents env spec events =
            , e <-
                checkPattern env (Map.fromList [(nameText n, k) | (n, k) <- namings input]) input
            ]
+
+-- Check only names read by a shared ending. Ordinary transition checks
+-- report missing names and duplicate bindings in each source separately.
+checkSharedBindings :: Model -> Event -> [CheckError]
+checkSharedBindings env (Event _ inputs transitions) =
+  [ errorAt
+      n
+      ( "shared binding "
+          <> nameText n
+          <> " has type "
+          <> actual
+          <> " but the first source binds it as "
+          <> expected
+      )
+  | Transition paths branches <- NE.toList transitions
+  , b <- NE.toList branches
+  , first :| rest@(_ : _) <- [branchSources b]
+  , let
+      bindings = transitionNames env inputs . expand paths
+      types = Map.fromList [(nameText x, t) | (x, t) <- bindings first]
+      used = Set.fromList (map nameText (endingUses b))
+  , source <- rest
+  , (n, actual) <- bindings source
+  , Set.member (nameText n) used
+  , Just expected <- [Map.lookup (nameText n) types]
+  , actual /= expected
+  ]
+  where
+    endingUses b =
+      foldMap guardUses (branchGuard b)
+        <> concatMap nameUses (branchTo b)
+        <> concat
+          [ concatMap (concatMap nameUses) args
+          | Dispatch _ args <- maybeToList (branchDispatch b)
+          ]
+    guardUses = \case
+      GuardPattern p -> nameUses p
+      GuardCompare _ a b -> operand a <> operand b
+      GuardIn a xs -> operand a <> [xs]
+      GuardCall _ args -> concatMap operand args
+      GuardNot g -> guardUses g
+      GuardAnd gs -> concatMap guardUses gs
+      GuardOr gs -> concatMap guardUses gs
+    operand = \case
+      OperandName n -> [n]
+      OperandLength n -> [n]
+      _ -> []
 
 checkTransitions :: Model -> [Flat] -> [CheckError]
 checkTransitions env = concatMap checkTransition
@@ -2589,7 +2643,7 @@ elaborateEvent env event =
     -- a named product, they may be its factors ('throughProduct').
     branch whole base b =
       b
-        { branchFrom = through base (elaborate env <$> branchFrom b)
+        { branchSources = through base . fmap (elaborate env) <$> branchSources b
         , branchGuard = guard base <$> branchGuard b
         , branchTo =
             through base $
@@ -2619,7 +2673,7 @@ eventPatterns :: Event -> [Pattern]
 eventPatterns (Event _ input transitions) =
   input
     <> concat
-      [ NE.toList from <> foldMap guardPatterns guard <> NE.toList to
+      [ concatMap NE.toList from <> foldMap guardPatterns guard <> NE.toList to
       | Transition _ branches <- NE.toList transitions
       , Branch from guard to _ _ _ <- NE.toList branches
       ]

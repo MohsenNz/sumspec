@@ -740,15 +740,21 @@ eventLayout ns
     renderGroup layout prefix = snd . foldl appendPart (Nothing, prefix) . alignArrows layout
     appendPart (previous, acc) (r, bodyText) =
       let
-        simple = (any isBranch (take 1 r) || plain r) && not (T.any (== '\n') bodyText)
+        startsSource = any isBranch (take 1 r)
+        -- Keep consecutive sources together even when their ending wraps.
+        continuesGroup = startsSource && not (any ((== "->") . key) r)
+        simple = (startsSource || plain r) && not (T.any (== '\n') bodyText)
         notes = firstGap r
         blank = case previous of
           Nothing -> False
-          Just wasSimple ->
+          Just (_, True) -> False
+          Just (wasSimple, False) ->
             not (wasSimple && simple && null (leadingComments notes))
               || (plain r && lineBreaks notes > 1)
       in
-        (Just simple, acc <> breakLine blank 2 (endColumn acc) notes <> bodyText)
+        ( Just (simple, continuesGroup)
+        , acc <> breakLine blank 2 (endColumn acc) notes <> bodyText
+        )
     alignArrows _ [] = []
     alignArrows layout (r : rs)
       | eligible r =

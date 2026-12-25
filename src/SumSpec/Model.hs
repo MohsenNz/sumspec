@@ -436,7 +436,7 @@ mapReferences qn spec =
     transition (Transition paths branches) =
       Transition [Shared (headed ns) key | Shared ns key <- paths] (fmap branch branches)
     branch (Branch from g to notes d site) =
-      Branch (fmap pat from) (guard <$> g) (fmap pat to) notes (dispatch <$> d) site
+      Branch (fmap (fmap pat) from) (guard <$> g) (fmap pat to) notes (dispatch <$> d) site
     dispatch (Dispatch e args) = Dispatch (qn e) (map (fmap pat) args)
     headed (h :| rest) = qn h :| rest
     pat = \case

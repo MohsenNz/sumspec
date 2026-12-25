@@ -1,0 +1,6 @@
+test/parse/error-shared-sources.sumspec:6:31:
+  |
+6 | go :: App => State.Pending => -> State.Done
+  |                               ^
+unexpected '-'
+expecting '(', '[', literal, type or variant name, or value name

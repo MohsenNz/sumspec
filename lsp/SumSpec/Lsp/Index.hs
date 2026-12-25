@@ -61,7 +61,7 @@ data Occurrence = Occurrence
   , occDefinition :: Bool
   -- ^ Whether this is where the name is defined.
   , occTarget :: Maybe Name
-  -- ^ The name where it is defined (itself, for a definition), or
+  -- ^ The name where it is defined (the first binder for a shared value), or
   -- 'Nothing' when it doesn't resolve.
   }
   deriving stock (Eq, Show)
@@ -203,12 +203,27 @@ transition env inputs (Transition shared branches) =
       [x | Shared _ (Just k) <- shared, Just x <- [keyBinder k]]
     groups = groupBranches branches
     outer =
-      inputs <> keys <> concatMap (concatMap (bindings env) . branchFrom . NE.head) groups
-    group bs =
-      concatMap (pattern env scope) from <> concatMap (branch scope) bs
+      inputs <> keys <> concatMap (concatMap sourceNames . branchSources . NE.head) groups
+    sourceNames = concatMap (bindings env)
+    group bs = concatMap source sources <> ending
       where
-        from = branchFrom (NE.head bs)
-        scope = inputs <> keys <> concatMap (bindings env) from
+        sources = branchSources (NE.head bs)
+        common = inputs <> keys
+        first :| rest = sourceNames <$> sources
+        scope = common <> [n | n <- first, all (any ((== nameText n) . nameText)) rest]
+        ending = concatMap (branch scope) bs
+        -- Only names used by the shared ending link sibling definitions.
+        -- Local references still resolve within their own source.
+        sharedValues =
+          M.fromList
+            [(nameText n, n) | o <- ending, occKind o == KValue, Just n <- [occTarget o]]
+        source side = map link (concatMap (pattern env (common <> sourceNames side)) side)
+        link o
+          | occKind o == KValue
+          , Just _ <- occTarget o
+          , Just n <- M.lookup (nameText (occName o)) sharedValues =
+              o {occTarget = Just n}
+          | otherwise = o
     branch scope (Branch _ guard to annotations dispatch _) =
       maybe [] (guardOcc env scope) guard
         <> concatMap (pattern env scope) to

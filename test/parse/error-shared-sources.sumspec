@@ -1,0 +1,6 @@
+__atomics { Count = __int }
+__events { go }
+__init :: App
+App = State * Count
+State = Pending Count | Failed Count | Done
+go :: App => State.Pending => -> State.Done

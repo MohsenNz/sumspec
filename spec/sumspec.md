@@ -593,7 +593,7 @@ A shared path takes no arguments, prime or naming.
 
 #### Branches
 
-Several transitions of an event often share the same paths. Write the paths once after `::`, then one branch per transition, each starting with `=>`:
+Several transitions of an event often share the same paths. Write the paths once after `::`, then each source starting with `=>`:
 
 ```
 -- The same as:
@@ -609,13 +609,49 @@ add
 - Each branch follows the transition rules under its shared paths. A branch
   can have a single guard or a group of guarded transitions as described below.
 - The shared paths are common to all the branches. A branch can't add paths of its own: write them out in its source and target, or start a new `::`.
-- The event's inputs are visible in every branch. A name a branch binds (`#t`) belongs to that branch only, so two branches may use the same name.
+- The event's inputs are visible in every branch. A name a source binds (`#t`) belongs to that source and its ending, so two sources may use the same name.
 - Branches have no order: they're the event's transitions, so two branches whose sources can apply to the same state get the overlap warning (see "Several transitions for one event").
 - `::` still starts a new transition, with its own shared paths, so an event may mix branches and other transitions.
 - The `=>` marker requires a shared path, so `:: A.B -> A.C => ...` is an error.
 
 The canonical form puts a single branch on the shared path's line. With
-several branches or a guard group, each `=>` starts a line under the `::`.
+several sources or a guard group, each `=>` starts a line under the `::`.
+
+#### Several sources with one ending
+
+Write consecutive sources before a target to share it. The two branches
+of `add` above can be written as
+
+```
+add
+  .\ Path . p
+  :: Files[p]
+  => FileState.Untracked
+  => FileState.Modified
+  -> FileState.Staged
+```
+
+The same rule applies to a guard or a group of guarded targets. For example,
+both states below use the same retry limit.
+
+```
+retry :: App
+      => State.Pending(Attempts(#n))
+      => State.Failed(Attempts(#n))
+      // n < 3 -> State.Pending(Attempts(n + 1))
+      // otherwise -> State.Blocked
+```
+
+Each source gets the entire ending, including each target's dispatch and
+annotations. This example gives four transitions. The fallback is evaluated
+separately for each source. A `=>` after a target begins a new branch.
+
+Every value used in a shared guard, target or dispatch must be available
+with the same resolved type for every source. Here `Attempts = Int`, so both
+sources bind `n` as `Int`. Binding `n` to two distinct newtypes with the
+same underlying type would fail this check. Other bindings can differ
+between sources. Event inputs and keys bound in shared paths remain
+available throughout.
 
 #### Branches on a guard
 

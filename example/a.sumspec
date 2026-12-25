@@ -250,15 +250,6 @@ confirmAttempt
   :: Commerce
   => Basket.Open(Remaining(#due) * TenderSlot.InFlight(#active))
    * Attempts[id](TenderAmount(#amount) * AttemptStatus.Sent)
-  // partialPayment(active, id, paid, amount, due)
-  -> Basket.Open
-      ( Remaining(due - paid)
-      * MaxSplit(due - paid - 10000)
-      * Funding.Partial
-      * TenderSlot.Available
-      )
-   * Attempts[id](AttemptStatus.Confirmed(PaidAmount(paid)))
-
   => Basket.Open(Remaining(#due) * TenderSlot.Unresolved(#active))
    * Attempts[id](TenderAmount(#amount) * AttemptStatus.Unknown)
   // partialPayment(active, id, paid, amount, due)

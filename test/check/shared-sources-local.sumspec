@@ -1,0 +1,8 @@
+__atomics { Count = __int }
+__events { go }
+__init :: App
+App = State * Count
+State = Pending Retry | Failed Failure | Done
+Retry = Count
+Failure = Count
+go :: App => State.Pending(#n) => State.Failed(#n) -> State.Done

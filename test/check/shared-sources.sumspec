@@ -1,0 +1,13 @@
+__atomics { Count = __int }
+__events { go }
+__init :: App
+App = State * Total
+Total = Count
+State = Pending Count | Failed Count | Done
+__guards { positive(x) = x > 0 }
+go :: App
+   => State.Pending(#n)
+   => State.Failed(#n)
+   // positive(n) -> State.Done * Total(n + 1)
+   // otherwise -> State.Pending
+   => State.Done -> State.Failed

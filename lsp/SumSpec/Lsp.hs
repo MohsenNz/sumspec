@@ -152,7 +152,13 @@ handlers =
           Just d
             | Just occ <- occurrenceAt (docSource d) pos (docOccurrences d)
             , Just target <- occTarget occ ->
-                InL (Definition (InL (location uri d target)))
+                case [ location uri d (occName o)
+                     | o <- docOccurrences d
+                     , occDefinition o
+                     , occTarget o == Just target
+                     ] of
+                  defs@(_ : _ : _) -> InL (Definition (InR defs))
+                  _ -> InL (Definition (InL (location uri d target)))
           _ -> InR (InR Null)
     , requestHandler SMethod_TextDocumentReferences $ \req respond -> do
         let

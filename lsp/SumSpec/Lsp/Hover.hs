@@ -184,7 +184,7 @@ patternUse spec n = find ((== Just n) . useHead) (concatMap definition (allDefin
         concatMap pattern (toList input)
           <> concat
             [ [PatternPath (h :| []) [] | Shared (h :| []) Nothing <- paths]
-                <> concatMap pattern (toList from <> toList to)
+                <> concatMap pattern (concatMap toList from <> toList to)
                 <> maybe [] guardPatterns g
                 <> concat [concatMap (concatMap pattern) args | Dispatch _ args <- toList d]
             | Transition paths branches <- toList transitions
@@ -214,7 +214,7 @@ eventValues :: Event -> [(Name, Maybe Pattern)]
 eventValues (Event _ input transitions) =
   concatMap pattern (toList input)
     <> concat
-      [ concatMap pattern (toList from)
+      [ concatMap pattern (concatMap toList from)
           <> concatMap pattern (toList to)
           <> maybe [] guardValues guard
       | Transition _ branches <- toList transitions
