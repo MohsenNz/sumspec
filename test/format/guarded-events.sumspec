@@ -1,0 +1,11 @@
+__atomics {}
+__events {}
+
+setupComplete :: App => SetupView.Waiting // ops.CustomerReady -> SetupView.Complete
+revealShopping :: App => SetupView.Complete // ops.CustomerReady -> SetupView.Direct
+
+go :: Long // ready() -> B
+stop :: A // available() -> C
+
+setupComplete :: App => SetupView.Waiting // ops.CustomerReady -> SetupView.Completed
+revealShopping :: App => SetupView.Complete // ops.CustomerReady -> SetupView.Direct

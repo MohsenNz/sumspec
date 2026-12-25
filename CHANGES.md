@@ -325,6 +325,9 @@ may break existing specs or change their meaning.
 
 ### Tool
 
+- Align `//` alongside `::` and `->` in adjacent one-line events.
+  Guarded groups allow alignment padding through column 86.
+
 - The Haskell AST replaces `branchFrom` with `branchSources`. Iterate
   over its nonempty list of sources when reading a branch. Wrap the old
   argument list in a singleton when constructing a single-source branch.

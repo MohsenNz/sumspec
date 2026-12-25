@@ -534,14 +534,18 @@ align :: Int -> [Block] -> [Text]
 align indent blocks
   | names : _ <- cols
   , withinSix (map T.length names)
-  , all ((<= width - indent) . T.length) padded =
+  , all ((<= limit - indent) . T.length) padded =
       padded
   | otherwise = map output blocks
   where
     rows = [r | Just r <- map columns blocks]
-    cols = transpose rows
-    sizes = map (maximum . map T.length) cols
-    padded = map (T.stripEnd . T.unwords . zipWith (\n -> T.justifyLeft n ' ') sizes) rows
+    -- Allow one extra column for alignment when a group has inline guards.
+    limit
+      | any (any ("// " `T.isPrefixOf`)) cols = width + 1
+      | otherwise = width
+    cols = filter (any (not . T.null)) (transpose rows)
+    pad col = map (T.justifyLeft (maximum (map T.length col)) ' ') col
+    padded = map (T.stripEnd . T.unwords) (transpose (map pad cols))
 
 withinSix :: [Int] -> Bool
 withinSix [] = False
@@ -675,11 +679,12 @@ eventCells ns = case break ((== "::") . key) ns of
   (name : args, op : rest)
     | (from, arrow : to) <- break ((== "->") . key) rest
     , all (\x -> key x `notElem` ["::", "->", "=>", "//"]) to ->
-        Just
-          ( [key name]
-              <> [flat Patterns args | not (null args)]
-              <> [key op <> " " <> flat Patterns from, key arrow <> " " <> flat Patterns to]
-          )
+        let (source, condition) = break ((== "//") . key) from
+        in  Just
+              ( [key name]
+                  <> [flat Patterns args | not (null args)]
+                  <> [flat Patterns (op : source), flat Patterns condition, flat Patterns (arrow : to)]
+              )
   _ -> Nothing
 
 eventLayout :: Row -> Text

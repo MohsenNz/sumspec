@@ -186,6 +186,16 @@ Use one space before a nested or source pattern binding, as in
 `Id #id` and `Row(Title #title * Status #status)`. Keep `#` attached to
 the name. A bare binding inside parentheses stays compact, as in `Count(#n)`.
 
+For adjacent one-line events with matching input layouts, the formatter
+aligns `::`, `//` and `->`. If the group includes an inline guard, alignment
+padding may extend a line to column 86. The six-character name limit still
+applies.
+
+```sumspec
+setupComplete  :: App => SetupView.Waiting  // ops.CustomerReady -> SetupView.Complete
+revealShopping :: App => SetupView.Complete // ops.CustomerReady -> SetupView.Direct
+```
+
 The formatter aligns `->` within consecutive one-line `:: Source -> Target`
 transitions and within consecutive one-line `// condition -> Target` guards.
 A blank line, a standalone comment or a multiline entry starts a new group.

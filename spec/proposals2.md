@@ -37,11 +37,6 @@ because it computes values. A pattern such as
 `Ready = Funding.Partial * TenderSlot.Available` can appear on either side
 where both factors are in scope.
 
-## 3. Multiple sources with a shared guard and target
-
-Implemented in [Several sources with one ending](sumspec.md#several-sources-with-one-ending).
-See `confirmAttempt` in [a.sumspec](../example/a.sumspec#L247).
-
 ## 4. Named transition rules (`__rules`)
 
 Extract complete source-to-target transformations.
@@ -66,9 +61,7 @@ This is the most powerful option, but also introduces the most complexity.
 
 | Solution | Reuses | Complexity | Module potential |
 |---|---|---|---|
-| `__guards` | Conditions | Low | High |
 | Extended `__patterns` | Groups of state factors and computed updates | Medium | High |
-| Multiple sources | Guard and target within an event | Low | None |
 | `__rules` | Complete transformations | High | High |
 
 ## My recommendation
