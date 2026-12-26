@@ -1,4 +1,5 @@
 __module
+__uses { a "lib.sumspec" sharedTypes "shared.sumspec" b "other.sumspec" }
 __atomics { Id Number = __int }
 Mode = On | Off
 Count = Number __default Zero

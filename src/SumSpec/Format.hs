@@ -560,10 +560,16 @@ header :: Node -> Node -> Text
 header h b = start <> entries True (endColumn start) (inside b)
   where
     start = headerStart h b
+    qualifierWidth = maximum (0 : qualifierLengths (inside b))
+    qualifierLengths (name : _ : rest) = T.length (key name) : qualifierLengths rest
+    qualifierLengths _ = []
     entries _ col [] = T.stripEnd (breakLine False 2 col (closingGap b)) <> "\n}"
     entries first col (x : xs) =
       let
         (row, rest) = case (key h, xs) of
+          ("__uses", file : more)
+            | not (hasComments (gap file)) ->
+                ([x {key = T.justifyLeft qualifierWidth ' ' (key x)}, file], more)
           (word, file : more) | word `elem` ["__imports", "__uses"] -> ([x, file], more)
           ("__atomics", eq : t : more) | key eq == "=" -> ([x, eq, t], more)
           _ -> ([x], xs)

@@ -4,8 +4,9 @@ __module
 
 -- Dependencies
 __uses {
-  a "lib.sumspec"
-  b "other.sumspec"
+  a           "lib.sumspec"  -- library
+  sharedTypes "shared.sumspec"
+  b           "other.sumspec"
 }
 
 __atomics {

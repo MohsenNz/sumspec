@@ -325,6 +325,9 @@ may break existing specs or change their meaning.
 
 ### Tool
 
+- Align file paths after the longest qualifier in each `__uses` block
+  in formatted and canonical output.
+
 - The formatter aligns annotations across multiline product fields and
   lines up continuation annotations under the first `@` when they fit
   within 85 columns.

@@ -73,11 +73,11 @@ renderSpec spec =
   T.unlines $
     maybe [] (\v -> ["__version " <> T.pack (renderVersion v), ""]) version
       <> (if specModule spec then ["__module", ""] else [])
-      <> ( if null (specUses spec)
+      <> ( if null uses
              then []
-             else block "__uses" (map renderImport (specUses spec)) <> [""]
+             else block "__uses" (map (renderImport qualifierWidth) uses) <> [""]
          )
-      <> (if null imports then [] else block "__imports" (map renderImport imports) <> [""])
+      <> (if null imports then [] else block "__imports" (map (renderImport 0) imports) <> [""])
       <> maybe
         []
         (\ns -> block "__annotations" (map (("@" <>) . nameText) ns) <> [""])
@@ -95,6 +95,8 @@ renderSpec spec =
   where
     (initialAndTypes, rest) = splitDefinitions spec
     version = specVersion spec
+    uses = specUses spec
+    qualifierWidth = maximum (0 : map (T.length . nameText . importName) uses)
     imports = specImports spec
     atomics = specAtomics spec
     events = specEvents spec
@@ -102,9 +104,10 @@ renderSpec spec =
     block keyword names =
       [keyword <> " {"] <> map ("  " <>) names <> ["}"]
 
--- | An entry of @__imports@: @core "todo-core.sumspec"@.
-renderImport :: Import -> Text
-renderImport (Import name _ file) = nameText name <> " \"" <> file <> "\""
+-- | Pad qualifiers in @__uses@ and leave them unpadded in @__imports@.
+renderImport :: Int -> Import -> Text
+renderImport columns (Import name _ file) =
+  T.justifyLeft columns ' ' (nameText name) <> " \"" <> file <> "\""
 
 renderAtomic :: Atomic -> Text
 renderAtomic (Atomic name base) =
